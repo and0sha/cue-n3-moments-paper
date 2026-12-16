@@ -13,20 +13,26 @@ commands are in README.md and README.ru.md.
 Scope
 -----
 The counts below include auxiliary lemmas and conditional statements.
-The classical and weak results for the Weyl integral have different
-domains. The general weak implication needs an extension of the test
-pairings. The physical Mellin comparison needs two LocalFormula inputs.
-See the Lean types printed below and both guides for the precise limits.
+Bernstein.weyl constructs the weak meromorphic family for the actual
+Weyl moment without a continuation hypothesis. LogPeriod.weyl handles
+the normalized equation in t = log u. The classical equation
+has a smaller domain. The shift proof does not give sharp pole bounds.
+The outer Mellin expansion has a uniform error for smooth amplitudes.
+This includes the raw cone factor for a fixed angular direction.
+In the inner region the amplitude error is controlled against the moving
+kernel. The physical comparison still needs two LocalFormula inputs.
+Both guides detail the remaining assumptions and the use of native_decide.
 
 Independent stale data check
 ----------------------------
-In a scratch copy, a single digit of operator_L_u.txt was changed after
-compilation. The audit equality comparing Cue.Input.uSource with that
-copy was rejected by Lean at rfl (type mismatch, exit 1). The actual
-inputs were left untouched. All eight equalities pass with the originals.
+A separate test changed one digit of a copy of the descent certificate
+after compilation. Lean rejected the equality of Cue.DescentData.source
+with that copy at rfl (type mismatch, exit 1). All nine equality checks
+pass on the unmodified files. A separate reconstruction with SymPy 1.12
+matched all 11 integer polynomial blocks in the descent certificate.
 
-SHA-256 of the eight input files (Git blobs)
---------------------------------------------
+SHA-256 of the nine input files (Git blobs)
+-------------------------------------------
 0ceae783734eb30c92a3ad7f397ccb4f6dd8bb3c52c75ad54be395767c731e44  data/certificate.json
 82d36cb3f2010ae95b616a99f94dd6c24b66a96b8d7bb53437dc85d62fc572c5  data/certificate_cy.json
 7d2c3cbc8960b5cdf8b9ef4510ba86729aaae008fe657c47454b1c0d66db6fce  data/certificate_down.json
@@ -35,67 +41,112 @@ eb060b0acc64fd271328a70e8791068c5366254511b084bded84a086f3d1f581  data/operator_
 b7c814940f878a3dd3f8289eb221e88002670bb3ead397e5ffda184e0009220a  data/operator_L_u.txt
 62833f761bc808060f077e088a32adc1840c9435058b399883de0010bb2fe3fd  data/shift_down.json
 6a291f921d8f2ba1110744a00b984cdb16e9aa34792cb4f9a5e64e4ef37ead15  data/shift_up.json
+04fa691c345edcec1fbbbf75b829b735d44f9f6979ca3a3c7bf56e45658d7295  lean/descent/certificate.json
 
 Clean Lake build (exit 0)
 -------------------------
-✔ [2/53] Built Cue.Sparse (9.5s)
-✔ [3/53] Built Cue.Euler (9.9s)
-✔ [4/53] Built Cue.Laurent (10s)
-✔ [5/53] Built Cue.Cone (12s)
-✔ [6/53] Built Cue.Endpoint (12s)
-✔ [7/53] Built Cue.Input (15s)
-✔ [8/53] Built Cue.Mellin (8.8s)
-✔ [9/53] Built Cue.Resolved (10s)
-✔ [10/53] Built Cue.Period (8.4s)
-✔ [11/53] Built Cue.Reversal (7.9s)
-✔ [12/53] Built Cue.MellinGamma (13s)
-✔ [13/53] Built Cue.Tangency (7.6s)
-✔ [14/53] Built Cue.Charts (10s)
-✔ [15/53] Built Cue.Faces (8.9s)
-✔ [16/53] Built Cue.MellinFirst (9.6s)
-✔ [17/53] Built Cue.Certificates (42s)
-✔ [18/53] Built Cue.MellinTransform (11s)
-✔ [19/53] Built Cue.Outer (12s)
-✔ [20/53] Built Cue.ZeroLocus (14s)
-✔ [21/53] Built Cue.Frobenius (10s)
-✔ [22/53] Built Cue.Identity (9.1s)
-✔ [23/53] Built Cue.Gauge (9.0s)
-✔ [24/53] Built Cue.Chord (12s)
-✔ [25/53] Built Cue.Transverse (14s)
-✔ [26/53] Built Cue.Velocity (14s)
-✔ [27/53] Built Cue.FieldAlgebra (15s)
-✔ [28/53] Built Cue.TorusIntegral (13s)
-✔ [29/53] Built Cue.WeakParts (12s)
-✔ [30/53] Built Cue.LogGauge (11s)
-✔ [31/53] Built Cue.Connection (12s)
-✔ [32/53] Built Cue.FieldBridge (10s)
-✔ [33/53] Built Cue.Haar (10s)
-✔ [34/53] Built Cue.Cube (12s)
-✔ [35/53] Built Cue.Physical (12s)
-✔ [36/53] Built Cue.EulerJet (11s)
-✔ [37/53] Built Cue.Angular (14s)
-✔ [38/53] Built Cue.Strip (10s)
-✔ [39/53] Built Cue.RemoveFactor (12s)
-✔ [40/53] Built Cue.Flux (10s)
-✔ [41/53] Built Cue.Models (11s)
-✔ [42/53] Built Cue.Exterior (10s)
-✔ [43/53] Built Cue.Density (13s)
-✔ [44/53] Built Cue.Stokes (11s)
-✔ [45/53] Built Cue.Equation (10s)
-✔ [46/53] Built Cue.Integer (13s)
-✔ [47/53] Built Cue.WeakGauge (13s)
-✔ [48/53] Built Cue.Results (10s)
-✔ [49/53] Built Cue.Lebesgue (10s)
-✔ [50/53] Built Cue.TestFamily (10s)
-✔ [51/53] Built Cue.Continuation (10s)
-✔ [52/53] Built Cue (10s)
-Build completed successfully (53 jobs).
+✔ [2/87] Built Cue.Sparse (14s)
+✔ [3/87] Built Cue.Euler (14s)
+✔ [4/87] Built Cue.Laurent (9.8s)
+✔ [5/87] Built Cue.Cone (10s)
+✔ [6/87] Built Cue.Endpoint (12s)
+✔ [7/87] Built Cue.Input (16s)
+✔ [8/87] Built Cue.Glue (10s)
+✔ [9/87] Built Cue.Mellin (9.4s)
+✔ [10/87] Built Cue.Resolved (11s)
+✔ [11/87] Built Cue.Period (9.6s)
+✔ [12/87] Built Cue.CommonDen (10s)
+✔ [13/87] Built Cue.MellinGamma (12s)
+✔ [14/87] Built Cue.Reversal (6.0s)
+✔ [15/87] Built Cue.Tangency (7.9s)
+✔ [16/87] Built Cue.PowerDen (9.3s)
+✔ [17/87] Built Cue.Charts (11s)
+✔ [18/87] Built Cue.Faces (9.6s)
+✔ [19/87] Built Cue.Certificates (42s)
+✔ [20/87] Built Cue.MellinFirst (10s)
+✔ [21/87] Built Cue.MellinTransform (10s)
+✔ [22/87] Built Cue.Outer (13s)
+✔ [23/87] Built Cue.ZeroLocus (15s)
+✔ [24/87] Built Cue.Identity (7.0s)
+✔ [25/87] Built Cue.Gauge (10s)
+✔ [26/87] Built Cue.Frobenius (12s)
+✔ [27/87] Built Cue.Transverse (10s)
+✔ [28/87] Built Cue.Chord (11s)
+✔ [29/87] Built Cue.MixedTaylor (12s)
+✔ [30/87] Built Cue.Velocity (11s)
+✔ [31/87] Built Cue.FieldAlgebra (13s)
+✔ [32/87] Built Cue.TorusIntegral (9.9s)
+✔ [33/87] Built Cue.LogGauge (10s)
+✔ [34/87] Built Cue.WeakParts (13s)
+✔ [35/87] Built Cue.Connection (13s)
+✔ [36/87] Built Cue.OuterFaces (14s)
+✔ [37/87] Built Cue.FieldBridge (10s)
+✔ [38/87] Built Cue.Haar (10s)
+✔ [39/87] Built Cue.Cube (10s)
+✔ [40/87] Built Cue.OuterAsymptotic (12s)
+✔ [41/87] Built Cue.Physical (10s)
+✔ [42/87] Built Cue.EulerJet (9.8s)
+✔ [43/87] Built Cue.OuterRemainder (13s)
+✔ [44/87] Built Cue.Angular (17s)
+✔ [45/87] Built Cue.Strip (12s)
+✔ [46/87] Built Cue.PairChart (17s)
+✔ [47/87] Built Cue.CayleyWeyl (11s)
+✔ [48/87] Built Cue.RemoveFactor (9.8s)
+✔ [49/87] Built Cue.Flux (10s)
+✔ [50/87] Built Cue.Models (12s)
+✔ [51/87] Built Cue.PairWeight (12s)
+✔ [52/87] Built Cue.TripleCone (12s)
+✔ [53/87] Built Cue.Exterior (13s)
+✔ [54/87] Built Cue.Density (16s)
+✔ [55/87] Built Cue.PairSmooth (11s)
+✔ [56/87] Built Cue.ConeBounds (14s)
+✔ [57/87] Built Cue.Stokes (11s)
+✔ [58/87] Built Cue.PairScaled (13s)
+✔ [59/87] Built Cue.ConeInner (14s)
+✔ [60/87] Built Cue.Equation (11s)
+✔ [61/87] Built Cue.DownField (11s)
+✔ [62/87] Built Cue.WeakGauge (10s)
+✔ [63/87] Built Cue.ConeMajorant (36s)
+✔ [64/87] Built Cue.Integer (10s)
+✔ [65/87] Built Cue.DownFlux (12s)
+✔ [66/87] Built Cue.Lebesgue (10s)
+✔ [67/87] Built Cue.ConeAmplitude (11s)
+✔ [68/87] Built Cue.Results (10s)
+✔ [69/87] Built Cue.TestFamily (12s)
+✔ [70/87] Built Cue.Lowering (15s)
+✔ [71/87] Built Cue.DualPoly (13s)
+✔ [72/87] Built Cue.Continuation (14s)
+✔ [73/87] Built Cue.ShiftTests (11s)
+✔ [74/87] Built Cue.TestSpace (10s)
+✔ [75/87] Built Cue.ExactPole (10s)
+✔ [76/87] Built Cue.WeylSub (10s)
+✔ [77/87] Built Cue.WeakShift (11s)
+✔ [78/87] Built Cue.FiniteTest (11s)
+✔ [79/87] Built Cue.UniformTest (10s)
+✔ [80/87] Built Cue.UniformWeight (11s)
+✔ [81/87] Built Cue.DescentData (194s)
+✔ [82/87] Built Cue.ShiftIdentity (14s)
+✔ [83/87] Built Cue.Bernstein (9.5s)
+✔ [84/87] Built Cue.Distribution (20s)
+✔ [85/87] Built Cue.HalfLine (12s)
+✔ [86/87] Built Cue (10s)
+Build completed successfully (87 jobs).
+
+Final module for the raw outer cone integral and updated umbrella
+✔ [86/88] Built Cue.ConeOuter (11s)
+✔ [87/88] Built Cue (9.3s)
+Build completed successfully (88 jobs).
+
+Second coordinate equation and final umbrella
+✔ [87/89] Built Cue.LogPeriod (11s)
+✔ [88/89] Built Cue (10s)
+Build completed successfully (89 jobs).
 
 Axiom audit and selected theorem statements (exit 0)
 ---------------------------------------------------
-395 declarations: [propext, Quot.sound, Classical.choice]
-46 declarations: [propext, Classical.choice, Quot.sound, Lean.ofReduceBool, Lean.trustCompiler]
-PASS: 395 kernel checks, 46 checks allowing native evaluation.
+664 declarations: [propext, Quot.sound, Classical.choice]
+93 declarations: [propext, Quot.sound, Classical.choice, Lean.ofReduceBool, Lean.trustCompiler]
+PASS: 664 kernel checks, 93 checks allowing native evaluation.
 def Cue.Results.RegularCase : ℂ → ℝ → Prop :=
 fun k t => 3 < k.re ∨ t < 0 ∨ ∃ n, k = ↑n
 Cue.Results.eq32 {k : ℂ} {t : ℝ} (h : Cue.Results.RegularCase k t) :
@@ -191,3 +242,267 @@ Cue.Models.pair_exterior {k : ℂ} (hs : -1 < k.re) {χ : ℝ → ℂ} (hχ : Co
     ↑((2 / 3) ^ (3 / 2)) * 2 ^ (2 * k + 5) / (4 * ↑Real.pi ^ 3) * Cue.Mellin.beta Complex.Gamma (k + 5 / 2) (1 / 2) *
         Cue.Mellin.beta Complex.Gamma (1 / 2) (-k - 1 / 2) *
       Cue.Mellin.beta Complex.Gamma (3 / 2) (-2 * k - 5 / 2)
+Cue.Lowering.shift {k : ℂ} (hk : 3 < (k - 1).re) (t : ℝ) :
+  ↑9 * Cue.DownField.dm k * Cue.Lowering.coeff k Cue.Input.dn[0]! t *
+      Cue.Torus.integrate (Cue.ZeroLocus.weight (k - 1)) t =
+    Cue.DownField.dm k *
+      ∑ i ∈ Finset.range 6,
+        Cue.Lowering.coeff k Cue.Input.dn.tail[i]! t * iteratedDeriv i (Cue.Torus.integrate (Cue.ZeroLocus.weight k)) t
+Cue.ShiftIdentity.recurrence {a c : ℝ} (hac : a ≤ c) (f : Cue.ShiftIdentity.Tests a c) (z : ℂ) (hz : 3 < z.re) :
+  Cue.ShiftIdentity.beta (z + 1) * Cue.ShiftIdentity.initial f z =
+    Cue.ShiftIdentity.initial (Cue.ShiftIdentity.step f) (z + 1)
+def Cue.Continuation.Extends : {l r : ℝ} → Cue.Continuation.Pairing l r → Prop :=
+fun {l r} M =>
+  ∀ (φ : ℝ → ℂ),
+    Cue.TestFamily.Test l r φ → ∀ (z : ℂ), 0 < z.re → M.eval z φ = ∫ (s : ℝ) in l..r, Cue.Physical.original z s * φ s
+Cue.Bernstein.weyl {l r : ℝ} (hl : 0 < l) (hlr : l ≤ r) :
+  ∃ M,
+    Cue.Continuation.WeakMeromorphic M ∧
+      Cue.Continuation.Extends M ∧
+        ∀ (a : ℂ) (φ : ℝ → ℂ),
+          Cue.TestFamily.Test l r φ →
+            (∀ᶠ (z : ℂ) in nhdsWithin a {a}ᶜ, M.eval z (Cue.Lebesgue.transpose z φ) = 0) ∧
+              (Cue.Continuation.WeakAnalytic M a → M.eval a (Cue.Lebesgue.transpose a φ) = 0)
+Cue.LogPeriod.weyl {l r : ℝ} (hlr : l ≤ r) :
+  ∃ M,
+    Cue.Continuation.WeakMeromorphic M ∧
+      (∀ (φ : ℝ → ℂ),
+          Cue.TestFamily.Test l r φ → ∀ (z : ℂ), 0 < z.re → M.eval z φ = ∫ (t : ℝ) in l..r, Cue.Haar.moment t z * φ t) ∧
+        ∀ (a : ℂ) (φ : ℝ → ℂ),
+          Cue.TestFamily.Test l r φ →
+            (∀ᶠ (z : ℂ) in nhdsWithin a {a}ᶜ, M.eval z (Cue.WeakParts.adjoint φ z) = 0) ∧
+              (Cue.Continuation.WeakAnalytic M a → M.eval a (Cue.WeakParts.adjoint φ a) = 0)
+Cue.LogPeriod.leading {l r : ℝ} (hlr : l ≤ r) (a : ℂ) :
+  ∃ m U,
+    Cue.Continuation.WeakAnalytic U a ∧
+      (∀ (φ : ℝ → ℂ),
+          Cue.TestFamily.Test l r φ →
+            ∀ᶠ (z : ℂ) in nhdsWithin a {a}ᶜ, U.eval z φ = (z - a) ^ m * (Cue.LogPeriod.family hlr).eval z φ) ∧
+        (m = 0 ∨ ∃ φ, Cue.TestFamily.Test l r φ ∧ U.eval a φ ≠ 0) ∧
+          ∀ (φ : ℝ → ℂ), Cue.TestFamily.Test l r φ → U.eval a (Cue.WeakParts.adjoint φ a) = 0
+Cue.Bernstein.product {l r : ℝ} (hl : 0 < l) (hlr : l ≤ r) (n : ℕ) (z : ℂ) (hz : 0 < z.re + ↑n) :
+  (∀ᶠ (w : ℂ) in nhdsWithin z {z}ᶜ,
+      Cue.CommonDen.denom Cue.ShiftIdentity.beta n w ≠ 0 ∧
+        ∀ (φ : ℝ → ℂ) (h : Cue.TestFamily.Test l r φ),
+          Cue.CommonDen.denom Cue.ShiftIdentity.beta n w * (Cue.Bernstein.family hl hlr).eval w φ =
+            Cue.ShiftIdentity.initial (Cue.ShiftIdentity.step^[n] (Cue.Bernstein.input hl hlr ⟨φ, h⟩)) (w + ↑n)) ∧
+    ∀ (φ : ℝ → ℂ) (h : Cue.TestFamily.Test l r φ),
+      AnalyticAt ℂ
+        (fun w => Cue.ShiftIdentity.initial (Cue.ShiftIdentity.step^[n] (Cue.Bernstein.input hl hlr ⟨φ, h⟩)) (w + ↑n)) z
+Cue.Bernstein.pole {l r : ℝ} (hl : 0 < l) (hlr : l ≤ r) (n : ℕ) (z : ℂ) (hz : 0 < z.re + ↑n)
+  (h : ¬Cue.Continuation.WeakAnalytic (Cue.Bernstein.family hl hlr) z) :
+  ∃ i < n, Cue.ShiftIdentity.beta (z + ↑i + 1) = 0
+Cue.Bernstein.leading {l r : ℝ} (hl : 0 < l) (hlr : l ≤ r) (a : ℂ) :
+  ∃ m U,
+    Cue.Continuation.WeakAnalytic U a ∧
+      (∀ (φ : ℝ → ℂ),
+          Cue.TestFamily.Test l r φ →
+            ∀ᶠ (z : ℂ) in nhdsWithin a {a}ᶜ, U.eval z φ = (z - a) ^ m * (Cue.Bernstein.family hl hlr).eval z φ) ∧
+        (m = 0 ∨ ∃ φ, Cue.TestFamily.Test l r φ ∧ U.eval a φ ≠ 0) ∧
+          ∀ (φ : ℝ → ℂ), Cue.TestFamily.Test l r φ → U.eval a (Cue.Lebesgue.transpose a φ) = 0
+Cue.Distribution.clearing {l r : ℝ} {z : ℂ} {n : ℕ} (hl : 0 < l) (hlr : l ≤ r) (hz : 0 < z.re + ↑n) :
+  ∀ᶠ (w : ℂ) in nhdsWithin z {z}ᶜ,
+    Cue.CommonDen.denom Cue.ShiftIdentity.beta n w ≠ 0 ∧
+      ∀ (φ : ℝ → ℂ),
+        Cue.TestFamily.Test l r φ →
+          Cue.CommonDen.denom Cue.ShiftIdentity.beta n w * (Cue.Bernstein.family hl hlr).eval w φ =
+            Cue.Distribution.numerator l r n φ w
+Cue.Distribution.uniform {l r : ℝ} (hl : 0 < l) (hlr : l ≤ r) (n : ℕ) {K : Set ℂ} (hK : IsCompact K)
+  (h : ∀ z ∈ K, 0 < z.re + ↑n) :
+  ∃ N C,
+    0 ≤ C ∧
+      ∀ (φ : ℝ → ℂ),
+        ContDiff ℝ (↑⊤) φ →
+          ∀ (M : ℝ),
+            0 ≤ M →
+              (∀ j ≤ N, ∀ s ∈ Set.Icc l r, ‖iteratedDeriv j φ s‖ ≤ M) →
+                ∀ z ∈ K, ‖Cue.Distribution.numerator l r n φ z‖ ≤ C * M
+Cue.Distribution.linear {z : ℂ} (l r : ℝ) (n : ℕ) (hz : 0 < z.re + ↑n) :
+  (∀ (φ ψ : ℝ → ℂ),
+      Cue.TestFamily.Test l r φ →
+        Cue.TestFamily.Test l r ψ →
+          Cue.Distribution.numerator l r n (fun t => φ t + ψ t) z =
+            Cue.Distribution.numerator l r n φ z + Cue.Distribution.numerator l r n ψ z) ∧
+    ∀ (c : ℂ) (φ : ℝ → ℂ),
+      Cue.TestFamily.Test l r φ →
+        Cue.Distribution.numerator l r n (fun t => c * φ t) z = c * Cue.Distribution.numerator l r n φ z
+Cue.HalfLine.continuation {φ : ℝ → ℂ} (hf : ContDiff ℝ (↑⊤) φ) (hc : HasCompactSupport φ)
+  (hp : tsupport φ ⊆ Set.Ioi 0) :
+  ∃ M,
+    Meromorphic M ∧
+      (∀ (z : ℂ), 0 < z.re → M z = Cue.HalfLine.integral φ z) ∧
+        ∀ (l r : ℝ) (hl : 0 < l) (hlr : l ≤ r),
+          tsupport φ ⊆ Set.Ioo l r →
+            ∀ (a : ℂ), ∀ᶠ (z : ℂ) in nhdsWithin a {a}ᶜ, M z = (Cue.Bernstein.family hl hlr).eval z φ
+Cue.HalfLine.numerator_eq {l r c d : ℝ} {φ : ℝ → ℂ} (hl : 0 < l) (hlr : l ≤ r) (hc : 0 < c) (hcd : c ≤ d)
+  (hf : ContDiff ℝ (↑⊤) φ) (hs : tsupport φ ⊆ Set.Ioo l r) (ht : tsupport φ ⊆ Set.Ioo c d) (n : ℕ) (a : ℂ)
+  (ha : 0 < a.re + ↑n) : Cue.Distribution.numerator l r n φ a = Cue.Distribution.numerator c d n φ a
+Cue.PairChart.chart {σ b a t γ K T : ℝ} (hs : |σ| = 1) (hb : 0 ≤ b) (hk : 1 ≤ K)
+  (hsep : 2 ≤ K * ‖1 - Cue.PairChart.unit γ‖) (hT : b + Cue.PairChart.q t + |Cue.PairChart.z a t γ| ≤ T)
+  (hsmall : K * T ≤ 1) :
+  have r := √(1 + σ * b);
+  ‖deriv (Cue.Physical.Λ (Cue.PairChart.angles a t γ)) ↑r‖ =
+      ‖↑r - Cue.PairChart.unit γ‖ * ‖Cue.PairChart.raw (↑r) a t γ‖ ∧
+    ‖Cue.PairChart.raw (↑r) a t γ - Cue.PairChart.leading σ b a t γ‖ ≤ Cue.PairChart.constant K * T ^ 2
+Cue.PairScaled.density_formula (k : ℂ) {σ ρ y v d γ a t : ℝ} (ht : 0 < t) (hr : 0 ≤ 1 + σ * (ρ * y))
+  (h : Cue.PairScaled.root σ ρ y ≠ Cue.PairChart.unit γ) (hz : Cue.PairChart.z a t γ = ρ * v)
+  (hq : Cue.PairChart.q t = ρ * d) :
+  have r := √(1 + σ * (ρ * y));
+  (Cue.PairWeight.density k r a t γ + Cue.PairWeight.density k r a (-t) γ) / ↑(deriv Cue.PairChart.q t) =
+    ↑(Cue.PairWeight.coeff * √(ρ * d)) * Cue.PairSmooth.weight k σ γ (ρ * y) (ρ * v) (ρ * d) *
+      (↑(ρ ^ 2) ^ k * ↑(‖Cue.PairScaled.scaled σ γ ρ y v d‖ ^ 2) ^ k)
+Cue.TripleCone.physical {σ a b z r : ℝ} (φ : ℝ) (hr : r + 1 ≠ 0) (hη : (r - 1) / (r + 1) = σ * a * b) (hs : σ ^ 2 = 1)
+  (hd : Cue.TripleCone.denom σ a b ≠ 0) (ht : 0 < Cue.TripleCone.T σ a b z) (hu : 0 < Cue.TripleCone.T σ a b 0) :
+  have s := a * Cue.TripleCone.root (Cue.TripleCone.T σ a b z);
+  have u := Cue.CayleyWeyl.X a s φ;
+  have v := Cue.CayleyWeyl.Y a s φ;
+  have w := Cue.CayleyWeyl.Z a s φ;
+  have d := 1 - Real.cos (3 * φ);
+  ‖deriv (Cue.Physical.Λ (Cue.CayleyWeyl.θ u, Cue.CayleyWeyl.θ v, Cue.CayleyWeyl.θ w)) ↑r‖ ^ 2 *
+      ((1 + u ^ 2) * (1 + v ^ 2) * (1 + w ^ 2)) =
+    (r + 1) ^ 4 * a ^ 4 * ‖Cue.TripleCone.G σ a d b z (a * d)‖ ^ 2
+Cue.ConeInner.minus :
+  ∃ ε,
+    0 < ε ∧
+      ε ≤ 1 / 16 ∧
+        ∀ (a v q : ℝ),
+          |a| ≤ 1 / 48 →
+            v ∈ Set.Icc 0 2 →
+              0 < q →
+                q ≤ ε →
+                  ∃ u ∈ Set.Icc (1 / 2) 2,
+                    3 < deriv (fun x => Cue.TripleCone.inside (-1) a v q x 0) u ∧
+                      ∀ (y t : ℝ), Cue.ConeInner.disk y t → (Cue.ConeInner.model (-1) a v q y t = 0 ↔ y = u ∧ t = 0)
+Cue.ConeMajorant.inner_limit {a v σ : ℝ} {k w : ℂ} {A V : ℝ → ℝ} (χ : Cue.ConeMajorant.Cutoff) (hs : σ = 1 ∨ σ = -1)
+  (hk : -1 < k.re) (hw : 0 < w.re) (ht : w.re < -2 * k.re - 1)
+  (ha : Filter.Tendsto A (nhdsWithin 0 (Set.Ioi 0)) (nhds a))
+  (hv : Filter.Tendsto V (nhdsWithin 0 (Set.Ioi 0)) (nhds v)) (hf : a = 0 ∨ v = 0)
+  (hA : ∀ᶠ (q : ℝ) in nhdsWithin 0 (Set.Ioi 0), |A q| ≤ 1 / 48)
+  (hV : ∀ᶠ (q : ℝ) in nhdsWithin 0 (Set.Ioi 0), V q ∈ Set.Icc 0 2) :
+  (∀ᶠ (q : ℝ) in nhdsWithin 0 (Set.Ioi 0),
+      MeasureTheory.Integrable (Cue.ConeMajorant.kernel χ k w σ (A q) (V q) q 1) Cue.Mellin.halfPlane) ∧
+    MeasureTheory.Integrable (fun z => χ.val z * Cue.Mellin.scaledKernel k w 6 (fun x => 1 + σ * x) z)
+        Cue.Mellin.halfPlane ∧
+      Filter.Tendsto (fun q => ∫ (z : ℝ × ℝ), Cue.ConeMajorant.kernel χ k w σ (A q) (V q) q 1 z ∂Cue.Mellin.halfPlane)
+        (nhdsWithin 0 (Set.Ioi 0))
+        (nhds (∫ (z : ℝ × ℝ), χ.val z * Cue.Mellin.scaledKernel k w 6 (fun x => 1 + σ * x) z ∂Cue.Mellin.halfPlane))
+Cue.ConeAmplitude.uniform_l1 {k w : ℂ} {σ : ℝ} (χ : Cue.ConeMajorant.Cutoff) (hs : σ = 1 ∨ σ = -1) (hk : -1 < k.re)
+  (hw : 0 < w.re) (ht : w.re < -2 * k.re - 1) :
+  ∃ C,
+    0 ≤ C ∧
+      ∀ᶠ (q : ℝ) in nhdsWithin 0 (Set.Ioi 0),
+        ∀ (a v : ℝ),
+          |a| ≤ 1 / 48 →
+            v ∈ Set.Icc 0 2 →
+              MeasureTheory.Integrable (Cue.ConeMajorant.kernel χ k w σ a v q 1) Cue.Mellin.halfPlane ∧
+                ∫ (z : ℝ × ℝ), ‖Cue.ConeMajorant.kernel χ k w σ a v q 1 z‖ ∂Cue.Mellin.halfPlane ≤ C
+Cue.ConeAmplitude.integrated {k w : ℂ} {σ : ℝ} {G : Cue.ConeAmplitude.Space → ℂ} (hG : ContDiff ℝ (↑⊤) G) (N : ℕ)
+  (χ : Cue.ConeMajorant.Cutoff) (hs : σ = 1 ∨ σ = -1) (hk : -1 < k.re) (hw : 0 < w.re) (ht : w.re < -2 * k.re - 1) :
+  ∃ C,
+    0 ≤ C ∧
+      ∀ᶠ (q : ℝ) in nhdsWithin 0 (Set.Ioi 0),
+        ∀ (a v : ℝ),
+          |a| ≤ 1 / 48 →
+            v ∈ Set.Icc 0 2 →
+              have f := fun z => Cue.ConeMajorant.kernel χ k w σ a v q 1 z * Cue.ConeAmplitude.rest G N a v q z;
+              MeasureTheory.Integrable f Cue.Mellin.halfPlane ∧ ∫ (z : ℝ × ℝ), ‖f z‖ ∂Cue.Mellin.halfPlane ≤ C * q ^ N
+Cue.ConeAmplitude.weighted_limit {k w : ℂ} {a v σ : ℝ} {A V : ℝ → ℝ} {G : Cue.ConeAmplitude.Space → ℂ}
+  (hG : ContDiff ℝ (↑⊤) G)
+  (h₀ : ∀ (a v : ℝ) (z : ℝ × ℝ), G (Cue.ConeAmplitude.atTip a v z) = G (Cue.ConeAmplitude.atTip a v 0))
+  (χ : Cue.ConeMajorant.Cutoff) (hs : σ = 1 ∨ σ = -1) (hk : -1 < k.re) (hw : 0 < w.re) (ht : w.re < -2 * k.re - 1)
+  (ha : Filter.Tendsto A (nhdsWithin 0 (Set.Ioi 0)) (nhds a))
+  (hv : Filter.Tendsto V (nhdsWithin 0 (Set.Ioi 0)) (nhds v)) (hf : a = 0 ∨ v = 0)
+  (hA : ∀ᶠ (q : ℝ) in nhdsWithin 0 (Set.Ioi 0), |A q| ≤ 1 / 48)
+  (hV : ∀ᶠ (q : ℝ) in nhdsWithin 0 (Set.Ioi 0), V q ∈ Set.Icc 0 2) :
+  have H := fun q z => Cue.ConeMajorant.kernel χ k w σ (A q) (V q) q 1 z * G (q, (A q, V q), z);
+  (∀ᶠ (q : ℝ) in nhdsWithin 0 (Set.Ioi 0), MeasureTheory.Integrable (H q) Cue.Mellin.halfPlane) ∧
+    Filter.Tendsto (fun q => ∫ (z : ℝ × ℝ), H q z ∂Cue.Mellin.halfPlane) (nhdsWithin 0 (Set.Ioi 0))
+      (nhds
+        ((∫ (z : ℝ × ℝ), χ.val z * Cue.Mellin.scaledKernel k w 6 (fun x => 1 + σ * x) z ∂Cue.Mellin.halfPlane) *
+          G (Cue.ConeAmplitude.atTip a v 0)))
+Cue.OuterAsymptotic.analytic_asymptotic.{u_1} {E : Type u_1} [NormedAddCommGroup E] [NormedSpace ℝ E] {K : Set E}
+  {C δ : ℝ} {G : ℂ × E → ℂ} {w₀ : ℂ} {r : ℝ} {Z : ℂ → ℂ} (hf : ContDiff ℝ (↑⊤) G)
+  (hg : ∀ (x : E), DifferentiableOn ℂ (fun w => G (w, x)) (Metric.ball w₀ r)) (u v : E) (hK : IsCompact K) (hC : 1 ≤ C)
+  (hδ : δ ≤ 1) (hδ' : 0 < δ) (N : ℕ) (hr : 0 < r) (hZ : DifferentiableOn ℂ Z (Metric.ball w₀ r))
+  (hd : ∀ (i : ℤ), Z w₀ ≠ ↑i) :
+  ∃ s,
+    0 < s ∧
+      s ≤ r ∧
+        ∃ m n,
+          N ≤ m ∧
+            N ≤ n ∧
+              (∀ (p : E),
+                  ∀ j ∈ Finset.range n,
+                    AnalyticOnNhd ℂ (fun w => Cue.OuterAsymptotic.A (0, u) (0, v) m j δ (Z w) G (w, p))
+                      (Metric.ball w₀ s)) ∧
+                (∀ (p : E),
+                    ∀ i ∈ Finset.range m,
+                      AnalyticOnNhd ℂ (fun w => Cue.OuterAsymptotic.B (0, u) (0, v) n i C (Z w) G (w, p))
+                        (Metric.ball w₀ s)) ∧
+                  ∃ M,
+                    0 ≤ M ∧
+                      ∀ w ∈ Metric.ball w₀ s,
+                        ∀ p ∈ K,
+                          ∀ (q : ℝ),
+                            0 < q →
+                              C * q ≤ δ →
+                                ‖Cue.OuterAsymptotic.integral (0, u) (0, v) C δ q (Z w) G (w, p) -
+                                      Cue.OuterAsymptotic.expansion (0, u) (0, v) m n C δ q (Z w) G (w, p)‖ ≤
+                                  M * q ^ (↑N + min 0 (Z w).re) * (1 + |Real.log q|)
+Cue.OuterRemainder.integrated {G : Cue.MixedTaylor.Amplitude} {C δ L r : ℝ} {w₀ : ℂ} (hf : ContDiff ℝ (↑⊤) G)
+  (hg : ∀ (x : Cue.MixedTaylor.Space), DifferentiableOn ℂ (fun w => G (w, x)) (Metric.ball w₀ r)) (hr : 0 < r) (k : ℂ)
+  (hd : ∀ (i : ℤ), Cue.Cone.d w₀ k ≠ ↑i) (hC : 1 ≤ C) (hL : C * (2 * L) ≤ δ) (hL' : 2 * L ≤ 1 / 2) (hδ : δ ≤ 1)
+  (hδ' : 0 < δ) (N : ℕ) :
+  ∃ m n,
+    N ≤ m ∧
+      N ≤ n ∧
+        AnalyticAt ℂ
+            (fun w =>
+              ∫ (x : ℝ × ℝ) in Cue.Outer.corner L,
+                Cue.Outer.weighted (Cue.Cone.radial w k) x.1 x.2 (Cue.OuterRemainder.error G m n C δ k w x))
+            w₀ ∧
+          ∀ᶠ (w : ℂ) in nhds w₀,
+            MeasureTheory.IntegrableOn
+              (fun x => Cue.Outer.weighted (Cue.Cone.radial w k) x.1 x.2 (Cue.OuterRemainder.error G m n C δ k w x))
+              (Cue.Outer.corner L) MeasureTheory.volume
+Cue.ConeOuter.valid_box {σ u t a v ρ ξ : ℝ} (hs : σ = 1 ∨ σ = -1) (ha : |a| ≤ 1 / 48) (hv : v ∈ Set.Icc 0 2)
+  (hr : ρ ∈ Set.Icc 0 (1 / 4)) (hξ : ξ ∈ Set.Icc 0 (1 / 4)) (hu : 0 ≤ u) (ht : u ^ 2 + t ^ 2 = 1) :
+  Cue.ConeOuter.Valid σ u t ((a, v), ρ, ξ)
+Cue.ConeOuter.raw_eq {C L : ℝ} (H : Cue.MixedTaylor.Amplitude) (σ u t δ : ℝ) (k w : ℂ) {x : ℝ × ℝ} (hC : 1 ≤ C)
+  (hx : x ∈ Cue.Outer.corner L) :
+  Cue.ConeOuter.raw H σ u t C δ k w x =
+    Cue.OuterRemainder.main (Cue.ConeOuter.amplitude H σ u t k) C δ (Cue.Cone.d w k) w x
+Cue.ConeOuter.expansion {σ u t C δ L r : ℝ} {w₀ : ℂ} {H : Cue.MixedTaylor.Amplitude} (hh : ContDiff ℝ (↑⊤) H)
+  (hs : ∀ p ∈ tsupport H, Cue.ConeOuter.Valid σ u t p.2)
+  (hg : ∀ (x : Cue.MixedTaylor.Space), DifferentiableOn ℂ (fun w => H (w, x)) (Metric.ball w₀ r)) (hr : 0 < r) (k : ℂ)
+  (hd : ∀ (i : ℤ), Cue.Cone.d w₀ k ≠ ↑i) (hC : 1 ≤ C) (hL : C * (2 * L) ≤ δ) (hδ : δ ≤ 1) (hδ' : 0 < δ) (N : ℕ) :
+  ∃ s,
+    0 < s ∧
+      s ≤ r ∧
+        ∃ m n,
+          N ≤ m ∧
+            N ≤ n ∧
+              ∃ M,
+                0 ≤ M ∧
+                  ∀ w ∈ Metric.ball w₀ s,
+                    ∀ x ∈ Cue.Outer.corner L,
+                      ‖Cue.ConeOuter.difference H σ u t m n C δ k w x‖ ≤
+                        M * (x.1 * x.2) ^ (↑N + min 0 (Cue.Cone.d w k).re) * (1 + |Real.log (x.1 * x.2)|)
+Cue.ConeOuter.integrated {σ u t C δ L r : ℝ} {w₀ : ℂ} {H : Cue.MixedTaylor.Amplitude} (hh : ContDiff ℝ (↑⊤) H)
+  (hs : ∀ p ∈ tsupport H, Cue.ConeOuter.Valid σ u t p.2)
+  (hg : ∀ (x : Cue.MixedTaylor.Space), DifferentiableOn ℂ (fun w => H (w, x)) (Metric.ball w₀ r)) (hr : 0 < r) (k : ℂ)
+  (hd : ∀ (i : ℤ), Cue.Cone.d w₀ k ≠ ↑i) (hC : 1 ≤ C) (hL : C * (2 * L) ≤ δ) (hL' : 2 * L ≤ 1 / 2) (hδ : δ ≤ 1)
+  (hδ' : 0 < δ) (N : ℕ) :
+  ∃ m n,
+    N ≤ m ∧
+      N ≤ n ∧
+        AnalyticAt ℂ
+            (fun w =>
+              ∫ (x : ℝ × ℝ) in Cue.Outer.corner L,
+                Cue.Outer.weighted (Cue.Cone.radial w k) x.1 x.2 (Cue.ConeOuter.difference H σ u t m n C δ k w x))
+            w₀ ∧
+          ∀ᶠ (w : ℂ) in nhds w₀,
+            MeasureTheory.IntegrableOn
+              (fun x =>
+                Cue.Outer.weighted (Cue.Cone.radial w k) x.1 x.2 (Cue.ConeOuter.difference H σ u t m n C δ k w x))
+              (Cue.Outer.corner L) MeasureTheory.volume

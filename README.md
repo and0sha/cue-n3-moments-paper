@@ -4,9 +4,9 @@ This revision of [7e6b5cf](https://github.com/and0sha/cue-n3-moments-paper/tree/
 
 ## Lean 4 certificates
 
-The [Lean project](lean/README.md) proves (3.2) for the Weyl eigenangle integral at every complex `k` for `s > 1`. For all `s > 0` it proves the classical equation when `Re k > 3` or `k` is a nonnegative integer, and the weak equation when `Re k > 0`. It also proves the Mellin model evaluations and derives (4.5) under explicit local expansion and remainder hypotheses.
+The [Lean project](lean/README.md) constructs a meromorphic continuation of the Weyl eigenangle integral on smooth tests compactly supported in $s>0$. It proves (3.2) as a weak meromorphic identity for every complex $k$ and gives a locally uniform finite-order estimate after clearing denominators. The [shift proof](lean/descent/README.md) uses both the lowering certificate and the differential equation. The classical equation holds for all $k$ when $s>1$, and on all $s>0$ if $\Re k>3$ or $k$ is a nonnegative integer.
 
-This formalization is partial. The full distributional continuation of the physical integral and the derivation of the local Mellin decomposition from it remain open in Lean. See the [Russian guide](lean/README.ru.md), [axiom audit](lean/audit/Audit.lean) and [verification record](lean/verification.txt). The build reads the operator and certificate files in `data/` directly.
+The formalization of (4.5) remains partial. It includes both Mellin model evaluations, the local geometry, uniform estimates for the outer expansion and for Taylor subtraction of the inner amplitude, and a conditional comparison of residues. Deriving the complete local representation of the physical moment is still open. See the [Russian guide](lean/README.ru.md), [axiom audit](lean/audit/Audit.lean) and [verification record](lean/verification.txt).
 
 ## Equation (3.2)
 
