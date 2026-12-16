@@ -1,0 +1,179 @@
+--- verify_32 ---
+Checked weights and tangency. Divergence polynomial has 5389 terms.
+Equation (3.2): polynomial residual is exactly zero in ZZ[e0,e1,e2,e3,k,u].
+--- verify_shifts ---
+Shift 1 : exact intertwining, inverse composition and germ normalization.
+Shift -1 : exact intertwining, inverse composition and germ normalization.
+--- elliptic ---
+Exterior formula k = -3 verified over QQ(u).
+Exterior formula k = -4 verified over QQ(u).
+Exterior formula k = -5 verified over QQ(u).
+Heun reduction and two rational solutions verified.
+--- verify_period_shifts ---
+Physical shift -1 : 5372 terms, exact zero residual.
+Physical shift 1 : 11409 terms, exact zero residual.
+--- verify_cy_period ---
+Flat period certificate: 281 terms, zero residual in ZZ[e0,e1,e2,e3,u].
+--- local_data ---
+Gauge Q_j = coefficients after +s^11 reversal and 2k-theta_s.
+No obstruction at the five simple apparent roots.
+u = 0, logarithmic filtration dimensions: [2, 4, 5, 6]
+s = 0, logarithmic filtration dimensions: [4, 6]
+Exact obstruction coefficient at u=4.
+--- gal_exterior ---
+Verified all local exponent data needed for the pole bounds.
+r=1, abcde=10000: 216/216
+r=2, abcde=00001: 540/540
+r=3, abcde=01110: 720/720
+r=3, abcde=10001: 720/720
+r=4, abcde=11110: 540/540
+r=5, abcde=01111: 216/216
+Full column ranks. No invariant proper subspace for generic irrational k.
+--- geom_checks ---
+Exact right factors and the first three coefficient conditions verified.
+Indicial data, both alternating forms, self-adjointness and both maps verified exactly.
+Exterior degree 1 rank mod 10007 76 of 76
+Exterior degree 2 rank mod 10007 113 of 114
+Exterior degree 3 rank mod 10007 76 of 76
+Displayed matrices: ring index, Smith factors, finite images and 64 lattices (6 unimodular).
+Exact Lambert coefficients through degree 30: 1 -2 260/9 18 150 -3686/3 -5482 34892 1576681/9 3033990 -880355 -8966830/9 -204922061 578470286 309346533245/9 144039683260 1599512777370 -635206430390 24744882019879 251460140294570 35330550046905176/9 46912364871728174 223503927204811217 18778924097207730812/9 8320546899028074900 125032223680900014566 10529677589043075603913/9 11205539981145081318786 98763746181830778361870 5893336266495630040622630/9
+Octic identity and degenerate quadratic parts at the four indicated points.
+--- check_integer ---
+k = 0 M(s) descending: [1]
+k = 1 M(s) descending: [9, 4, 1]
+k = 2 M(s) descending: [81, 144, 116, 32, 2]
+k = 3 M(s) descending: [729, 2916, 5265, 4704, 1674, 216, 6]
+k = 4 M(s) descending: [6561, 46656, 151632, 273024, 242120, 105344, 20448, 1472, 23]
+Exact polynomial annihilation for every integer k=0,...,70.
+Coefficients 0,...,60 vanish for k=0,...,130. Since deg_k c_n <= 2n
+and deg_k p_j <= 10, L F = O(u^61) identically in k by interpolation.
+This check makes no assertion about the infinite tail.
+--- density ---
+Regime 1 : exact change of variable and differential identity OK.
+Regime 2 : exact change of variable and differential identity OK.
+--- analytic_checks ---
+Trace density equation OK on both intervals.
+M3 rho = 0, regime 1 OK.
+M3 rho = 0, regime 2 OK.
+M3 y_alg = 0 OK.
+--- factor_zero ---
+L^(s)(0) = Qtilde_1 o (s M_3 s^-1) o theta_s^2, M_3(y_alg)=0, & R_2, R_2_tilde exponents exact
+--- rad_edge ---
+Integer coefficients below order 7 vanish; [t^7]rho = -27*sqrt(3)/(256*pi)
+--- rad ---
+1 [9, 4, 1]
+2 [81, 144, 116, 32, 2]
+3 [729, 2916, 5265, 4704, 1674, 216, 6]
+4 [6561, 46656, 151632, 273024, 242120, 105344, 20448, 1472, 23]
+k=-9/2 [Fraction(1, 1), Fraction(9, 1), Fraction(185, 4), Fraction(9559, 54), Fraction(2896619, 5184)]
+-3 3.13479916471242055888566 3.13479916471242055888566 5.273999e-45
+-4 8.07694278070587779907149 8.07694278070587779907149 4.914638e-41
+-5 28.3221953042489608420873 28.3221953042489608420873 3.096357e-37
+k 3 10 cn length 151
+amp 3 0.317167136357832185606107 0.317167136357832185606107 6.93877e-35
+amp 4 -0.01375815187097676087797 -0.01375815187097676087797 2.90158e-35
+amp 5 -0.000144333044741185260876172 -0.000144333044741185260876172 5.79201e-33
+k -2 5 cn length 151
+amp 3 0.342029124092115307710108 0.342029124092115307710108 1.00538e-34
+amp 4 0.18715528271028822201113 0.18715528271028822201113 2.05656e-34
+amp 5 0.000533514657320358062427251 0.000533514657320358062427251 6.06643e-34
+--- wall ---
+k = 3 / 10, observed A = 157.968037586783813370844 predicted = 157.968037586783813370844 relative difference 3.29706e-39
+k = 7 / 10, observed A = 354.674825262892642761587 predicted = 354.674825262892642761587 relative difference 9.38619e-39
+--- geo_check ---
+p 5 S(p^2) -150 -150 494 traces [25, 25, 6]
+p 7 S(p^2) -135 185 2698 traces [-110, -430, -542]
+p 11 S(p^2) -647 761 12602 traces [42, -1366, 1434]
+p 13 S(p^2) 3065 1785 28746 traces [-3910, -2630, -1030]
+p 17 S(p^2) 8185 -3719 90878 traces [-9630, 2274, -8802]
+All 60 prime sums and the 15 prime-square sums agree.
+--- arith ---
+  level 15 plus dimension 8 T7 kernel 1
+  level 40 plus dimension 22 T7 kernel 1
+  level 72 plus dimension 40 T7 kernel 2
+  simultaneous T7=-12, T5=16 kernel 1
+p eps eta S(4) a(15) S(9) a(40) S(3) a(72)
+5 -1 1 10 5 10 5 -16 16
+7 1 -1 -11 -24 -37 16 26 -12
+11 -1 -1 -19 52 19 36 -130 64
+13 1 1 -87 22 -23 -42 46 58
+17 -1 1 65 -14 161 -110 -236 32
+19 1 -1 -75 -20 59 -116 402 -136
+23 -1 -1 237 -168 99 16 -286 -128
+29 -1 1 -143 230 -111 198 -552 -144
+31 1 -1 133 -288 -333 240 786 20
+37 1 1 -151 -34 73 -258 1202 -18
+41 -1 1 1 122 -319 442 -1188 -288
+43 1 -1 -27 -188 163 -292 1834 -200
+47 -1 -1 -115 256 -157 392 -2358 384
+53 -1 1 497 -338 17 142 -3040 496
+59 -1 -1 77 100 643 -348 -3058 -128
+61 1 1 -1047 742 265 -570 3874 -458
+67 1 -1 -251 -84 -893 692 4650 -496
+71 -1 -1 541 -328 187 168 -5198 512
+73 1 1 -327 -38 -231 -134 5566 -602
+79 1 -1 -155 -240 -1021 784 4738 1108
+p  S(4,p^2) tau(15)  S(9,p^2) tau(40)  S(3,p^2) tau(72)
+5 -150 25 -150 25 494 6
+7 -135 -110 185 -430 2698 -542
+11 -647 42 761 -1366 12602 1434
+13 3065 -3910 1785 -2630 28746 -1030
+17 8185 -9630 -3719 2274 90878 -8802
+u p T1 T2 T3 b
+2 5 14 -144 854 34
+5 7 -2 -584 -302 42
+6 7 -62 568 2542 234
+All finite comparisons passed.
+--- geo_monodromy ---
+p 1 error 2.9618e-24 [-1.0  0.0  -1.0  -1.0]
+[ 0.0  1.0   0.0   1.0]
+[ 0.0  0.0   1.0   0.0]
+[ 0.0  0.0   0.0  -1.0]
+side 1
+p 3 error 8.3111e-25 [1.0  0.0  2.0  4.0]
+[0.0  1.0  1.0  2.0]
+[0.0  0.0  1.0  0.0]
+[0.0  0.0  0.0  1.0]
+p 4 error 4.9875e-24 [ 9.0  -8.0   8.0   8.0]
+[ 8.0  -7.0   8.0   8.0]
+[ 8.0  -8.0   9.0   8.0]
+[-8.0   8.0  -8.0  -7.0]
+p 9 error 1.356e-23 [  5.0   -4.0   2.0   1.0]
+[  8.0   -7.0   4.0   2.0]
+[ 16.0  -16.0   9.0   4.0]
+[-16.0   16.0  -8.0  -3.0]
+--- connections ---
+degree 186 dps 190 quadrature dps 78
+k = 0.3
+  left coefficient at 1/9, relative difference 6.2804e-48
+  regular germ (scaled max error): 5.1925625e-46
+  right amplitudes, max relative difference: 7.707262e-43
+  left amplitudes, max relative difference: 5.757166e-47
+  2k+5/2 L/R (-0.726542528005360885895 - 7.58333861199247043359e-48j) expected -0.726542528005360885895 relative difference 9.33666e-45
+  3k+5 L/R (1.17557050458494625834 - 1.38771488870113132432e-47j) expected 1.17557050458494625834 relative difference 3.98359e-45
+  4k+9 L/R (1.0 - 5.10701789986094553515e-47j) expected 1.0 relative difference 7.707e-43
+k = -0.4
+  left coefficient at 1/9, relative difference 1.1555e-47
+  regular germ (scaled max error): 1.975935e-45
+  right amplitudes, max relative difference: 4.8266454e-44
+  left amplitudes, max relative difference: 5.9582327e-46
+  2k+5/2 L/R (0.324919696232906326156 - 3.32199181887365660651e-47j) expected 0.324919696232906326156 relative difference 7.60466e-45
+  3k+5 L/R (0.618033988749894848205 - 5.46139122080833183355e-47j) expected 0.618033988749894848205 relative difference 1.59544e-44
+  4k+9 L/R (1.0 - 1.11740905660163255661e-46j) expected 1.0 relative difference 4.76813e-44
+k = (0.12 + 0.23j)
+  left coefficient at 1/9, relative difference 5.8628e-48
+  regular germ (scaled max error): 7.7752844e-47
+  right amplitudes, max relative difference: 1.158898e-43
+  left amplitudes, max relative difference: 1.5410481e-46
+  2k+5/2 L/R (-0.453313589843714061546 + 1.32663735629931138799j) expected (-0.453313589843714061546 + 1.32663735629931138799j) relative difference 1.95776e-45
+  3k+5 L/R (2.3664829133452512479 - 0.579504466624619847894j) expected (2.3664829133452512479 - 0.579504466624619847894j) relative difference 1.55557e-44
+  4k+9 L/R (1.0 - 1.15604430070215788515e-43j) expected 1.0 relative difference 1.15736e-43
+k = -0.9
+  left coefficient at 1/9, relative difference 1.7054e-48
+  regular germ (scaled max error): 1.6809359e-45
+  right amplitudes, max relative difference: 6.494786e-45
+  left amplitudes, max relative difference: 4.5075867e-46
+  2k+5/2 L/R (-3.07768353717525340257 + 9.29669449752693598818e-47j) expected -3.07768353717525340257 relative difference 1.65133e-45
+  3k+5 L/R (-1.90211303259030714423 + 8.54845987826327609684e-47j) expected -1.90211303259030714423 relative difference 3.99473e-45
+  4k+9 L/R (1.0 - 8.95155522891806701589e-47j) expected 1.0 relative difference 6.05367e-45
+All checks completed. Numerical comparisons provide evidence only.

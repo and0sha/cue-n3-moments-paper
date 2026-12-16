@@ -1,74 +1,91 @@
-# Non-Integer Moments of the Derivative of $\mathrm{U}(3)$ Characteristic Polynomials
+# Non-Integer Moments of the Derivative of U(3) Characteristic Polynomials
 
-**Picard–Fuchs Equations, Differential Galois Group, Calabi–Yau Threefold Geometry, and Radial Zero Density**
+This revision of [7e6b5cf](https://github.com/and0sha/cue-n3-moments-paper/tree/7e6b5cfcf7a3b6937ac47154d35db9108f39a531) includes the [paper](paper/main.pdf), [LaTeX source](paper/main.tex), exact operator data, proof certificates, executable checks and a [sample run](verification.txt). The two original operator files are unchanged.
 
-This repository contains a complete academic research paper (LaTeX source + compiled PDF), exact symbolic operator data, and a standalone reproducible Python verification suite addressing the CUE $N = 3$ non-integer derivative moments problem:
+## Equation (3.2)
 
-$$M_{3,k}(r) = \mathcal{M}_3(k; s) := \mathbb{E}_{U \in \mathrm{U}(3)}\!\left[\left|\Lambda'_3(\sqrt{s})\right|^{2k}\right], \qquad \Lambda_3(z) = \prod_{j=1}^3 (1 - z e^{-i\theta_j}), \qquad s = r^2 \ge 0,$$
+Theorem 3.1 proves (3.2) as a meromorphic identity of distributions on the entire positive axis for every complex parameter. The algebraic part uses a six-variable polynomial identity. The proof handles the moving integration torus, the zeros of the integrand, Stokes' theorem and analytic continuation in the parameter.
 
-posed in the research exposition by [Easy Riders](https://www.youtube.com/watch?v=qv3XWt0PhH8).
+* For `s > 1` the classical equation holds for every complex `k`.
+* For `0 < s < 1` away from `1/9` the classical equation holds for `Re k > -1` and extends meromorphically in `k`. This includes `s = 1/4` and `1/3`. At zero use the holomorphic germ of Theorem 2.2.
+* For `Re k > -1` the equation holds as an identity of distributions on the entire positive axis. Convergence of the value at `s = 1` for `Re k > -5/4` is a separate assertion.
 
----
+The [Bernstein–Gel'fand theorem](https://doi.org/10.1007/BF01078276) applies on the product of the real line and the three circles of eigenangles. The distribution continues meromorphically through both critical radii. Its only possible poles are rational parameters at or below −1, of order at most four. At a pole of order m at k₀, the value of (k − k₀)ᵐ times the family solves the specialized homogeneous equation. The finite part can satisfy an inhomogeneous equation.
 
-## Main Results
+Run the polynomial certificate from the repository root with Python and SymPy.
 
-1. **Exact Steiner Deltoid Integral, Convergence, and Holomorphicity at $s = 0$:**
-   - Reduces $\mathcal{M}_3(k; s)$ to a $3$-dimensional integral over $\mathcal{D} \times S^1$ converging absolutely iff $\operatorname{Re}(k) > -1$ on $[0, 1)$, $\operatorname{Re}(k) > -\frac{5}{4}$ at $s = 1$, and for all $k \in \mathbb{C}$ on $s > 1$.
-   - Proves holomorphicity on $\{|s| < \frac{1}{9}\}$ (unlike $N = 2$, the $s^{2k+2}$ branch term cancels identically via Gauss's ${}_2F_1(1)$ identity) and replaces the four-fold nested sum representation by an $O(n)$ recurrence.
-
-2. **Minimal Order-6 Picard–Fuchs ODE $L(k)$, Maximal Galois Group, and Non-Reducibility:**
-   - Reconstructs the unique minimal Fuchsian operator $L(k) \in \mathbb{Z}[k, s]\langle\theta_s\rangle$ of order $6$ and degree $11$ with six genuine regular singularities $\{0, \frac{1}{9}, \frac{1}{4}, \frac{1}{3}, 1, \infty\}$ and five apparent singularities.
-   - Proves algebraically that $G_{\mathrm{diff}}(L(k)) = \mathrm{GL}_6(\mathbb{C})$ for generic irrational $k$, excludes all rational pullbacks of $\le 3$-singular-point Fuchsian ODEs (including all ${}_pF_q$ and Heun equations), and proves a calibrated exclusion theorem ruling out all bivariate Appell/Horn systems, all $F_D^{(n)}$, all parametrically reducible rank-$\le 6$ subfactors of $F_A^{(3)}, F_B^{(3)}, F_C^{(3)}$, and all $S_2$-symmetric slices thereof.
-   - Establishes the $5$-interval connection structure, closed-form $s = 1$ $\Gamma$-amplitudes, deterministically certified order-$5$ contiguity operators $S_\pm(k)$ ($k \mapsto k \pm 1$), and exterior ($s > 1$) $\Gamma_0(6)$ elliptic closed forms for $k \in \{-3, -4, -5, -6, -7\}$ (a pure single-$E(m)$ formula at $k = -3$), while showing $F_{-9/2}(u) \neq (1-u)^{-9}$ (minimal ODE $(5, 16)$).
-
-3. **Half-Integer $\mathrm{Sp}_4$ Duality, Calabi–Yau Double Octic $\widetilde{Y}_u$, and Conifold Modularity:**
-   - Resolves the $\mathrm{Sp}_4$ structure at $k = \pm\frac{1}{2}$: $R_4(\pm\frac{1}{2})$ is not scalarly self-adjoint ($b_1 - b_2' \neq 0$), yet possesses unique rational symplectic forms $J_{\pm 1/2}(u)$ in $\bigwedge^2 R_4^*$ and explicit $\mathcal{D}$-module isomorphisms to a canonical formally self-adjoint Calabi–Yau operator $\mathcal{L}_4^{\mathrm{CY}}$.
-   - Derives the exact principally polarized $\mathrm{Sp}_4(\mathbb{Z})$ monodromy group, classifies all $64$ invariant $\mathbb{Z}$-lattices, and explains $c_3 = +80$ via a $\mathbb{Z}/3\mathbb{Z}$-Brauer torsion shift ($n_{0,1} = 72$, certified by a type $\mathrm{II}_b$ $K$-point at $u = \infty$ with $\mathrm{SNF}(M_\infty - I) = [1, 3, 0, 0]$).
-   - Constructs the explicit double octic $Y_u \subset \mathbb{P}(1,1,1,1,4)$ with crepant resolution $\widetilde{Y}_u$ having exact Hodge numbers $(h^{1,1}, h^{2,1}) = (25, 1)$ ($\chi = +48$), verifies smooth degree-$4$ Euler factors through $q = p^3$, and identifies all three conifold fibers across $5 \le p \le 79$ and $q = p^2$ with unique rigid weight-$4$ Hecke newforms:
-     - $u = 4 \longleftrightarrow \texttt{15.4.a.a}$ ($N = 15$),
-     - $u = 9 \longleftrightarrow \texttt{40.4.a.b}$ ($N = 40$),
-     - $u = 3 \longleftrightarrow \texttt{72.4.a.d}$ ($N = 72$, two $\mathbb{Q}$-rational nodes with projective defect $\delta = 1$).
-
-4. **Closed-Form Radial Zero Density $\rho_3(s)$ and Jensen Derivative $A_3(s)$:**
-   - Derives Smyth's Mahler-measure closed form for $A_3(0)$, exact Legendre complete elliptic integral $(K, E, \Pi)$ formulas for $\rho_3(s)$ on $(0, \frac{1}{9})$ and $(\frac{1}{9}, 1)$, the symmetric $s = \frac{1}{9}$ logarithmic cusp $+\frac{1296}{\pi^2}(s - \frac{1}{9})\log|s - \frac{1}{9}|$, the $1/k$-resonance derivation of $[t^7]\rho_3(1 - t) = -\frac{27\sqrt{3}}{256\pi}$, and the full factorization of $L^{(s)}(0)$ down to an order-$2$ elliptic operator $R_2$.
-
----
-
-## Repository Contents
-
-```text
-.
-├── paper/
-│   ├── main.tex               # Self-contained LaTeX source (core AMS packages only)
-│   └── main.pdf               # Compiled 26-page academic preprint
-├── data/
-│   ├── operator_L_u.txt       # Exact integer polynomials p_0..p_6(u; k) of L^(u)(k)
-│   └── operator_L_s.txt       # Exact integer polynomials Q_0..Q_6(s; k) of L^(s)(k)
-├── verify_all_results.py      # Standalone 8-suite symbolic & numerical verification script
-└── README.md
+```sh
+python checks/verify_32.py
 ```
 
----
+The expected output includes `5389 terms` and `polynomial residual is exactly zero`. The program uses exact integer arithmetic. It keeps both parameters symbolic. The formula defining the residual and the encoding of its inputs are given in the paper.
 
-## Reproducing the Verification & Paper
+A second exact calculation differentiates in the original three root coordinates and uses Taylor coefficients to evaluate the operator. It checks 246,149 monomials per side and the seven gauge identities. This standalone check requires the optional python-flint package.
 
-### 1. Run the Verification Suite
+```sh
+python -m pip install python-flint==0.9.0
+python checks/audit_raw.py
+```
 
-Requires Python 3.9+ with `sympy`, `numpy`, `scipy`, and `mpmath`:
+## Connection at the unit circle
 
-```bash
-pip install sympy numpy scipy mpmath
+Proposition 4.4 derives the left-to-right amplitude ratios (4.5) by a Mellin transform in |s − 1|. For nonresonant k with Re k > −1 the three ratios are 1, 2 cos(πk) and −cot(πk) for exponents 4k + 9, 3k + 5 and 2k + 5/2, respectively. The proof separates the endpoint poles, continues the divergent angular integral by Taylor subtraction, and computes the absolute normalization by combining the double and triple coincidence charts. Resonant limits require combining the full expansions.
+
+The numerical check uses the two separate Haar germs, equation (3.2) and the sign change at 1/9. It tests the amplitudes, their ratios and the analytic Taylor coefficients at s = 1. The first command below reproduces the run in the paper, and the second uses a lower truncation degree.
+
+```sh
+python checks/connections.py
+python checks/connections.py --degree 150 --precision 145 --quadrature 62
+```
+
+## Reproduction
+
+The 19 checks in the main driver were run with CPython 3.10.4, SymPy 1.12, NumPy 1.25.2 and mpmath 1.3.0. The version pins in [requirements.txt](requirements.txt) record that environment. Run with assertions enabled. The driver uses up to three concurrent subprocesses, reports output in a fixed order and exits with an error if any check fails.
+
+```sh
+python -m pip install -r requirements.txt
 python verify_all_results.py
 ```
 
-All 8 verification suites run in ~70 seconds and exit with code `0` (`ALL 8 VERIFICATION SUITES PASSED`).
+With pdfLaTeX and the Latin Modern fonts available, rebuild the paper from this directory. Repeat until cross-references stabilize.
 
-### 2. Compile the LaTeX Paper
-
-`paper/main.tex` uses only standard core LaTeX/AMS packages (`amsmath`, `amssymb`, `amsthm`, `lmodern`, `array`, `tabularx`, `graphicx`, `xcolor`, `url`, `hyperref`) so it compiles cleanly on any minimal TeX installation or Overleaf:
-
-```bash
-cd paper
-pdflatex main.tex
-pdflatex main.tex
+```sh
+pdflatex -no-shell-escape -halt-on-error -output-directory=paper paper/main.tex
+pdflatex -no-shell-escape -halt-on-error -output-directory=paper paper/main.tex
+pdflatex -no-shell-escape -halt-on-error -output-directory=paper paper/main.tex
 ```
+
+## What the checks establish
+
+The programs are in [checks](checks). The analytic arguments are in the manuscript.
+
+| Program | Scope |
+| --- | --- |
+| `verify_32.py` | Full polynomial identity for (3.2) in the ring of integer polynomials in e0, e1, e2, e3, k and u |
+| `local_data.py` | Operator normalization, apparent singularities, local logarithmic solution dimensions and the obstruction at u = 4 |
+| `gal_exterior.py` | Indicial identities and nonzero polynomial minors for six exterior-power systems via reduction modulo 10007 |
+| `verify_shifts.py` | Both symbolic companion-system maps, inverse compositions, denominators and normalization |
+| `verify_period_shifts.py` | Both exact divergence identities acting directly on the physical moments |
+| `elliptic.py` | Rational reductions at k = −3, −4, −5, the Heun equation and two rational solutions |
+| `verify_cy_period.py` | Divergence identity for the flat period in Section 5 |
+| `geom_checks.py` | Half-integer factorizations, forms, maps, ranks, matrix-group and lattice calculations, formal series and singular model |
+| `analytic_checks.py`, `density.py`, `factor_zero.py`, `rad_edge.py` | Rational identities for the trace density, elliptic reductions, moment factorization at zero and edge coefficient |
+| `check_integer.py` | Independent finite tests of the operator on integer moments and a polynomial-in-k series prefix |
+| `rad.py`, `wall.py` | High-precision numerical connection checks from the exterior and from the origin |
+| `connections.py` | Numerical checks of the two-sided formulas at s = 1 for three real parameters and one complex parameter |
+| `audit_raw.py` | Optional independent polynomial calculation in root variables with python-flint |
+| `geo_check.py`, `arith.py` | Character sums and finite comparisons to eigenvalues of Hecke operators on Manin symbols |
+| `geo_monodromy.py` | Numerical continuation of a Frobenius basis with no certified error bound |
+
+## Data conventions
+
+* [operator_L_u.txt](data/operator_L_u.txt) gives p0 through p6 for the Euler derivative. [operator_L_s.txt](data/operator_L_s.txt) gives Q0 through Q6 after inversion, the substitution 2k − theta_s and multiplication by **+s^11**.
+* [certificate.json](data/certificate.json), [certificate_up.json](data/certificate_up.json), [certificate_down.json](data/certificate_down.json) and [certificate_cy.json](data/certificate_cy.json) encode the four polynomial vector fields. Each `cols` value is a zero-based index in the concatenated homogeneous monomial lists of the prescribed degrees. Entries of a `coefs` block indexed by v,w multiply k^v u^w. The flat-period block indexed by v multiplies u^v.
+* [shift_up.json](data/shift_up.json) and [shift_down.json](data/shift_down.json) contain the seven arrays D, B0, …, B5. Entry i,j multiplies u^i k^j. Both files take the unshifted k as input.
+* [table4.txt](data/table4.txt) keeps the original table filename. Its 20 rows are Table 2 in this revision. Columns are the prime, two quadratic characters and three pairs of a character sum and a candidate eigenvalue.
+
+## Limits of the conclusions
+
+The equation and its generic minimality have different hypotheses. The generic differential Galois argument excludes the rationals and a finite exceptional set. Rank and local monodromy restrict possible changes of variable. A blanket exclusion of higher-rank Horn or Lauricella specializations remains open.
+
+The four proposed monodromy matrices away from the origin are tested numerically. The finite group and lattice statements concern the displayed matrices as inputs. The proposed smooth crepant model, Hodge numbers, Brauer interpretation and modularity over all good primes require further proofs. Finite-field comparisons use Frobenius power sums at prime powers.
