@@ -25,6 +25,7 @@ import Cue.WallDerivative
 import Cue.OrdGlueIntegrable
 import Cue.PrincipalFinal
 import Cue.PrincipalLocal
+import Cue.CompleteRatios
 
 /-! Lean certificates for the CUE N=3 paper. See README.md for hypotheses,
 the boundary of the formalization, and the computational trust model. -/
