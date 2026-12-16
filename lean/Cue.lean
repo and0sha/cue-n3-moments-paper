@@ -22,6 +22,9 @@ import Cue.EdgeSeries
 import Cue.IContResult
 import Cue.WallAverage
 import Cue.WallDerivative
+import Cue.OrdGlueIntegrable
+import Cue.PrincipalFinal
+import Cue.PrincipalLocal
 
 /-! Lean certificates for the CUE N=3 paper. See README.md for hypotheses,
 the boundary of the formalization, and the computational trust model. -/

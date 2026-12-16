@@ -7,7 +7,7 @@ Mathlib                  8f9d9cff6bd728b17a24e163c9402775d9e6a365
 The build used an isolated Git export. Lake reused the preceding revision's
 compiled modules in that tree. The record includes the earlier builds, the
 new targets and the final full build. It includes selected successful jobs
-from a development batch whose unfinished chart was fixed and rebuilt.
+from incremental batches. All affected targets were rebuilt successfully.
 All Lean sources and inputs were checked against the final Git bytes.
 The Windows run used Lake's --packages option for local cached
 libraries. The dependency revisions matched lake-manifest.json. Downloading
@@ -19,14 +19,16 @@ Scope
 The counts below include auxiliary lemmas and conditional statements.
 The Mellin transforms of the two cutoff moments are absolutely convergent
 for Re k > -1 and Re w > 0. They admit meromorphic continuation in w.
-The first exterior residue is nonzero as a meromorphic germ in k. The
-boundary estimates give an exterior pointwise and an interior mean
-asymptotic. The inner corner remainder has zero residue at the three
-nonresonant faces after sufficient subtraction.
-For (4.5), EdgeRatios.Samples is still needed for the comparison with
-the models. EdgeProjection.Approx is required to identify separately
-specified finite asymptotic coefficients. See the two guides for the
-exact scope of the estimates and the role of native_decide.
+OrdGlueFull.both gives pointwise convergent Frobenius expansions on
+both sides for Re k > -1, 3k and 4k nonintegral. All three exterior
+amplitudes are nonzero as analytic germs on that parameter domain.
+PrincipalFinal.cancel uses coefficients defined by convergent integrals.
+It applies at all nonintegral progressions, including their leading points.
+PrincipalRatios.germs and PrincipalFinal.connection are equivalences.
+The three integral identities in PrincipalRatios.Three remain open.
+PrincipalPair.cancelled and PrincipalLocal.radial cover the matched inner
+contributions. They do not account for every term of the Weyl chart.
+See both guides for hypotheses and the role of native_decide.
 
 Independent stale data check
 ----------------------------
@@ -300,11 +302,136 @@ Build completed successfully (210 jobs).
 
 Build completed successfully (210 jobs).
 
+✔ [82/105] Built Cue.OrdBase (11s)
+✔ [89/105] Built Cue.BasisLandau (12s)
+✔ [111/132] Built Cue.OrdStir (10s)
+✔ [114/133] Built Cue.JetBase (10s)
+✔ [115/133] Built Cue.OrdLift (12s)
+✔ [117/133] Built Cue.SeriesGrowth (13s)
+✔ [118/133] Built Cue.BasisRoots (12s)
+✔ [119/135] Built Cue.JetPoly (11s)
+✔ [120/138] Built Cue.BasisLead (11s)
+✔ [122/138] Built Cue.SeriesJets (13s)
+✔ [124/138] Built Cue.JetRoots (12s)
+✔ [125/138] Built Cue.JetGrowth (12s)
+✔ [132/144] Built Cue.SeriesEquation (11s)
+✔ [136/144] Built Cue.JetRec (11s)
+✔ [137/144] Built Cue.OrdEuler (12s)
+✔ [138/144] Built Cue.JetFinal (12s)
+✔ [139/144] Built Cue.BasisZero (17s)
+✔ [140/144] Built Cue.OrdFinal (16s)
+✔ [141/144] Built Cue.BasisLift (13s)
+✔ [142/144] Built Cue.SeriesSolution (20s)
+✔ [143/144] Built Cue.OrdKernel (10s)
+✔ [144/144] Built Cue.OrdBoundary (18s)
+Build completed successfully (144 jobs).
+
+✔ [161/175] Built Cue.BasisCoordinates (11s)
+✔ [164/175] Built Cue.BasisSpan (11s)
+✔ [169/180] Built Cue.OrdJet (25s)
+✔ [170/180] Built Cue.BasisModes (17s)
+✔ [174/180] Built Cue.OrdPrimitive (16s)
+✔ [176/180] Built Cue.BasisPhysical (11s)
+✔ [177/180] Built Cue.OrdIdentity (9.9s)
+✔ [179/180] Built Cue.OrdRegular (11s)
+✔ [180/180] Built Cue.OrdPoint (10s)
+Build completed successfully (180 jobs).
+
+✔ [182/189] Built Cue.SeriesPhysical (12s)
+✔ [183/189] Built Cue.SeriesFactor (12s)
+✔ [184/189] Built Cue.SeriesStrip (9.6s)
+✔ [185/193] Built Cue.SeriesSeed (11s)
+✔ [186/193] Built Cue.BasisMoment (9.0s)
+✔ [187/193] Built Cue.SeriesJoint (11s)
+✔ [188/193] Built Cue.PrincipalPart (10s)
+✔ [189/193] Built Cue.SeriesBound (11s)
+✔ [190/231] Built Cue.PrincipalCharts (12s)
+✔ [204/236] Built Cue.SeriesTaylor (12s)
+✔ [209/236] Built Cue.OrdGlueJet (10s)
+✔ [210/236] Built Cue.SeriesMatch (10s)
+✔ [232/236] Built Cue.OrdGlueIntegrable (11s)
+✔ [233/236] Built Cue.JetInnerAngular (11s)
+✔ [234/236] Built Cue.JetInnerFactor (11s)
+✔ [235/236] Built Cue.JetInnerResidue (11s)
+✔ [236/236] Built Cue.JetInnerFrozen (10s)
+Build completed successfully (236 jobs).
+
+Selected completed targets during development
+✔ [91/108] Built Cue.JetInnerNear (10s)
+✔ [94/108] Built Cue.JetInnerWeight (11s)
+✔ [227/234] Built Cue.JetInnerFar (10s)
+✔ [228/234] Built Cue.PositiveStrip (10s)
+✔ [229/234] Built Cue.JetInnerControl (11s)
+✔ [230/234] Built Cue.PositiveMellin (12s)
+✔ [231/234] Built Cue.JetInnerIntegral (11s)
+✔ [232/234] Built Cue.PositiveDiverge (12s)
+✔ [233/234] Built Cue.JetInnerPair (11s)
+✔ [234/234] Built Cue.JetInnerMatched (10s)
+
+✔ [208/222] Built Cue.OrdGrowthGeom (12s)
+✔ [209/222] Built Cue.JetInnerWall (12s)
+✔ [211/222] Built Cue.JetInnerFinal (11s)
+✔ [216/222] Built Cue.SeriesLowerCore (12s)
+✔ [217/222] Built Cue.OrdGlueBounds (11s)
+✔ [218/222] Built Cue.SeriesLowerBox (11s)
+✔ [219/222] Built Cue.OrdGrowthBounds (11s)
+✔ [221/254] Built Cue.OrdGlueTail (10s)
+✔ [248/254] Built Cue.OrdGrowth (11s)
+✔ [252/254] Built Cue.PositivePole (14s)
+✔ [253/254] Built Cue.SeriesMatchAll (9.6s)
+✔ [254/254] Built Cue.OrdGlue (10s)
+Build completed successfully (254 jobs).
+
+✔ [192/204] Built Cue.SeriesSamples (11s)
+✔ [209/215] Built Cue.SeriesLowerPair (13s)
+✔ [210/215] Built Cue.OrdGlueSeries (11s)
+✔ [211/215] Built Cue.SeriesLower (11s)
+✔ [212/215] Built Cue.OrdGlueValue (10s)
+✔ [213/215] Built Cue.PositiveGerm (10s)
+✔ [214/215] Built Cue.OrdGlueFull (11s)
+✔ [215/215] Built Cue.PrincipalRatios (11s)
+Build completed successfully (215 jobs).
+
+✔ [236/253] Built Cue.SeriesSamples (10s)
+✔ [238/253] Built Cue.JetInnerDifference (11s)
+✔ [240/253] Built Cue.SeriesTranslate (10s)
+✔ [241/253] Built Cue.PrincipalRatios (10s)
+✔ [243/253] Built Cue.JetInnerAverage (10s)
+✔ [249/253] Built Cue.SeriesLadder (10s)
+✔ [250/253] Built Cue.PrincipalPair (11s)
+✔ [251/253] Built Cue.JetInnerAverageNear (13s)
+✔ [252/253] Built Cue.JetInnerAverageFar (11s)
+✔ [253/253] Built Cue.JetInnerSecond (11s)
+Build completed successfully (253 jobs).
+
+✔ [218/218] Built Cue.PrincipalFinal (9.8s)
+Build completed successfully (218 jobs).
+
+✔ [161/161] Built Cue.JetInnerDyadic (14s)
+Build completed successfully (161 jobs).
+
+✔ [162/162] Built Cue.JetInnerRadial (11s)
+Build completed successfully (162 jobs).
+
+✔ [161/162] Built Cue.JetInnerDyadic (14s)
+✔ [162/162] Built Cue.JetInnerRadial (11s)
+Build completed successfully (162 jobs).
+
+✔ [163/163] Built Cue.JetInnerSolve (10s)
+Build completed successfully (163 jobs).
+
+✔ [254/255] Built Cue.JetInnerTriple (10s)
+✔ [255/255] Built Cue.PrincipalLocal (9.5s)
+Build completed successfully (255 jobs).
+
+✔ [301/302] Built Cue (9.0s)
+Build completed successfully (302 jobs).
+
 Axiom audit and selected theorem statements (exit 0)
 ---------------------------------------------------
-1279 declarations: [propext, Quot.sound, Classical.choice]
-259 declarations: [propext, Quot.sound, Classical.choice, Lean.ofReduceBool, Lean.trustCompiler]
-PASS: 1279 kernel checks, 259 checks allowing native evaluation.
+1601 declarations: [propext, Quot.sound, Classical.choice]
+351 declarations: [propext, Quot.sound, Classical.choice, Lean.ofReduceBool, Lean.trustCompiler]
+PASS: 1601 kernel checks, 351 checks allowing native evaluation.
 def Cue.Results.RegularCase : ℂ → ℝ → Prop :=
 fun k t => 3 < k.re ∨ t < 0 ∨ ∃ n, k = ↑n
 Cue.Results.eq32 {k : ℂ} {t : ℝ} (h : Cue.Results.RegularCase k t) :
@@ -1153,3 +1280,282 @@ Cue.EdgeProjection.ratios {k z : ℂ} {b c : ℝ} {L R : Cue.Frobenius.Expansion
   L.F₄ 0 = R.F₄ 0 ∧
     (R.F₄ 0 ≠ 0 → L.F₄ 0 / R.F₄ 0 = 1) ∧
       R.F₃ 0 ≠ 0 ∧ R.F₂ 0 ≠ 0 ∧ L.F₃ 0 / R.F₃ 0 = 2 * Complex.cos (↑Real.pi * k) ∧ L.F₂ 0 / R.F₂ 0 = -(↑Real.pi * k).cot
+Cue.OrdGlueIntegrable.uniform {b : ℝ} (hb : -1 < b) :
+  ∀ᶠ (s : ℝ) in nhds 1,
+    ∀ (k : ℂ),
+      b ≤ k.re →
+        MeasureTheory.IntegrableOn (Cue.WallSmooth.weight k s) Cue.Torus.cube MeasureTheory.volume ∧
+          AnalyticAt ℂ (fun z => Cue.Physical.original z s) k
+Cue.OrdPoint.jets {b : ℝ} (hb : -1 < b) (hb' : b < 0) (R : ℝ) :
+  ∃ l ∈ Set.Ioo 0 1, ∀ (n : ℕ), Cue.OrdJet.Jet (Cue.OrdPoint.region b R) l n Cue.Physical.original
+Cue.OrdPoint.physical {k : ℂ} (i : Bool) (hk : -1 < k.re) :
+  ∀ᶠ (t : ℝ) in nhdsWithin 0 (Set.Ioi 0),
+    ContDiffAt ℝ 6 (fun x => Cue.Physical.original k (1 + Cue.ResiduePhysical.sign i * x)) t ∧
+      ∑ j ∈ Finset.range 7,
+          Cue.OrdBase.q k j ↑(1 + Cue.ResiduePhysical.sign i * t) * ↑(Cue.ResiduePhysical.sign i) ^ j *
+            iteratedDeriv j (fun x => Cue.Physical.original k (1 + Cue.ResiduePhysical.sign i * x)) t =
+        0
+Cue.JetFinal.modes {k : ℂ} (hk : k ∈ Cue.ResidueParameter.domain) :
+  ∃ N A,
+    0 < N ∧
+      A 6 0 ≠ 0 ∧
+        (∀ j ∈ Finset.range 7,
+            ∀ (x : ℂ), Cue.OrdBase.q k j (1 + x) * x ^ 3 = x ^ j * ∑ m ∈ Finset.range N, A j m * x ^ m) ∧
+          ∀ (z : ℂ),
+            Cue.JetBase.Root k z →
+              ∃ a R,
+                1 ≤ R ∧
+                  a 0 = 1 ∧
+                    (∀ (n : ℕ), ‖a n‖ ≤ R ^ n) ∧
+                      ∀ (n : ℕ),
+                        (∑ j ∈ Finset.range 7,
+                            ∑ m ∈ Finset.range N,
+                              if m ≤ n then A j m * (Cue.JetBase.falling (z + ↑(n - m)) j * a (n - m)) else 0) =
+                          0
+Cue.SeriesSolution.both {k l : ℂ} (hk : k ∈ Cue.ResidueParameter.domain) (hl : Cue.JetBase.Root k l) :
+  ∃ c,
+    ContDiff ℝ (↑⊤) c ∧
+      c 0 = 1 ∧
+        (∃ a, Cue.SeriesGrowth.Growth a ∧ c =ᶠ[nhds 0] Cue.SeriesGrowth.value a 1) ∧
+          ∀ (σ : ℝ),
+            σ = 1 ∨ σ = -1 →
+              (∀ᶠ (t : ℝ) in nhdsWithin 0 (Set.Ioi 0),
+                  ∑ j ∈ Finset.range 7,
+                      Cue.OrdBase.q k j ↑(1 + σ * t) * ↑σ ^ j * iteratedDeriv j (fun y => ↑y ^ l * c (σ * y)) t =
+                    0) ∧
+                ∀ (j : ℕ),
+                  Filter.Tendsto (fun t => ↑t ^ j * iteratedDeriv j (fun y => ↑y ^ l * c (σ * y)) t / ↑t ^ l)
+                    (nhdsWithin 0 (Set.Ioi 0)) (nhds (Cue.JetBase.falling l j))
+Cue.BasisRoots.det_ne {k : ℂ} (hk : k ∈ Cue.ResidueParameter.domain) (y : Cue.BasisRoots.Family)
+  (h :
+    ∀ (i : Fin 6) (j : ℕ),
+      Filter.Tendsto (fun t => ↑t ^ j * iteratedDeriv j (y i) t / ↑t ^ Cue.BasisRoots.exponent k i)
+        (nhdsWithin 0 (Set.Ioi 0)) (nhds (Cue.JetBase.falling (Cue.BasisRoots.exponent k i) j))) :
+  ∀ᶠ (t : ℝ) in nhdsWithin 0 (Set.Ioi 0), (Cue.BasisRoots.wronskian y t).det ≠ 0
+Cue.BasisSpan.span {a : ℕ → ℝ → ℂ} {y : Cue.BasisRoots.Family} {f : ℝ → ℂ}
+  (h : ∀ᶠ (t : ℝ) in nhdsWithin 0 (Set.Ioi 0), Cue.BasisSpan.Regular a y f t) :
+  ∃ v, ∀ᶠ (t : ℝ) in nhdsWithin 0 (Set.Ioi 0), f t = ∑ i, y i t * v i
+Cue.BasisMoment.expansion {k : ℂ} (hk : k ∈ Cue.ResidueParameter.domain) (i : Bool) :
+  ∃ e,
+    (fun t => Cue.Physical.original k (1 + Cue.ResiduePhysical.sign i * t)) =ᶠ[nhdsWithin 0 (Set.Ioi 0)] e.physical k ∧
+      (∀ (b : ℝ), Cue.EdgeProjection.Approx i k e b) ∧
+        e.F₄ 0 = Cue.EdgeResidue.amplitude i Cue.EdgeFactors.Face.triple k ∧
+          e.F₃ 0 = Cue.EdgeResidue.amplitude i Cue.EdgeFactors.Face.radial k ∧
+            e.F₂ 0 = Cue.EdgeResidue.amplitude i Cue.EdgeFactors.Face.pair k
+Cue.BasisMoment.both {k : ℂ} (hk : k ∈ Cue.ResidueParameter.domain) :
+  ∃ c v,
+    Cue.BasisModes.Normalized c ∧
+      ∀ (i : Bool),
+        Cue.BasisPhysical.Realizes k c i (v i) ∧
+          v i 3 = Cue.EdgeResidue.amplitude i Cue.EdgeFactors.Face.triple k ∧
+            v i 4 = Cue.EdgeResidue.amplitude i Cue.EdgeFactors.Face.radial k ∧
+              v i 5 = Cue.EdgeResidue.amplitude i Cue.EdgeFactors.Face.pair k
+def Cue.OrdGlueValue.combine : ℂ → Bool → ℝ → ℂ → ℂ → ℂ → ℂ → ℂ :=
+fun k i t u v w z =>
+  u + ↑t ^ (-Cue.Cone.w₄ k) * v * Cue.EdgeResidue.amplitude i Cue.EdgeFactors.Face.triple k +
+      ↑t ^ (-Cue.Cone.w₃ k) * w * Cue.EdgeResidue.amplitude i Cue.EdgeFactors.Face.radial k +
+    ↑t ^ (-Cue.Cone.w₂ k) * z * Cue.EdgeResidue.amplitude i Cue.EdgeFactors.Face.pair k
+def Cue.OrdGlueValue.factor : ℂ → Bool → ℝ :=
+fun k i =>
+  1 + ‖Cue.EdgeResidue.amplitude i Cue.EdgeFactors.Face.triple k‖ +
+      ‖Cue.EdgeResidue.amplitude i Cue.EdgeFactors.Face.radial k‖ +
+    ‖Cue.EdgeResidue.amplitude i Cue.EdgeFactors.Face.pair k‖
+Cue.OrdGlueFull.both {k : ℂ} (hk : k ∈ Cue.ResidueParameter.domain) :
+  ∃ f g₄ g₃ g₂ C R,
+    0 ≤ C ∧
+      1 ≤ R ∧
+        g₄ 0 = 1 ∧
+          g₃ 0 = 1 ∧
+            g₂ 0 = 1 ∧
+              Cue.OrdGlueSeries.Good C R f ∧
+                Cue.OrdGlueSeries.Good C R g₄ ∧
+                  Cue.OrdGlueSeries.Good C R g₃ ∧
+                    Cue.OrdGlueSeries.Good C R g₂ ∧
+                      ∀ (i : Bool) (t : ℝ),
+                        0 < t →
+                          t ≤ 1 / (2 * R) →
+                            Cue.Physical.original k (1 + Cue.ResiduePhysical.sign i * t) =
+                                Cue.OrdGlueValue.combine k i t
+                                  (Cue.SeriesGrowth.value f 1 (Cue.ResiduePhysical.sign i * t))
+                                  (Cue.SeriesGrowth.value g₄ 1 (Cue.ResiduePhysical.sign i * t))
+                                  (Cue.SeriesGrowth.value g₃ 1 (Cue.ResiduePhysical.sign i * t))
+                                  (Cue.SeriesGrowth.value g₂ 1 (Cue.ResiduePhysical.sign i * t)) ∧
+                              ∀ (N : ℕ),
+                                ‖Cue.Physical.original k (1 + Cue.ResiduePhysical.sign i * t) -
+                                      Cue.OrdGlueValue.combine k i t
+                                        (Cue.OrdGlueBounds.trunc f N (Cue.ResiduePhysical.sign i * t))
+                                        (Cue.OrdGlueBounds.trunc g₄ N (Cue.ResiduePhysical.sign i * t))
+                                        (Cue.OrdGlueBounds.trunc g₃ N (Cue.ResiduePhysical.sign i * t))
+                                        (Cue.OrdGlueBounds.trunc g₂ N (Cue.ResiduePhysical.sign i * t))‖ ≤
+                                  2 * C * (R * t) ^ N * Cue.OrdGlueValue.factor k i
+Cue.OrdGlueFull.ordinary {k : ℂ} (hk : k ∈ Cue.ResidueParameter.domain) (j : ℕ) :
+  Cue.PrincipalPart.Regular (-↑j) fun w =>
+    Cue.EdgeMellin.transform true k w - (-1) ^ j * Cue.EdgeMellin.transform false k w
+Cue.SeriesLadder.common {k : ℂ} (hk : k ∈ Cue.ResidueParameter.domain) :
+  ∃ b,
+    (∀ (f : Cue.EdgeFactors.Face), b f 0 = 1) ∧
+      ∀ (i : Bool) (f : Cue.EdgeFactors.Face) (j : ℕ),
+        Cue.Endpoint.HasResidue (Cue.EdgeMellin.transform i k) (Cue.EdgeFactors.root f k - ↑j)
+          (↑(Cue.ResiduePhysical.sign i) ^ j * b f j * Cue.EdgeResidue.amplitude i f k)
+Cue.SeriesLadder.cancel {k : ℂ} (hk : k ∈ Cue.ResidueParameter.domain) (f : Cue.EdgeFactors.Face) (j : ℕ) :
+  Cue.PrincipalPart.Regular (Cue.EdgeFactors.root f k - ↑j) fun w =>
+    Cue.EdgeResidue.amplitude false f k * Cue.EdgeMellin.transform true k w -
+      (-1) ^ j * Cue.EdgeResidue.amplitude true f k * Cue.EdgeMellin.transform false k w
+Cue.SeriesLower.pair :
+  ∃ C, 0 < C ∧ ∀ᶠ (t : ℝ) in nhdsWithin 0 (Set.Ioi 0), C * t ^ (-(1 / 2)) ≤ (Cue.Physical.original (-3 / 2) (1 + t)).re
+Cue.OrdGrowth.lower :
+  ∃ C, 0 < C ∧ ∀ᶠ (t : ℝ) in nhdsWithin 0 (Set.Ioi 0), C * t ^ (-4) ≤ (Cue.Physical.original (-3) (1 + t)).re
+Cue.PositiveGerm.germ (f : Cue.EdgeFactors.Face) {k : ℂ} (hk : k ∈ Cue.ResidueParameter.domain) :
+  ∀ᶠ (z : ℂ) in nhdsWithin k {k}ᶜ, Cue.EdgeResidue.amplitude false f z ≠ 0
+def Cue.PrincipalPart.Regular : ℂ → (ℂ → ℂ) → Prop :=
+fun p F => ∃ g, AnalyticAt ℂ g p ∧ F =ᶠ[nhdsWithin p {p}ᶜ] g
+def Cue.PrincipalCharts.defect : Bool → ℂ → ℂ → Cue.EdgeFactors.Face → ℂ :=
+fun i k A f => Cue.EdgeResidue.amplitude i f k - Cue.PrincipalCharts.expected i k A f
+Cue.PrincipalCharts.regularized {k A : ℂ} {δ r h : ℝ} (hr : 0 < r) (hk : k ∈ Cue.ResidueParameter.domain) (i : Bool)
+  (f : Cue.EdgeFactors.Face) :
+  Cue.PrincipalPart.Regular (Cue.EdgeFactors.root f k) fun w =>
+    Cue.WallMaps.continued δ r h i k A w - Cue.PrincipalCharts.defect i k A f / (w - Cue.EdgeFactors.root f k)
+Cue.PrincipalCharts.independent {k A : ℂ} {δ r h δ' r' h' : ℝ} (hr : 0 < r) (hr' : 0 < r')
+  (hk : k ∈ Cue.ResidueParameter.domain) (i : Bool) (f : Cue.EdgeFactors.Face) :
+  Cue.PrincipalPart.Regular (Cue.EdgeFactors.root f k) fun w =>
+    Cue.WallMaps.continued δ r h i k A w - Cue.WallMaps.continued δ' r' h' i k A w
+Cue.PrincipalPair.cancelled {k A : ℂ} (i : Bool) (hk : k ∈ Cue.ResidueParameter.domain) (ht : k.re < -1 / 2) :
+  ∃ V,
+    IsOpen V ∧
+      IsPreconnected V ∧
+        Cue.Cone.w₂ k ∈ V ∧
+          (∃ z ∈ V, 0 < z.re ∧ z.re < -2 * k.re - 1) ∧
+            ∀ᶠ (L : ℝ) (h : ℝ) in nhdsWithin 0 (Set.Ioi 0),
+              (∃ F, Cue.JetInnerMatched.Valid (Cue.JetInnerWall.amplitude h k) i k L V F) ∧
+                ∀ (F : ℂ → ℂ),
+                  Cue.JetInnerMatched.Valid (Cue.JetInnerWall.amplitude h k) i k L V F →
+                    Cue.PrincipalPart.Regular (Cue.Cone.w₂ k) fun w =>
+                      Cue.JetInnerFinal.contribution k F w + Cue.PrincipalPair.remote h k i w -
+                        Cue.ResiduePhysical.model (Cue.ResidueNormalized.profiles k A (Cue.WallCut.ψ h)) k i w
+Cue.JetInnerSecond.bound {K V : Set ℂ} {σ : ℝ} {k : ℂ} {g : Cue.IContCorner.Jets} (hs : σ = 1 ∨ σ = -1) (hk : -1 < k.re)
+  (hg : Cue.JetInnerFrozen.Ext σ k g) (hK : IsCompact K) (ho : IsOpen V) (hi : V ⊆ K) (m : ℕ)
+  (hp : ∀ w ∈ K, 0 < w.re + ↑m) :
+  ∃ C,
+    0 ≤ C ∧
+      ∀ᶠ (L : ℝ) in nhdsWithin 0 (Set.Ioi 0),
+        ∀ b ∈ Cue.Outer.corner L,
+          ∀ w ∈ V,
+            ‖Cue.JetInnerControl.err σ k m w b‖ ≤ C * b.1 * b.2 ∧
+              ‖Cue.JetInnerControl.err σ k m w b - 2 * Cue.JetInnerControl.err σ k m w (b.1, b.2 / 2)‖ ≤
+                C * b.1 * b.2 ^ 2
+Cue.JetInnerTriple.radial {k : ℂ} (i : Bool) (hk : -1 < k.re) (ht : k.re < -1 / 2) (hn : Cue.Cone.Nonresonant k) :
+  ∃ V z,
+    IsOpen V ∧
+      IsPreconnected V ∧
+        Cue.Cone.w₃ k ∈ V ∧
+          z ∈ V ∧
+            0 < z.re ∧
+              z.re < -2 * k.re - 1 ∧
+                ∀ᶠ (L : ℝ) in nhdsWithin 0 (Set.Ioi 0),
+                  ∀ {f : ℝ → ℂ},
+                    ContDiff ℝ (↑⊤) f →
+                      f 0 = 1 →
+                        ∃ F,
+                          MeromorphicOn F V ∧
+                            Cue.JetInnerMatched.input f i k L =ᶠ[nhds z] F ∧
+                              Cue.Endpoint.HasResidue (Cue.JetInnerFinal.contribution k F) (Cue.Cone.w₃ k)
+                                (Cue.Mellin.radialFactor k * Cue.Models.J i (Cue.Cone.w₃ k) k)
+Cue.PrincipalLocal.radial {k A : ℂ} (i : Bool) (hk : k ∈ Cue.ResidueParameter.domain) (ht : k.re < -1 / 2) :
+  ∃ V z,
+    IsOpen V ∧
+      IsPreconnected V ∧
+        Cue.Cone.w₃ k ∈ V ∧
+          z ∈ V ∧
+            0 < z.re ∧
+              z.re < -2 * k.re - 1 ∧
+                ∀ᶠ (L : ℝ) in nhdsWithin 0 (Set.Ioi 0),
+                  ∀ (h : ℝ),
+                    0 < h →
+                      ∃ F,
+                        MeromorphicOn F V ∧
+                          Cue.JetInnerMatched.input (Cue.JetInnerWall.amplitude h k) i k L =ᶠ[nhds z] F ∧
+                            Cue.PrincipalPart.Regular (Cue.Cone.w₃ k) fun w =>
+                              Cue.JetInnerFinal.contribution k F w -
+                                Cue.ResiduePhysical.model (Cue.ResidueNormalized.profiles k A (Cue.WallCut.ψ h)) k i w
+Cue.PrincipalLocal.triple_frozen {k : ℂ} {L : ℝ} (hk : k ∈ Cue.ResidueParameter.domain) (hl : 0 < L) (i : Bool)
+  (g : Cue.IContCorner.Jets) (h : ℝ) :
+  Cue.PrincipalPart.Regular (Cue.Cone.w₄ k)
+    (Cue.JetInnerFinal.contribution k (Cue.JetInnerFrozen.matched (Cue.JetInnerWall.amplitude h k) L i k g))
+Cue.SeriesSamples.OnStrip.iff_seq {P : ℂ → Prop} :
+  Cue.SeriesSamples.OnStrip P ↔
+    ∃ z,
+      Cue.SeriesSamples.Narrow z ∧
+        ∃ u, Filter.Tendsto u Filter.atTop (nhdsWithin z {z}ᶜ) ∧ ∀ (n : ℕ), Cue.SeriesSamples.Narrow (u n) ∧ P (u n)
+def Cue.SeriesSamples.Five : Prop :=
+(Cue.SeriesSamples.OnStrip fun k =>
+    Cue.SeriesSamples.N true Cue.EdgeFactors.Face.triple k = Cue.SeriesSamples.N false Cue.EdgeFactors.Face.triple k) ∧
+  (∀ (i : Bool),
+      Cue.SeriesSamples.OnStrip fun k =>
+        Cue.SeriesSamples.N i Cue.EdgeFactors.Face.radial k =
+          Cue.SeriesSamples.D Cue.EdgeFactors.Face.radial k * Cue.ResidueNormalized.radialValue i k) ∧
+    ∀ (i : Bool),
+      Cue.SeriesSamples.OnStrip fun k =>
+        Cue.SeriesSamples.N i Cue.EdgeFactors.Face.pair k =
+          Cue.SeriesSamples.D Cue.EdgeFactors.Face.pair k * Cue.ResidueNormalized.pairValue i k
+Cue.SeriesSamples.iff_samples : Cue.SeriesSamples.Five ↔ ∃ z, Cue.EdgeRatios.Samples z
+def Cue.SeriesSamples.N : Bool → Cue.EdgeFactors.Face → ℂ → ℂ :=
+fun i f k => Cue.EdgeResidue.numerator i 6 k (Cue.EdgeFactors.root f k)
+Cue.SeriesSamples.integral {k : ℂ} (i : Bool) (f : Cue.EdgeFactors.Face) (hk : Cue.SeriesSamples.Narrow k) :
+  MeasureTheory.IntegrableOn (Cue.SeriesSamples.integrand i f k) (Cue.EdgeWeak.I i) MeasureTheory.volume ∧
+    Cue.SeriesSamples.N i f k = ∫ (s : ℝ) in Cue.EdgeWeak.I i, Cue.SeriesSamples.integrand i f k s
+def Cue.PrincipalRatios.Three : Prop :=
+∀ (f : Cue.EdgeFactors.Face),
+  Cue.SeriesSamples.OnStrip fun z =>
+    Cue.SeriesSamples.N true f z = Cue.PrincipalRatios.ratio f z * Cue.SeriesSamples.N false f z
+def Cue.PrincipalRatios.ratio : Cue.EdgeFactors.Face → ℂ → ℂ :=
+fun x =>
+  match (motive := Cue.EdgeFactors.Face → ℂ → ℂ) x with
+  | Cue.EdgeFactors.Face.triple => fun x => 1
+  | Cue.EdgeFactors.Face.radial => fun z => 2 * Complex.cos (↑Real.pi * z)
+  | Cue.EdgeFactors.Face.pair => fun z => -(↑Real.pi * z).cot
+Cue.PrincipalRatios.criterion :
+  Cue.PrincipalRatios.Three ↔
+    ∀ (f : Cue.EdgeFactors.Face), ∀ k ∈ Cue.ResidueParameter.domain, Cue.PrincipalRatios.Cancel f k
+Cue.PrincipalRatios.germs :
+  Cue.PrincipalRatios.Three ↔
+    ∀ (f : Cue.EdgeFactors.Face),
+      ∀ k ∈ Cue.ResidueParameter.domain,
+        ∀ᶠ (z : ℂ) in nhdsWithin k {k}ᶜ,
+          Cue.EdgeResidue.amplitude false f z ≠ 0 ∧
+            Cue.EdgeResidue.amplitude true f z / Cue.EdgeResidue.amplitude false f z = Cue.PrincipalRatios.ratio f z
+def Cue.PrincipalFinal.density : Bool → Cue.EdgeFactors.Face → ℕ → ℂ → ℝ → ℂ :=
+fun i f n k s =>
+  have u := Cue.EdgeFactors.root f k - 1 + ↑(n + 1);
+  have F := (Cue.EdgeRec.next k)^[n + 1] (Cue.EdgeMellin.profile i);
+  Cue.Physical.original k s * (Cue.EdgeTranspose.weight (Cue.ResiduePhysical.sign i) u s * ↑F u s)
+Cue.PrincipalFinal.evaluate {k : ℂ} {f : Cue.EdgeFactors.Face} {n : ℕ} (hk : k ∈ Cue.ResidueParameter.domain)
+  (hn : 0 < (Cue.EdgeFactors.root f k).re + ↑n) (i : Bool) :
+  MeasureTheory.IntegrableOn (Cue.PrincipalFinal.density i f n k) (Cue.EdgeWeak.I i) MeasureTheory.volume ∧
+    Cue.PrincipalFinal.integral i f n k =
+      Cue.EdgeFactors.tailProd f n k (Cue.EdgeFactors.root f k) * Cue.EdgeResidue.amplitude i f k
+Cue.PrincipalFinal.cancel {k : ℂ} {f : Cue.EdgeFactors.Face} {n : ℕ} (hk : k ∈ Cue.ResidueParameter.domain)
+  (hn : 0 < (Cue.EdgeFactors.root f k).re + ↑n) (j : ℕ) :
+  Cue.PrincipalPart.Regular (Cue.EdgeFactors.root f k - ↑j) fun w =>
+    Cue.PrincipalFinal.integral false f n k * Cue.EdgeMellin.transform true k w -
+      (-1) ^ j * Cue.PrincipalFinal.integral true f n k * Cue.EdgeMellin.transform false k w
+Cue.PrincipalFinal.quotient {k : ℂ} {f : Cue.EdgeFactors.Face} {n : ℕ} (hk : k ∈ Cue.ResidueParameter.domain)
+  (hn : 0 < (Cue.EdgeFactors.root f k).re + ↑n) :
+  ∀ᶠ (z : ℂ) in nhdsWithin k {k}ᶜ,
+    (∀ (i : Bool),
+        MeasureTheory.IntegrableOn (Cue.PrincipalFinal.density i f n z) (Cue.EdgeWeak.I i) MeasureTheory.volume) ∧
+      Cue.PrincipalFinal.integral false f n z ≠ 0 ∧
+        Cue.EdgeResidue.amplitude true f z / Cue.EdgeResidue.amplitude false f z =
+            Cue.PrincipalFinal.integral true f n z / Cue.PrincipalFinal.integral false f n z ∧
+          ∀ (j : ℕ),
+            Cue.PrincipalPart.Regular (Cue.EdgeFactors.root f z - ↑j) fun w =>
+              Cue.EdgeMellin.transform true z w -
+                (-1) ^ j * (Cue.PrincipalFinal.integral true f n z / Cue.PrincipalFinal.integral false f n z) *
+                  Cue.EdgeMellin.transform false z w
+Cue.PrincipalFinal.connection :
+  Cue.PrincipalRatios.Three ↔
+    ∀ (f : Cue.EdgeFactors.Face),
+      ∀ k ∈ Cue.ResidueParameter.domain,
+        ∀ (j : ℕ),
+          Cue.PrincipalPart.Regular (Cue.EdgeFactors.root f k - ↑j) fun w =>
+            Cue.EdgeMellin.transform true k w -
+              (-1) ^ j * Cue.PrincipalRatios.ratio f k * Cue.EdgeMellin.transform false k w
