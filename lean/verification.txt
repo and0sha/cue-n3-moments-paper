@@ -1,0 +1,83 @@
+CUE N = 3 | Lean certificate verification
+==========================================
+Paper and data revision  f8d225fc687d0efdc2ffc0dac3e23162b6276ad2
+Lean                     4.28.0
+Mathlib                  8f9d9cff6bd728b17a24e163c9402775d9e6a365
+
+The local Windows run used Lake's --packages option to point at cached
+compiled libraries. A fresh network download of the dependencies was
+not tested. The repository manifest uses Git revisions. See README.md
+for the commands to run with a standard checkout.
+
+SHA-256 of the eight input files (Git blobs, LF line endings)
+------------------------------------------------------------
+0ceae783734eb30c92a3ad7f397ccb4f6dd8bb3c52c75ad54be395767c731e44  data/certificate.json
+82d36cb3f2010ae95b616a99f94dd6c24b66a96b8d7bb53437dc85d62fc572c5  data/certificate_cy.json
+7d2c3cbc8960b5cdf8b9ef4510ba86729aaae008fe657c47454b1c0d66db6fce  data/certificate_down.json
+3f01e013a01fca414348192d4857fa8c7244aff618f6460ee2558d06310b13cd  data/certificate_up.json
+eb060b0acc64fd271328a70e8791068c5366254511b084bded84a086f3d1f581  data/operator_L_s.txt
+b7c814940f878a3dd3f8289eb221e88002670bb3ead397e5ffda184e0009220a  data/operator_L_u.txt
+62833f761bc808060f077e088a32adc1840c9435058b399883de0010bb2fe3fd  data/shift_down.json
+6a291f921d8f2ba1110744a00b984cdb16e9aa34792cb4f9a5e64e4ef37ead15  data/shift_up.json
+
+Lake build (exit 0)
+-------------------
+✔ [2/17] Built Cue.Sparse (11s)
+✔ [3/17] Built Cue.Laurent (11s)
+✔ [4/17] Built Cue.Euler (11s)
+✔ [5/17] Built Cue.Cone (15s)
+✔ [6/17] Built Cue.Input (16s)
+✔ [7/17] Built Cue.Period (8.8s)
+✔ [8/17] Built Cue.Mellin (9.3s)
+✔ [9/17] Built Cue.Tangency (8.3s)
+✔ [10/17] Built Cue.MellinGamma (10s)
+✔ [11/17] Built Cue.MellinFirst (9.1s)
+✔ [12/17] Built Cue.Reversal (43s)
+✔ [13/17] Built Cue.Certificates (43s)
+✔ [14/17] Built Cue.Identity (9.9s)
+✔ [15/17] Built Cue.Gauge (10s)
+✔ [16/17] Built Cue (9.2s)
+Build completed successfully (17 jobs).
+
+Lean audit (exit 0)
+-------------------
+68 declarations: [propext, Quot.sound, Classical.choice]
+16 declarations: [propext, Classical.choice, Quot.sound, Lean.ofReduceBool, Lean.trustCompiler]
+PASS: 68 kernel checks, 16 checks allowing native evaluation.
+Cue.Identity.divergence :
+  Cue.Period.B.denote *
+        ((Cue.Period.J Cue.Input.mainF 9).denote - (Cue.Period.k.denote + 3) * (Cue.Period.T Cue.Input.mainF).denote +
+          Cue.Period.k.denote * (Cue.Period.W Cue.Input.mainF).denote) +
+      (Cue.Period.k.denote - 5) * (Cue.Period.X Cue.Input.mainF Cue.Period.B).denote =
+    Cue.Period.d.denote *
+      ∑ i ∈ Finset.range 7, Cue.Input.P[i]!.denote * (Cue.Period.B.denote ^ (6 - i) * Cue.Identity.Q i)
+Cue.Gauge.eq32_iff (κ : ℂ) {v : ℂ} {f : ℂ → ℂ} (hv : v ∈ Complex.slitPlane) (hf : AnalyticAt ℂ f v⁻¹) :
+  Cue.Euler.original (Cue.Gauge.q κ) f v⁻¹ = 0 ↔ Cue.Euler.original (Cue.Gauge.p κ) (Cue.Euler.gauge κ f) v = 0
+Cue.Laurent.poleAndFinitePart.{u_1} {T : Type u_1} {L : ℕ → T → T} {a : ℂ} {d m : ℕ} {M U : T → ℂ → ℂ}
+  (hM : ∀ (ψ : T), Meromorphic (M ψ)) (h : ∀ (φ : T) (k : ℂ), 3 < k.re → Cue.Laurent.residual a d L M φ k = 0)
+  (hu : Cue.Laurent.Regularizes a m M U) (hm : m ≤ d) (φ : T) :
+  U (L 0 φ) a = 0 ∧
+    Cue.Laurent.coeff a m (U (L 0 φ)) = -∑ j ∈ Finset.Ico 1 (m + 1), Cue.Laurent.coeff a (m - j) (U (L j φ))
+Cue.Mellin.connectionRatios {k : ℂ} (hk : Cue.Cone.Nonresonant k) {T : (ℝ → ℝ → ℂ) → ℂ} {left right : ℂ → ℂ}
+  (h : Cue.Mellin.ResidueData k T left right) :
+  left (4 * k + 9) / right (4 * k + 9) = 1 ∧
+    left (3 * k + 5) / right (3 * k + 5) = 2 * Complex.cos (↑Real.pi * k) ∧
+      left (2 * k + 5 / 2) / right (2 * k + 5 / 2) = -(↑Real.pi * k).cot
+
+Negative control (expected rejection)
+-------------------------------------
+In a separate copy of data/certificate.json, replace the first occurrence
+of 471636172800 with 471636172801. Rebuild the input and period modules
+from this copy. The first assertion below succeeds. The second compares
+the two polynomials directly, with no term-count check.
+
+import Cue.Period
+open Cue.Input Cue.Period Cue.Poly
+example : parsed = true := by native_decide
+example : check (lhs mainF) rhs = true := by native_decide
+
+Probe.lean:4:45: error: Tactic `native_decide` evaluated that the proposition
+  (lhs mainF).check rhs = true
+is false
+
+The published data are unchanged.

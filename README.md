@@ -2,6 +2,12 @@
 
 This revision of [7e6b5cf](https://github.com/and0sha/cue-n3-moments-paper/tree/7e6b5cfcf7a3b6937ac47154d35db9108f39a531) includes the [paper](paper/main.pdf), [LaTeX source](paper/main.tex), exact operator data, proof certificates, executable checks and a [sample run](verification.txt). The two original operator files are unchanged.
 
+## Lean 4 certificates
+
+The [Lean project](lean/README.md) verifies the symbolic polynomial identity in the proof of (3.2), the equivalence of the two differential equations on analytic germs, and the Mellin model ratios in (4.5). It also proves consequences of weak meromorphy and checks the algebraic shift and flat-period identities. This is a partial formalization. The analytic steps connecting the original Haar integral to the certified identities remain open in Lean.
+
+See the [instructions in Russian](lean/README.ru.md), [axiom audit](lean/audit/Audit.lean) and [verification record](lean/verification.txt). The build reads the original files in `data/` directly.
+
 ## Equation (3.2)
 
 Theorem 3.1 proves (3.2) as a meromorphic identity of distributions on the entire positive axis for every complex parameter. The algebraic part uses a six-variable polynomial identity. The proof handles the moving integration torus, the zeros of the integrand, Stokes' theorem and analytic continuation in the parameter.
