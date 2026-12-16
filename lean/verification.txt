@@ -20,14 +20,15 @@ The counts below include auxiliary lemmas and conditional statements.
 The Mellin transforms of the two cutoff moments are absolutely convergent
 for Re k > -1 and Re w > 0. They admit meromorphic continuation in w.
 OrdGlueFull.both gives pointwise convergent Frobenius expansions on
-both sides for Re k > -1, 3k and 4k nonintegral. All three exterior
-amplitudes are nonzero as analytic germs on that parameter domain.
-PrincipalFinal.cancel uses coefficients defined by convergent integrals.
-It applies at all nonintegral progressions, including their leading points.
-PrincipalRatios.germs and PrincipalFinal.connection are equivalences.
-The three integral identities in PrincipalRatios.Three remain open.
-PrincipalPair.cancelled and PrincipalLocal.radial cover the matched inner
-contributions. They do not account for every term of the Weyl chart.
+both sides for Re k > -1, 3k and 4k nonintegral. UnitConnection.eq45 proves the three ratios pointwise and the nonvanishing
+of their denominators on this domain. UnitConnection.germs handles
+the quotients in punctured neighborhoods throughout Re k > -1.
+CompleteRatios.three supplies all three integral identities. The theorem
+CompleteRatios.integrals permits any admissible common shift depth.
+UnitConnection.all_poles proves regularity after subtraction at all
+ordinary and shifted singular points for nonresonant k. The proof uses
+the parameter recurrence and uniqueness of holomorphic periodic functions.
+It does not evaluate all five absolute normalizations in SeriesSamples.Five.
 See both guides for hypotheses and the role of native_decide.
 
 Independent stale data check
@@ -427,11 +428,121 @@ Build completed successfully (255 jobs).
 ✔ [301/302] Built Cue (9.0s)
 Build completed successfully (302 jobs).
 
+Selected completed targets during development
+✔ [222/241] Built Cue.StepRate (10s)
+✔ [223/241] Built Cue.CrossBasic (13s)
+✔ [224/241] Built Cue.LimitWall (12s)
+✔ [225/241] Built Cue.VerticalDen (14s)
+✔ [226/245] Built Cue.CrossCircle (10s)
+✔ [227/245] Built Cue.CrossDen (10s)
+✔ [228/245] Built Cue.LimitJoint (12s)
+✔ [233/248] Built Cue.CrossCompare (10s)
+✔ [234/248] Built Cue.CrossRows (11s)
+✔ [235/248] Built Cue.CrossNatural (11s)
+✔ [237/248] Built Cue.LimitPole (12s)
+✔ [238/248] Built Cue.CrossMoving (11s)
+✔ [239/248] Built Cue.VerticalPeriod (11s)
+✔ [240/248] Built Cue.LimitFill (12s)
+✔ [241/248] Built Cue.CrossCot (12s)
+✔ [242/248] Built Cue.CrossParam (12s)
+✔ [243/253] Built Cue.VerticalLiouville (11s)
+✔ [244/253] Built Cue.CrossPair (11s)
+✔ [247/253] Built Cue.CrossCenter (11s)
+✔ [248/253] Built Cue.VerticalBeta (10s)
+✔ [249/253] Built Cue.LimitDouble (10s)
+✔ [250/261] Built Cue.CrossNatPole (10s)
+✔ [251/261] Built Cue.VerticalScale (10s)
+✔ [252/261] Built Cue.StepTable (11s)
+✔ [253/266] Built Cue.VerticalGamma (12s)
+✔ [254/268] Built Cue.StepRaw (12s)
+✔ [256/269] Built Cue.VerticalSine (10s)
+✔ [257/269] Built Cue.StepEuler (11s)
+✔ [258/269] Built Cue.VerticalTransportStrip (15s)
+✔ [259/269] Built Cue.VerticalExp (14s)
+✔ [260/269] Built Cue.StepJet (12s)
+✔ [261/269] Built Cue.StepPoly (14s)
+✔ [262/269] Built Cue.VerticalTransportStart (12s)
+✔ [263/269] Built Cue.StepSymbol (16s)
+✔ [264/269] Built Cue.VerticalTransportStep (13s)
+✔ [265/269] Built Cue.StepRows (14s)
+✔ [266/269] Built Cue.StepSystem (13s)
+✔ [267/269] Built Cue.StepAlgebra (13s)
+✔ [268/269] Built Cue.StepProjection (11s)
+✔ [269/269] Built Cue.StepFinal (10s)
+
+✔ [248/264] Built Cue.VerticalTest (10s)
+✔ [249/264] Built Cue.StepEuler (11s)
+✔ [250/266] Built Cue.VerticalShift (11s)
+✔ [251/266] Built Cue.StepJet (12s)
+✔ [252/268] Built Cue.VerticalNumerator (12s)
+✔ [254/269] Built Cue.StepPoly (13s)
+✔ [257/271] Built Cue.VerticalGrowth (11s)
+✔ [259/272] Built Cue.StepSymbol (15s)
+✔ [260/273] Built Cue.LimitGrowth (12s)
+✔ [261/274] Built Cue.VerticalTransportStep (14s)
+✔ [262/274] Built Cue.StepRows (12s)
+✔ [263/275] Built Cue.LimitPeriodic (13s)
+✔ [264/275] Built Cue.VerticalTransport (11s)
+✔ [268/276] Built Cue.CrossHalf (11s)
+✔ [269/276] Built Cue.LimitOther (12s)
+✔ [270/276] Built Cue.LastRows (11s)
+✔ [271/276] Built Cue.LimitPair (10s)
+✔ [273/276] Built Cue.CrossThird (10s)
+✔ [275/276] Built Cue.CrossZero (12s)
+✔ [276/276] Built Cue.LastDisk (11s)
+Build completed successfully (276 jobs).
+
+✔ [236/247] Built Cue.CrossSum (13s)
+✔ [243/248] Built Cue.CrossStrip (13s)
+✔ [246/272] Built Cue.CrossRadial (11s)
+✔ [247/272] Built Cue.LastCenter (12s)
+✔ [266/272] Built Cue.LastCross (12s)
+✔ [267/272] Built Cue.StepUniform (13s)
+✔ [268/272] Built Cue.StepTaylor (11s)
+✔ [269/272] Built Cue.LastQuarter (11s)
+✔ [270/272] Built Cue.StepMode (10s)
+✔ [271/272] Built Cue.StepSimple (9.8s)
+✔ [272/272] Built Cue.StepFourth (10s)
+Build completed successfully (272 jobs).
+
+✔ [260/265] Built Cue.LastZeroDisk (11s)
+✔ [261/281] Built Cue.LastStrip (12s)
+✔ [282/294] Built Cue.LastZeroBound (11s)
+✔ [291/294] Built Cue.StepExpansion (11s)
+✔ [292/294] Built Cue.LastZeroLimit (12s)
+✔ [293/294] Built Cue.LimitStrip (13s)
+✔ [294/294] Built Cue.LastZero (9.7s)
+Build completed successfully (294 jobs).
+
+✔ [295/295] Built Cue.CompleteRatios (11s)
+Build completed successfully (295 jobs).
+
+✔ [263/272] Built Cue.NoZeroOrd (10s)
+✔ [264/272] Built Cue.NoZeroTrig (10s)
+✔ [266/272] Built Cue.NoZeroTrigBound (12s)
+✔ [271/272] Built Cue.NoZeroPole (13s)
+✔ [272/272] Built Cue.NoZeroTriple (9.9s)
+Build completed successfully (272 jobs).
+
+✔ [301/304] Built Cue.NoZeroStart (12s)
+✔ [302/304] Built Cue.NoZeroFinal (12s)
+✔ [303/304] Built Cue.NoZeroClear (9.8s)
+✔ [304/304] Built Cue.NoZeroStrip (9.6s)
+Build completed successfully (304 jobs).
+
+✔ [305/305] Built Cue.UnitConnection (10s)
+Build completed successfully (305 jobs).
+
+✔ [384/385] Built Cue (10s)
+Build completed successfully (385 jobs).
+
+Build completed successfully (385 jobs).
+
 Axiom audit and selected theorem statements (exit 0)
 ---------------------------------------------------
-1601 declarations: [propext, Quot.sound, Classical.choice]
-351 declarations: [propext, Quot.sound, Classical.choice, Lean.ofReduceBool, Lean.trustCompiler]
-PASS: 1601 kernel checks, 351 checks allowing native evaluation.
+1788 declarations: [propext, Quot.sound, Classical.choice]
+514 declarations: [propext, Quot.sound, Classical.choice, Lean.ofReduceBool, Lean.trustCompiler]
+PASS: 1788 kernel checks, 514 checks allowing native evaluation.
 def Cue.Results.RegularCase : ℂ → ℝ → Prop :=
 fun k t => 3 < k.re ∨ t < 0 ∨ ∃ n, k = ↑n
 Cue.Results.eq32 {k : ℂ} {t : ℝ} (h : Cue.Results.RegularCase k t) :
@@ -1559,3 +1670,133 @@ Cue.PrincipalFinal.connection :
           Cue.PrincipalPart.Regular (Cue.EdgeFactors.root f k - ↑j) fun w =>
             Cue.EdgeMellin.transform true k w -
               (-1) ^ j * Cue.PrincipalRatios.ratio f k * Cue.EdgeMellin.transform false k w
+Cue.StepFinal.recurrence {k : ℂ} (i : Bool) (f : Cue.EdgeFactors.Face) (hk : k ∈ Cue.ResidueParameter.domain)
+  (hp : 0 < k.re) :
+  Cue.StepRate.den f k * Cue.EdgeResidue.amplitude i f (k - 1) =
+    Cue.StepRate.num i f k * Cue.EdgeResidue.amplitude i f k
+Cue.StepFourth.vanish
+  (h :
+    ∃ H,
+      AnalyticAt ℂ H 0 ∧
+        ∀ᶠ (z : ℂ) in nhdsWithin 0 {0}ᶜ,
+          Cue.EdgeResidue.amplitude false Cue.EdgeFactors.Face.radial z = (z - 0) ^ 2 * H z)
+  (hr :
+    ∀ z ∈ Cue.ResidueParameter.domain,
+      Cue.EdgeResidue.amplitude true Cue.EdgeFactors.Face.radial z =
+        2 * Complex.cos (↑Real.pi * z) * Cue.EdgeResidue.amplitude false Cue.EdgeFactors.Face.radial z)
+  (i : Bool) :
+  ∃ R,
+    Filter.Tendsto R (nhdsWithin 0 {0}ᶜ) (nhds 0) ∧
+      ∀ᶠ (z : ℂ) in nhdsWithin 0 {0}ᶜ, Cue.Endpoint.HasResidue (Cue.EdgeMellin.transform i z) (Cue.Cone.w₃ z - 4) (R z)
+Cue.VerticalGamma.normalizer (f : Cue.EdgeFactors.Face) :
+  ∃ G,
+    (∀ (z : ℂ), -1 < z.re → AnalyticAt ℂ G z ∧ G z ≠ 0) ∧
+      (∀ (z : ℂ), 0 < z.re → G z * Cue.StepRate.den f z = G (z - 1) * Cue.StepRate.num true f z) ∧
+        ∃ C N, 0 ≤ C ∧ ∀ (z : ℂ), 1 ≤ z.re → z.re ≤ 2 → 1 ≤ |z.im| → ‖G z‖ ≤ C * (1 + |z.im|) ^ N
+Cue.VerticalExp.constant (F : ℂ → ℂ) (ha : AnalyticOnNhd ℂ F {z | 0 < z.re})
+  (hp : ∀ (z : ℂ), 0 < z.re → F (z + 1) = F z)
+  (hg :
+    ∃ C N,
+      0 ≤ C ∧ ∀ (z : ℂ), 1 ≤ z.re → z.re ≤ 2 → 1 ≤ |z.im| → ‖F z‖ ≤ C * (1 + |z.im|) ^ N * Real.exp (Real.pi * |z.im|))
+  (z : ℂ) : 0 < z.re → F z = F 1
+Cue.LimitStrip.radial {k : ℂ} (hk : k ∈ Cue.ResidueParameter.domain) :
+  Cue.EdgeResidue.amplitude true Cue.EdgeFactors.Face.radial k =
+    2 * Complex.cos (↑Real.pi * k) * Cue.EdgeResidue.amplitude false Cue.EdgeFactors.Face.radial k
+Cue.LastZero.zero (hr : Cue.LimitDouble.Recurs false Cue.EdgeFactors.Face.triple)
+  (h :
+    ∀ (i : Bool),
+      ∃ R,
+        Filter.Tendsto R (nhdsWithin 0 {0}ᶜ) (nhds 0) ∧
+          ∀ᶠ (z : ℂ) in nhdsWithin 0 {0}ᶜ,
+            Cue.Endpoint.HasResidue (Cue.EdgeMellin.transform i z) (Cue.Cone.w₃ z - 4) (R z)) :
+  Cue.PrincipalPart.Regular 0 (Cue.LimitPeriodic.error Cue.EdgeFactors.Face.triple) ∧
+    Cue.LimitFill.fill (Cue.LimitPeriodic.error Cue.EdgeFactors.Face.triple) 0 = 0
+Cue.CompleteRatios.three : Cue.PrincipalRatios.Three
+Cue.CompleteRatios.narrow {k : ℂ} (hk : Cue.SeriesSamples.Narrow k) (f : Cue.EdgeFactors.Face) :
+  (∀ (i : Bool),
+      MeasureTheory.IntegrableOn (Cue.SeriesSamples.integrand i f k) (Cue.EdgeWeak.I i) MeasureTheory.volume) ∧
+    Cue.SeriesSamples.N true f k = Cue.PrincipalRatios.ratio f k * Cue.SeriesSamples.N false f k
+Cue.CompleteRatios.integrals {f : Cue.EdgeFactors.Face} {k : ℂ} {n : ℕ} (hk : k ∈ Cue.ResidueParameter.domain)
+  (hn : 0 < (Cue.EdgeFactors.root f k).re + ↑n) :
+  (∀ (i : Bool),
+      MeasureTheory.IntegrableOn (Cue.PrincipalFinal.density i f n k) (Cue.EdgeWeak.I i) MeasureTheory.volume) ∧
+    Cue.PrincipalFinal.integral true f n k = Cue.PrincipalRatios.ratio f k * Cue.PrincipalFinal.integral false f n k
+Cue.CompleteRatios.cancellation {k : ℂ} (hk : k ∈ Cue.ResidueParameter.domain) (f : Cue.EdgeFactors.Face) (j : ℕ) :
+  Cue.PrincipalPart.Regular (Cue.EdgeFactors.root f k - ↑j) fun w =>
+    Cue.EdgeMellin.transform true k w - (-1) ^ j * Cue.PrincipalRatios.ratio f k * Cue.EdgeMellin.transform false k w
+def Cue.StepExpansion.Statement : ℂ → Prop :=
+fun k =>
+  ∃ f g₄ g₃ g₂ C R,
+    0 ≤ C ∧
+      1 ≤ R ∧
+        g₄ 0 = 1 ∧
+          g₃ 0 = 1 ∧
+            g₂ 0 = 1 ∧
+              Cue.StepExpansion.Control C R f ∧
+                Cue.StepExpansion.Control C R g₄ ∧
+                  Cue.StepExpansion.Control C R g₃ ∧
+                    Cue.StepExpansion.Control C R g₂ ∧
+                      ∀ (t : ℝ),
+                        0 < t →
+                          t ≤ 1 / (2 * R) →
+                            Cue.Physical.original k (1 + t) =
+                                Cue.StepExpansion.outside k t (Cue.StepExpansion.series f ↑t)
+                                  (Cue.StepExpansion.series g₄ ↑t) (Cue.StepExpansion.series g₃ ↑t)
+                                  (Cue.StepExpansion.series g₂ ↑t) ∧
+                              Cue.Physical.original k (1 - t) =
+                                  Cue.StepExpansion.inside k t (Cue.StepExpansion.series f (-↑t))
+                                    (Cue.StepExpansion.series g₄ (-↑t)) (Cue.StepExpansion.series g₃ (-↑t))
+                                    (Cue.StepExpansion.series g₂ (-↑t)) ∧
+                                ∀ (N : ℕ),
+                                  ‖Cue.Physical.original k (1 + t) -
+                                          Cue.StepExpansion.outside k t (Cue.OrdGlueBounds.trunc f N t)
+                                            (Cue.OrdGlueBounds.trunc g₄ N t) (Cue.OrdGlueBounds.trunc g₃ N t)
+                                            (Cue.OrdGlueBounds.trunc g₂ N t)‖ ≤
+                                      2 * C * (R * t) ^ N * Cue.StepExpansion.outerBound k ∧
+                                    ‖Cue.Physical.original k (1 - t) -
+                                          Cue.StepExpansion.inside k t (Cue.OrdGlueBounds.trunc f N (-t))
+                                            (Cue.OrdGlueBounds.trunc g₄ N (-t)) (Cue.OrdGlueBounds.trunc g₃ N (-t))
+                                            (Cue.OrdGlueBounds.trunc g₂ N (-t))‖ ≤
+                                      2 * C * (R * t) ^ N * Cue.StepExpansion.innerBound k
+def Cue.StepExpansion.inside : ℂ → ℝ → ℂ → ℂ → ℂ → ℂ → ℂ :=
+fun k t u v w z =>
+  u + ↑t ^ (-Cue.Cone.w₄ k) * v * Cue.EdgeResidue.amplitude false Cue.EdgeFactors.Face.triple k +
+      ↑t ^ (-Cue.Cone.w₃ k) * w *
+        (2 * Complex.cos (↑Real.pi * k) * Cue.EdgeResidue.amplitude false Cue.EdgeFactors.Face.radial k) +
+    ↑t ^ (-Cue.Cone.w₂ k) * z * (-(↑Real.pi * k).cot * Cue.EdgeResidue.amplitude false Cue.EdgeFactors.Face.pair k)
+def Cue.StepExpansion.outside : ℂ → ℝ → ℂ → ℂ → ℂ → ℂ → ℂ :=
+fun k t u v w z =>
+  u + ↑t ^ (-Cue.Cone.w₄ k) * v * Cue.EdgeResidue.amplitude false Cue.EdgeFactors.Face.triple k +
+      ↑t ^ (-Cue.Cone.w₃ k) * w * Cue.EdgeResidue.amplitude false Cue.EdgeFactors.Face.radial k +
+    ↑t ^ (-Cue.Cone.w₂ k) * z * Cue.EdgeResidue.amplitude false Cue.EdgeFactors.Face.pair k
+Cue.CompleteRatios.expansions {k : ℂ} (hk : k ∈ Cue.ResidueParameter.domain) : Cue.StepExpansion.Statement k
+Cue.UnitConnection.nonzero {k : ℂ} (hk : k ∈ Cue.ResidueParameter.domain) (f : Cue.EdgeFactors.Face) :
+  Cue.EdgeResidue.amplitude false f k ≠ 0
+Cue.UnitConnection.eq45 {k : ℂ} (hl : -1 < k.re) (h₄ : ∀ (m : ℤ), 4 * k ≠ ↑m) (h₃ : ∀ (m : ℤ), 3 * k ≠ ↑m) :
+  (∀ (f : Cue.EdgeFactors.Face), Cue.EdgeResidue.amplitude false f k ≠ 0) ∧
+    Cue.EdgeResidue.amplitude true Cue.EdgeFactors.Face.triple k /
+          Cue.EdgeResidue.amplitude false Cue.EdgeFactors.Face.triple k =
+        1 ∧
+      Cue.EdgeResidue.amplitude true Cue.EdgeFactors.Face.radial k /
+            Cue.EdgeResidue.amplitude false Cue.EdgeFactors.Face.radial k =
+          2 * Complex.cos (↑Real.pi * k) ∧
+        Cue.EdgeResidue.amplitude true Cue.EdgeFactors.Face.pair k /
+            Cue.EdgeResidue.amplitude false Cue.EdgeFactors.Face.pair k =
+          -(↑Real.pi * k).cot
+Cue.UnitConnection.integrals {k : ℂ} {f : Cue.EdgeFactors.Face} {n : ℕ} (hk : k ∈ Cue.ResidueParameter.domain)
+  (hn : 0 < (Cue.EdgeFactors.root f k).re + ↑n) :
+  (∀ (i : Bool),
+      MeasureTheory.IntegrableOn (Cue.PrincipalFinal.density i f n k) (Cue.EdgeWeak.I i) MeasureTheory.volume) ∧
+    Cue.PrincipalFinal.integral false f n k ≠ 0 ∧
+      Cue.PrincipalFinal.integral true f n k / Cue.PrincipalFinal.integral false f n k = Cue.PrincipalRatios.ratio f k
+Cue.UnitConnection.germs {k : ℂ} (hl : -1 < k.re) :
+  ∀ᶠ (z : ℂ) in nhdsWithin k {k}ᶜ,
+    ∀ (f : Cue.EdgeFactors.Face),
+      Cue.EdgeResidue.amplitude false f z ≠ 0 ∧ Cue.EdgeResonance.ratio f z = Cue.PrincipalRatios.ratio f z
+Cue.UnitConnection.all_poles {k : ℂ} (hk : k ∈ Cue.ResidueParameter.domain) (j : ℕ) :
+  (Cue.PrincipalPart.Regular (-↑j) fun w =>
+      Cue.EdgeMellin.transform true k w - (-1) ^ j * Cue.EdgeMellin.transform false k w) ∧
+    ∀ (f : Cue.EdgeFactors.Face),
+      Cue.PrincipalPart.Regular (Cue.EdgeFactors.root f k - ↑j) fun w =>
+        Cue.EdgeMellin.transform true k w -
+          (-1) ^ j * Cue.PrincipalRatios.ratio f k * Cue.EdgeMellin.transform false k w

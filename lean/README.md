@@ -2,7 +2,7 @@
 
 [По-русски](README.ru.md) · [Paper](../paper/main.pdf) · [Theorem statements and verification log](verification.txt)
 
-This is a **partial formalization** of Theorem 3.1 and the Mellin calculation of (4.5). The input to the moment analysis is the Weyl eigenangle integral. The formalization starts with the product defining $\Lambda_3$, differentiates it, and integrates its norm power with the Vandermonde density. Identifying this angular integral with a matrix Haar expectation requires the Weyl integration formula, which is outside this project.
+Equation (4.5) is proved throughout the nonresonant parameter domain in the paper. The formalization of Theorem 3.1 remains partial. The input to the moment analysis is the Weyl eigenangle integral. The formalization starts with the product defining $\Lambda_3$, differentiates it, and integrates its norm power with the Vandermonde density. Identifying this angular integral with a matrix Haar expectation requires the Weyl integration formula, which is outside this project.
 
 ## Results for (3.2)
 
@@ -163,9 +163,9 @@ For the physical transform minus the model and regular terms, [PrincipalCharts.r
 
 For $-1<\Re k<-1/2$, [PrincipalPair.cancelled](Cue/PrincipalPair.lean) proves cancellation at $w_2$ for the moving inner kernel with a complementary frozen tail and three pair models. [JetInnerSecond](Cue/JetInnerSecond.lean) bounds the cleared error by $Cav$ and $E(a,v)-2E(a,v/2)$ by $Cav^2$ on compact sets after sufficient subtraction. This yields [cancellation at $w_3$](Cue/PrincipalLocal.lean) for the moving inner kernel with the complementary frozen tail, using the actual angular cutoff. At $w_4$ the frozen scaled term is regular. The full unfrozen contribution there remains open. Identification of these local terms with every relevant contribution of the original Weyl chart remains open.
 
-### What remains for (4.5)
+### Three integral identities and equation (4.5)
 
-For the ratios as meromorphic germs, [PrincipalRatios.germs](Cue/PrincipalRatios.lean) gives a necessary and sufficient condition `Three`. The open identities for $n=6$ are
+[CompleteRatios.narrow](Cue/CompleteRatios.lean) proves absolute convergence of the [integrals](Cue/SeriesSamples.lean) for $n=6$ and the following equalities throughout $-1<\Re k<-3/4$ with $3k,4k\notin\mathbb Z$.
 
 $$
 N_{-,4}=N_{+,4},\qquad
@@ -173,7 +173,15 @@ N_{-,3}=2\cos(\pi k)N_{+,3},\qquad
 N_{-,2}=-\cot(\pi k)N_{+,2}.
 $$
 
-Each identity can use its own sequence of nonresonant parameters accumulating at a nonresonant point in $-1<\Re k<-3/4$. [SeriesSamples](Cue/SeriesSamples.lean) defines the integrals. Existence of a parameter satisfying the older `EdgeRatios.Samples` is equivalent to `Five`, which additionally fixes the absolute normalizations of two pairs of coefficients and implies `Three`. Both sets of identities remain unproved. Nonvanishing as a germ alone does not justify pointwise division at an isolated zero.
+`CompleteRatios.three` discharges `PrincipalRatios.Three`. The theorem `CompleteRatios.integrals` proves the identities at every common shift depth $n$ with $\Re w_f+n>0$ throughout the nonresonant domain $\Re k>-1$.
+
+1. [StepFinal.recurrence](Cue/StepFinal.lean) derives the scalar recurrence in $k$ for the residues of both transforms. A [gamma factor](Cue/VerticalGamma.lean) makes the discrepancy $C_-^{(f)}-r_f C_+^{(f)}$ periodic with period one.
+2. [CrossPair](Cue/CrossPair.lean), [CrossRadial](Cue/CrossRadial.lean) and [LastStrip](Cue/LastStrip.lean) handle pole collisions in $-1<\Re k\le0$. At $-1/4,-3/4$ the [interpolation](Cue/LastQuarter.lean) uses the pair identity. At $k=0$ [LastZero](Cue/LastZero.lean) subtracts the [fourth shifted radial term](Cue/StepFourth.lean) before applying the maximum principle on a fixed circle.
+3. [Growth estimates](Cue/VerticalGrowth.lean) and [periodic uniqueness](Cue/VerticalExp.lean) make the normalized discrepancy constant. Its value at zero vanishes. For the exterior amplitudes [NoZeroFinal](Cue/NoZeroFinal.lean) applies the same argument with [trigonometric factors](Cue/NoZeroTrig.lean). A nonzero value at one point then forces a nonzero constant for each progression.
+
+[UnitConnection.eq45](Cue/UnitConnection.lean) permits pointwise division at every nonresonant parameter. For $j\ge0$ the theorem `all_poles` proves regularity of $F_- - (-1)^j r_f F_+$ at $w_f-j$ and of $F_- - (-1)^j F_+$ at $-j$. The theorem `germs` gives the ratios on punctured neighborhoods throughout $\Re k>-1$, including at resonant centers. It makes no assertion of separate coefficient values at resonance.
+
+[CompleteRatios.expansions](Cue/CompleteRatios.lean) gives [both pointwise formulas](Cue/StepExpansion.lean) with the same four series and error bounds at every order. The individual chart computations and the absolute normalizations in `SeriesSamples.Five` remain separate problems. Neither is a hypothesis of the proof of (4.5).
 
 ## Algebraic certificates
 
@@ -193,9 +201,9 @@ lake env lean audit/Audit.lean
 The first setup needs access to dependencies. No Python or external algebra system is needed. Check the exit status of both the build and the audit. Expected summary follows.
 
 ```text
-PASS: 1601 kernel checks, 351 checks allowing native evaluation.
+PASS: 1788 kernel checks, 514 checks allowing native evaluation.
 ```
 
-The [audit](audit/Audit.lean) checks transitive axiom dependencies of 1952 named declarations, including supporting lemmas. It compares the ten embedded strings, including the [adjoint](descent/certificate.json) and [order-seven](descent/sharp.json) witnesses, with the files on disk and displays key statements and hypotheses. Rebuild from a fresh checkout after input changes.
+The [audit](audit/Audit.lean) checks transitive axiom dependencies of 2302 named declarations, including supporting lemmas. It compares the ten embedded strings, including the [adjoint](descent/certificate.json) and [order-seven](descent/sharp.json) witnesses, with the files on disk and displays key statements and hypotheses. Rebuild from a fresh checkout after input changes.
 
-The 1601 declarations use at most `propext`, `Classical.choice` and `Quot.sound`. The other 351 allow `Lean.ofReduceBool` and `Lean.trustCompiler` for eight `native_decide` computations in [Certificates](Cue/Certificates.lean), one each in [FieldAlgebra](Cue/FieldAlgebra.lean), [DownField](Cue/DownField.lean) and [Lowering](Cue/Lowering.lean), four in [DescentData](Cue/DescentData.lean), three in [SharpData](Cue/SharpData.lean) and one in [EdgeData](Cue/EdgeData.lean) for the indicial polynomial. This second group includes the ODEs and the results that use them, including the cutoff argument from the Weyl integral. The local moving-kernel estimates and the abstract Mellin comparisons use only the first group. The audit rejects other axioms, including `sorryAx`. The counts include lemmas and conditional implications. See the [verification log](verification.txt) for the exact statements.
+The 1788 declarations use at most `propext`, `Classical.choice` and `Quot.sound`. The other 514 allow `Lean.ofReduceBool` and `Lean.trustCompiler` for eight `native_decide` computations in [Certificates](Cue/Certificates.lean), one each in [FieldAlgebra](Cue/FieldAlgebra.lean), [DownField](Cue/DownField.lean) and [Lowering](Cue/Lowering.lean), four in [DescentData](Cue/DescentData.lean), three in [SharpData](Cue/SharpData.lean) and one in [EdgeData](Cue/EdgeData.lean) for the indicial polynomial. [StepPoly](Cue/StepPoly.lean) uses two more and [StepSymbol](Cue/StepSymbol.lean) three. Equation (4.5) depends on these computations. This second group includes the ODEs and the results that use them, including the cutoff argument from the Weyl integral. The local moving-kernel estimates and the abstract Mellin comparisons use only the first group. The audit rejects other axioms, including `sorryAx`. The counts include lemmas and conditional implications. See the [verification log](verification.txt) for the exact statements.
