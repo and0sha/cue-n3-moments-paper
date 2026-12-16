@@ -4,9 +4,9 @@ This revision of [7e6b5cf](https://github.com/and0sha/cue-n3-moments-paper/tree/
 
 ## Lean 4 certificates
 
-The [Lean project](lean/README.md) verifies the symbolic polynomial identity in the proof of (3.2), the equivalence of the two differential equations on analytic germs, and the Mellin model ratios in (4.5). It also proves consequences of weak meromorphy and checks the algebraic shift and flat-period identities. This is a partial formalization. The analytic steps connecting the original Haar integral to the certified identities remain open in Lean.
+The [Lean project](lean/README.md) proves (3.2) for the Weyl eigenangle integral at every complex `k` for `s > 1`. For all `s > 0` it proves the classical equation when `Re k > 3` or `k` is a nonnegative integer, and the weak equation when `Re k > 0`. It also proves the Mellin model evaluations and derives (4.5) under explicit local expansion and remainder hypotheses.
 
-See the [instructions in Russian](lean/README.ru.md), [axiom audit](lean/audit/Audit.lean) and [verification record](lean/verification.txt). The build reads the original files in `data/` directly.
+This formalization is partial. The full distributional continuation of the physical integral and the derivation of the local Mellin decomposition from it remain open in Lean. See the [Russian guide](lean/README.ru.md), [axiom audit](lean/audit/Audit.lean) and [verification record](lean/verification.txt). The build reads the operator and certificate files in `data/` directly.
 
 ## Equation (3.2)
 

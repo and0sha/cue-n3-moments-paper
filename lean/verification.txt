@@ -1,16 +1,32 @@
 CUE N = 3 | Lean certificate verification
 ==========================================
 Paper and data revision  f8d225fc687d0efdc2ffc0dac3e23162b6276ad2
-Lean                     4.28.0
+Lean                     4.28.0 (Windows x86_64, 7e01a1bf5c70fc6167d49c345d3bf80596e9a79b)
 Mathlib                  8f9d9cff6bd728b17a24e163c9402775d9e6a365
 
-The local Windows run used Lake's --packages option to point at cached
-compiled libraries. A fresh network download of the dependencies was
-not tested. The repository manifest uses Git revisions. See README.md
-for the commands to run with a standard checkout.
+The project was built from a fresh Git export without previous Cue build
+products. The Windows run used Lake's --packages option for local cached
+libraries. The dependency revisions matched lake-manifest.json. Downloading
+the dependencies from scratch was not tested. Standard reproduction
+commands are in README.md and README.ru.md.
 
-SHA-256 of the eight input files (Git blobs, LF line endings)
-------------------------------------------------------------
+Scope
+-----
+The counts below include auxiliary lemmas and conditional statements.
+The classical and weak results for the Weyl integral have different
+domains. The general weak implication needs an extension of the test
+pairings. The physical Mellin comparison needs two LocalFormula inputs.
+See the Lean types printed below and both guides for the precise limits.
+
+Independent stale data check
+----------------------------
+In a scratch copy, a single digit of operator_L_u.txt was changed after
+compilation. The audit equality comparing Cue.Input.uSource with that
+copy was rejected by Lean at rfl (type mismatch, exit 1). The actual
+inputs were left untouched. All eight equalities pass with the originals.
+
+SHA-256 of the eight input files (Git blobs)
+--------------------------------------------
 0ceae783734eb30c92a3ad7f397ccb4f6dd8bb3c52c75ad54be395767c731e44  data/certificate.json
 82d36cb3f2010ae95b616a99f94dd6c24b66a96b8d7bb53437dc85d62fc572c5  data/certificate_cy.json
 7d2c3cbc8960b5cdf8b9ef4510ba86729aaae008fe657c47454b1c0d66db6fce  data/certificate_down.json
@@ -20,64 +36,158 @@ b7c814940f878a3dd3f8289eb221e88002670bb3ead397e5ffda184e0009220a  data/operator_
 62833f761bc808060f077e088a32adc1840c9435058b399883de0010bb2fe3fd  data/shift_down.json
 6a291f921d8f2ba1110744a00b984cdb16e9aa34792cb4f9a5e64e4ef37ead15  data/shift_up.json
 
-Lake build (exit 0)
--------------------
-✔ [2/17] Built Cue.Sparse (11s)
-✔ [3/17] Built Cue.Laurent (11s)
-✔ [4/17] Built Cue.Euler (11s)
-✔ [5/17] Built Cue.Cone (15s)
-✔ [6/17] Built Cue.Input (16s)
-✔ [7/17] Built Cue.Period (8.8s)
-✔ [8/17] Built Cue.Mellin (9.3s)
-✔ [9/17] Built Cue.Tangency (8.3s)
-✔ [10/17] Built Cue.MellinGamma (10s)
-✔ [11/17] Built Cue.MellinFirst (9.1s)
-✔ [12/17] Built Cue.Reversal (43s)
-✔ [13/17] Built Cue.Certificates (43s)
-✔ [14/17] Built Cue.Identity (9.9s)
-✔ [15/17] Built Cue.Gauge (10s)
-✔ [16/17] Built Cue (9.2s)
-Build completed successfully (17 jobs).
+Clean Lake build (exit 0)
+-------------------------
+✔ [2/53] Built Cue.Sparse (9.5s)
+✔ [3/53] Built Cue.Euler (9.9s)
+✔ [4/53] Built Cue.Laurent (10s)
+✔ [5/53] Built Cue.Cone (12s)
+✔ [6/53] Built Cue.Endpoint (12s)
+✔ [7/53] Built Cue.Input (15s)
+✔ [8/53] Built Cue.Mellin (8.8s)
+✔ [9/53] Built Cue.Resolved (10s)
+✔ [10/53] Built Cue.Period (8.4s)
+✔ [11/53] Built Cue.Reversal (7.9s)
+✔ [12/53] Built Cue.MellinGamma (13s)
+✔ [13/53] Built Cue.Tangency (7.6s)
+✔ [14/53] Built Cue.Charts (10s)
+✔ [15/53] Built Cue.Faces (8.9s)
+✔ [16/53] Built Cue.MellinFirst (9.6s)
+✔ [17/53] Built Cue.Certificates (42s)
+✔ [18/53] Built Cue.MellinTransform (11s)
+✔ [19/53] Built Cue.Outer (12s)
+✔ [20/53] Built Cue.ZeroLocus (14s)
+✔ [21/53] Built Cue.Frobenius (10s)
+✔ [22/53] Built Cue.Identity (9.1s)
+✔ [23/53] Built Cue.Gauge (9.0s)
+✔ [24/53] Built Cue.Chord (12s)
+✔ [25/53] Built Cue.Transverse (14s)
+✔ [26/53] Built Cue.Velocity (14s)
+✔ [27/53] Built Cue.FieldAlgebra (15s)
+✔ [28/53] Built Cue.TorusIntegral (13s)
+✔ [29/53] Built Cue.WeakParts (12s)
+✔ [30/53] Built Cue.LogGauge (11s)
+✔ [31/53] Built Cue.Connection (12s)
+✔ [32/53] Built Cue.FieldBridge (10s)
+✔ [33/53] Built Cue.Haar (10s)
+✔ [34/53] Built Cue.Cube (12s)
+✔ [35/53] Built Cue.Physical (12s)
+✔ [36/53] Built Cue.EulerJet (11s)
+✔ [37/53] Built Cue.Angular (14s)
+✔ [38/53] Built Cue.Strip (10s)
+✔ [39/53] Built Cue.RemoveFactor (12s)
+✔ [40/53] Built Cue.Flux (10s)
+✔ [41/53] Built Cue.Models (11s)
+✔ [42/53] Built Cue.Exterior (10s)
+✔ [43/53] Built Cue.Density (13s)
+✔ [44/53] Built Cue.Stokes (11s)
+✔ [45/53] Built Cue.Equation (10s)
+✔ [46/53] Built Cue.Integer (13s)
+✔ [47/53] Built Cue.WeakGauge (13s)
+✔ [48/53] Built Cue.Results (10s)
+✔ [49/53] Built Cue.Lebesgue (10s)
+✔ [50/53] Built Cue.TestFamily (10s)
+✔ [51/53] Built Cue.Continuation (10s)
+✔ [52/53] Built Cue (10s)
+Build completed successfully (53 jobs).
 
-Lean audit (exit 0)
--------------------
-68 declarations: [propext, Quot.sound, Classical.choice]
-16 declarations: [propext, Classical.choice, Quot.sound, Lean.ofReduceBool, Lean.trustCompiler]
-PASS: 68 kernel checks, 16 checks allowing native evaluation.
-Cue.Identity.divergence :
-  Cue.Period.B.denote *
-        ((Cue.Period.J Cue.Input.mainF 9).denote - (Cue.Period.k.denote + 3) * (Cue.Period.T Cue.Input.mainF).denote +
-          Cue.Period.k.denote * (Cue.Period.W Cue.Input.mainF).denote) +
-      (Cue.Period.k.denote - 5) * (Cue.Period.X Cue.Input.mainF Cue.Period.B).denote =
-    Cue.Period.d.denote *
-      ∑ i ∈ Finset.range 7, Cue.Input.P[i]!.denote * (Cue.Period.B.denote ^ (6 - i) * Cue.Identity.Q i)
-Cue.Gauge.eq32_iff (κ : ℂ) {v : ℂ} {f : ℂ → ℂ} (hv : v ∈ Complex.slitPlane) (hf : AnalyticAt ℂ f v⁻¹) :
-  Cue.Euler.original (Cue.Gauge.q κ) f v⁻¹ = 0 ↔ Cue.Euler.original (Cue.Gauge.p κ) (Cue.Euler.gauge κ f) v = 0
-Cue.Laurent.poleAndFinitePart.{u_1} {T : Type u_1} {L : ℕ → T → T} {a : ℂ} {d m : ℕ} {M U : T → ℂ → ℂ}
-  (hM : ∀ (ψ : T), Meromorphic (M ψ)) (h : ∀ (φ : T) (k : ℂ), 3 < k.re → Cue.Laurent.residual a d L M φ k = 0)
-  (hu : Cue.Laurent.Regularizes a m M U) (hm : m ≤ d) (φ : T) :
-  U (L 0 φ) a = 0 ∧
-    Cue.Laurent.coeff a m (U (L 0 φ)) = -∑ j ∈ Finset.Ico 1 (m + 1), Cue.Laurent.coeff a (m - j) (U (L j φ))
-Cue.Mellin.connectionRatios {k : ℂ} (hk : Cue.Cone.Nonresonant k) {T : (ℝ → ℝ → ℂ) → ℂ} {left right : ℂ → ℂ}
-  (h : Cue.Mellin.ResidueData k T left right) :
-  left (4 * k + 9) / right (4 * k + 9) = 1 ∧
-    left (3 * k + 5) / right (3 * k + 5) = 2 * Complex.cos (↑Real.pi * k) ∧
-      left (2 * k + 5 / 2) / right (2 * k + 5 / 2) = -(↑Real.pi * k).cot
-
-Negative control (expected rejection)
--------------------------------------
-In a separate copy of data/certificate.json, replace the first occurrence
-of 471636172800 with 471636172801. Rebuild the input and period modules
-from this copy. The first assertion below succeeds. The second compares
-the two polynomials directly, with no term-count check.
-
-import Cue.Period
-open Cue.Input Cue.Period Cue.Poly
-example : parsed = true := by native_decide
-example : check (lhs mainF) rhs = true := by native_decide
-
-Probe.lean:4:45: error: Tactic `native_decide` evaluated that the proposition
-  (lhs mainF).check rhs = true
-is false
-
-The published data are unchanged.
+Axiom audit and selected theorem statements (exit 0)
+---------------------------------------------------
+395 declarations: [propext, Quot.sound, Classical.choice]
+46 declarations: [propext, Classical.choice, Quot.sound, Lean.ofReduceBool, Lean.trustCompiler]
+PASS: 395 kernel checks, 46 checks allowing native evaluation.
+def Cue.Results.RegularCase : ℂ → ℝ → Prop :=
+fun k t => 3 < k.re ∨ t < 0 ∨ ∃ n, k = ↑n
+Cue.Results.eq32 {k : ℂ} {t : ℝ} (h : Cue.Results.RegularCase k t) :
+  ContDiffAt ℝ 6 (Cue.Results.F k) t ∧
+    ContDiffAt ℝ 6 (Cue.Results.M k) (-t) ∧
+      ∑ i ∈ Finset.range 7, Cue.Gauge.p k i (Complex.exp ↑t) * iteratedDeriv i (Cue.Results.F k) t = 0 ∧
+        ∑ j ∈ Finset.range 7, Cue.Gauge.q k j (Complex.exp ↑(-t)) * iteratedDeriv j (Cue.Results.M k) (-t) = 0
+Cue.Results.exterior (k : ℂ) {x : ℝ} (hx : 0 < x) :
+  ∑ j ∈ Finset.range 7, Cue.Gauge.q k j (Complex.exp ↑x) * iteratedDeriv j (Cue.Results.M k) x = 0
+Cue.Lebesgue.weak_ds {k : ℂ} {φ : ℝ → ℂ} {l r : ℝ} (hl0 : 0 < l) (hlr : l ≤ r) (hφ : ContDiff ℝ (↑⊤) φ)
+  (hl : φ =ᶠ[nhds l] 0) (hr : φ =ᶠ[nhds r] 0) (hk : 0 < k.re) :
+  ∫ (s : ℝ) in l..r, Cue.Physical.original k s * Cue.Lebesgue.transpose k φ s = 0
+Cue.Results.continue_pairing (a b : ℝ) (φ : ℝ → ℂ) (D : Cue.Resolved.Expansion)
+  (hadm : ∀ (i : Fin D.count), (D.chart i).admissible)
+  (h : ∀ (k : ℂ), 0 < k.re → Cue.Haar.weak a b φ k = D.original k) :
+  Meromorphic D.continued ∧
+    (∀ (k : ℂ), 0 < k.re → D.continued k = Cue.Haar.weak a b φ k) ∧
+      (∀ (k : ℂ), -1 < k.re → AnalyticAt ℂ D.continued k) ∧
+        (∀ (k : ℂ), ¬AnalyticAt ℂ D.continued k → ∃ q ≤ -1, k = ↑q) ∧
+          (∀ (k : ℂ), Cue.Resolved.Clears 4 D.continued k) ∧
+            ∀ (G : ℂ → ℂ),
+              Meromorphic G →
+                (∀ (k : ℂ), 0 < k.re → G k = Cue.Haar.weak a b φ k) → ∀ (z : ℂ), G =ᶠ[nhdsWithin z {z}ᶜ] D.continued
+Cue.Continuation.eq32 {l r : ℝ} {φ : ℝ → ℂ} {M : Cue.Continuation.Pairing l r} (hl : 0 < l) (hlr : l ≤ r)
+  (hφ : Cue.TestFamily.Test l r φ) (hm : Cue.Continuation.WeakMeromorphic M) (he : Cue.Continuation.Extends M) (a : ℂ) :
+  ∀ᶠ (z : ℂ) in nhdsWithin a {a}ᶜ, M.eval z (Cue.Lebesgue.transpose z φ) = 0
+Cue.Continuation.leading {l r : ℝ} {φ : ℝ → ℂ} {M U : Cue.Continuation.Pairing l r} {a : ℂ} (hl : 0 < l) (hlr : l ≤ r)
+  (hφ : Cue.TestFamily.Test l r φ) (hm : Cue.Continuation.WeakMeromorphic M) (he : Cue.Continuation.Extends M)
+  (ha : Cue.Continuation.WeakAnalytic U a) {m : ℕ}
+  (hu :
+    ∀ (f : ℝ → ℂ), Cue.TestFamily.Test l r f → ∀ᶠ (z : ℂ) in nhdsWithin a {a}ᶜ, U.eval z f = (z - a) ^ m * M.eval z f) :
+  U.eval a (Cue.Lebesgue.transpose a φ) = 0
+Cue.Frobenius.Expansion.residues {k : ℂ} (e : Cue.Frobenius.Expansion) (hk : Cue.Cone.Nonresonant k) :
+  Cue.Endpoint.HasResidue (e.transform k) (Cue.Cone.w₄ k) (e.F₄ 0) ∧
+    Cue.Endpoint.HasResidue (e.transform k) (Cue.Cone.w₃ k) (e.F₃ 0) ∧
+      Cue.Endpoint.HasResidue (e.transform k) (Cue.Cone.w₂ k) (e.F₂ 0)
+Cue.Connection.Profiles.ratios {k : ℂ} (s : Cue.Connection.Profiles) (hk : Cue.Cone.Nonresonant k) (hk' : -1 < k.re)
+  (h₄ : s.unscaled 0 ≠ 0) (h₃ : s.radial 0 ≠ 0) (h₂ : s.pair 0 ≠ 0) (left right : Cue.Frobenius.Expansion)
+  (hl : s.Represents left k fun w => Cue.Mellin.Jminus Complex.Gamma w (Cue.Mellin.p k))
+  (hr : s.Represents right k fun w => Cue.Mellin.Jplus Complex.Gamma w (Cue.Mellin.p k)) :
+  left.F₄ 0 / right.F₄ 0 = 1 ∧
+    left.F₃ 0 / right.F₃ 0 = 2 * Complex.cos (↑Real.pi * k) ∧ left.F₂ 0 / right.F₂ 0 = -(↑Real.pi * k).cot
+structure Cue.Strip.LocalFormula (s : Cue.Connection.Profiles) (k : ℂ) (σ : ℝ) (χ : ℝ → ℂ)
+  (e : Cue.Frobenius.Expansion) : Type
+number of parameters: 5
+fields:
+  Cue.Strip.LocalFormula.cutoff : χ =ᶠ[nhds 0] fun x => 1
+  Cue.Strip.LocalFormula.expansion : ∀ (t : ℝ), 0 < t → Cue.Strip.physical σ χ k t = e.physical k t
+  Cue.Strip.LocalFormula.R : ℂ → ℂ
+  Cue.Strip.LocalFormula.meromorphic : Meromorphic self.R
+  Cue.Strip.LocalFormula.regular : Cue.Connection.Profiles.Regular k self.R
+  Cue.Strip.LocalFormula.z : ℂ
+  Cue.Strip.LocalFormula.lower : 0 < self.z.re
+  Cue.Strip.LocalFormula.upper : self.z.re < -2 * k.re - 1
+  Cue.Strip.LocalFormula.charts : ∀ᶠ (w : ℂ) in nhds self.z,
+      mellin (Cue.Strip.physical σ χ k) w =
+        Cue.Endpoint.raw s.unscaled (w - Cue.Cone.w₄ k) +
+              Cue.Strip.H (fun y => 1 + σ * y) 6 k w * Cue.Endpoint.raw s.radial (2 * (w - Cue.Cone.w₃ k)) +
+            Cue.Strip.H (fun y => 1 + σ * y) 1 k w * Cue.Endpoint.raw s.pair (w - Cue.Cone.w₂ k) +
+          self.R w
+constructor:
+  Cue.Strip.LocalFormula.mk {s : Cue.Connection.Profiles} {k : ℂ} {σ : ℝ} {χ : ℝ → ℂ} {e : Cue.Frobenius.Expansion}
+    (cutoff : χ =ᶠ[nhds 0] fun x => 1) (expansion : ∀ (t : ℝ), 0 < t → Cue.Strip.physical σ χ k t = e.physical k t)
+    (R : ℂ → ℂ) (meromorphic : Meromorphic R) (regular : Cue.Connection.Profiles.Regular k R) (z : ℂ) (lower : 0 < z.re)
+    (upper : z.re < -2 * k.re - 1)
+    (charts :
+      ∀ᶠ (w : ℂ) in nhds z,
+        mellin (Cue.Strip.physical σ χ k) w =
+          Cue.Endpoint.raw s.unscaled (w - Cue.Cone.w₄ k) +
+                Cue.Strip.H (fun y => 1 + σ * y) 6 k w * Cue.Endpoint.raw s.radial (2 * (w - Cue.Cone.w₃ k)) +
+              Cue.Strip.H (fun y => 1 + σ * y) 1 k w * Cue.Endpoint.raw s.pair (w - Cue.Cone.w₂ k) +
+            R w) :
+    Cue.Strip.LocalFormula s k σ χ e
+Cue.Strip.connection {k : ℂ} {s : Cue.Connection.Profiles} {χ : ℝ → ℂ} (hk : Cue.Cone.Nonresonant k) (hk' : -1 < k.re)
+  (h₄ : s.unscaled 0 ≠ 0) (h₃ : s.radial 0 ≠ 0) (h₂ : s.pair 0 ≠ 0) {left right : Cue.Frobenius.Expansion}
+  (hl : Cue.Strip.LocalFormula s k (-1) χ left) (hr : Cue.Strip.LocalFormula s k 1 χ right) :
+  left.F₄ 0 / right.F₄ 0 = 1 ∧
+    left.F₃ 0 / right.F₃ 0 = 2 * Complex.cos (↑Real.pi * k) ∧ left.F₂ 0 / right.F₂ 0 = -(↑Real.pi * k).cot
+Cue.Models.ratios {k : ℂ} (hk : Cue.Cone.Nonresonant k) (hs : -1 < k.re) {χ : ℝ → ℂ} (hχ : Continuous χ)
+  (he : ∀ (x : ℝ), χ (-x) = χ x) :
+  Cue.Models.radial false k ≠ 0 ∧
+    Cue.Models.pair false k χ ≠ 0 ∧
+      Cue.Models.radial true k / Cue.Models.radial false k = 2 * Complex.cos (↑Real.pi * k) ∧
+        Cue.Models.pair true k χ / Cue.Models.pair false k χ = -(↑Real.pi * k).cot
+Cue.Models.continuation (inside : Bool) {c : ℝ} (hc : 0 < c) (k w : ℂ) :
+  have x := Cue.Models.line (-3 / 4) k;
+  have y := Cue.Models.line (1 / 4) w;
+  have H := fun z => Cue.Strip.H (Cue.Models.side inside) c (x z) (y z);
+  have G := fun z => Cue.Models.continued inside c (x z) (y z);
+  Meromorphic G ∧ H =ᶠ[nhds 0] G ∧ ∀ (F : ℂ → ℂ), Meromorphic F → H =ᶠ[nhds 0] F → F =ᶠ[nhdsWithin 1 {1}ᶜ] G
+Cue.Models.pair_exterior {k : ℂ} (hs : -1 < k.re) {χ : ℝ → ℂ} (hχ : Continuous χ) (he : ∀ (x : ℝ), χ (-x) = χ x) :
+  Cue.Models.pair false k χ =
+    ↑((2 / 3) ^ (3 / 2)) * 2 ^ (2 * k + 5) / (4 * ↑Real.pi ^ 3) * Cue.Mellin.beta Complex.Gamma (k + 5 / 2) (1 / 2) *
+        Cue.Mellin.beta Complex.Gamma (1 / 2) (-k - 1 / 2) *
+      Cue.Mellin.beta Complex.Gamma (3 / 2) (-2 * k - 5 / 2)
