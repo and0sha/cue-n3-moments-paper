@@ -48,7 +48,7 @@ $$
 
 [Landau](Cue/Landau.lean) recovers convergence from positivity. Write $P=\|A\|^2$, $V$ for the nonnegative density times a smooth test and $X=D-\log P\ge0$ with $D$ an upper bound for $\log P$. Put $W=e^{-X}V$. The Taylor coefficients of $\int W e^{zX}$ are the nonnegative moments $\int WX^n/n!$ on the unit disk. The identity with the regularized period at $k=1-z$, up to an exponential factor, gives radius at least two. Summation at real $0\le z<2$ yields the missing lower moments. [PairNextAE](Cue/PairNextAE.lean) proves the zero set is null by fixing the three angles and counting the roots in the radius.
 
-[WeylBox](Cue/WeylBox.lean) takes a test equal to one on the interval of interest. [WeylStrip](Cue/WeylStrip.lean) uses Fubini and the full change of variables $s=e^{-t}$ to obtain absolute convergence and equality to the original $ds$ pairing. [WeylAE.almost](Cue/WeylAE.lean) gives angular convergence and holomorphy for all $\Re k>-1$ outside **one null set of radii**, by using countably many lower moments. This leaves the individual exceptional radii, the full classical interior statement and the germ at zero open.
+[WeylBox](Cue/WeylBox.lean) takes a test equal to one on the interval of interest. [WeylStrip](Cue/WeylStrip.lean) uses Fubini and the full change of variables $s=e^{-t}$ to obtain absolute convergence and equality to the original $ds$ pairing. [WeylAE.almost](Cue/WeylAE.lean) gives angular convergence and holomorphy for all $\Re k>-1$ outside **one null set of radii**, by using countably many lower moments. A separate proof below handles $s=1$. This leaves the other exceptional radii, the full classical interior statement and the germ at zero open.
 
 ## Mellin derivation of (4.5)
 
@@ -92,14 +92,47 @@ $$
 1,\qquad 2\cos(\pi k),\qquad -\cot(\pi k).
 $$
 
-### What is still conditional
+### The physical Mellin transform
 
-[WeylCutoff](Cue/WeylCutoff.lean) fixes a smooth cutoff $\chi(t)=1$ for $t\le1/4$, zero for $t\ge1/2$, and starts from $\chi(t)M_k(1\pm t)$. It proves integrability and Mellin convergence for $\Re w\ge1$. This region is to the right of the common model strip.
+Write $M_k(s)$ for `Physical.original k s` and $F_\pm(t)=\chi(t)M_k(1\pm t)$ for $t>0$. The [smooth cutoff](Cue/WeylCutoff.lean) is one up to $1/4$ and zero from $1/2$ onwards. In Lean `true` selects the interior and `false` the exterior.
 
-* **Residues.** `WeylCutoff.residues` requires a [`Patch`](Cue/WeylCutoff.lean) on each side with shared first amplitude $A$ and continuous even angular cutoff $\psi$. This means an identity with the three unevaluated models along samples accumulating from the left in the common strip, and a local description of the remainder by [finite subtractions](Cue/ResidueOuter.lean). The connected window is $\Re w>b$ with $b<\Re w_4$, omitting $w\in\mathbb Z$ and $w+2k+1\in\mathbb Z$. [ResidueSampled](Cue/ResidueSampled.lean) uses the nonzero radial residue to rule out the zero germ, obtains ordinary convergence at a left sample, and interpolates with the right point. This proves the comparison of residues without a Frobenius expansion or a separate convergence assumption.
-* **Coefficients.** `WeylCutoff.ratios` also needs a finite approximation with error $O(t^{-b})$ on each side. Order seven suffices throughout the initial strip. The first amplitudes are equal even if zero. The first quotient requires $A\ne0$. Both scaled exterior coefficients are proved nonzero. [ResidueDirect.global_ratios](Cue/ResidueDirect.lean) continues the scaled ratios uniquely from accumulating parameter values. For identification with independently given coefficient functions, [ResidueSequence](Cue/ResidueSequence.lean) uses holomorphy of the six leading coefficients on the nonresonant domain.
+* [MellinWall.full](Cue/MellinWall.lean) proves absolute convergence of $\int_0^\infty t^{w-1}F_\pm(t)\,dt$ for $\Re k>-1,\ \Re w>0$. The weak equation supplies a [recurrence](Cue/EdgeRec.lean) starting with integrals in $\Re w>1$. The [indicial polynomial](Cue/EdgeData.lean) yields meromorphic continuation in $w$ and excludes poles to the right of zero. [Positivity](Cue/MellinPositive.lean) recovers ordinary convergence for real parameters, then a comparison with the moment of order $\Re k$ handles complex $k$.
+* [EdgeMellin.candidate](Cue/EdgeMellin.lean) restricts possible poles to $-n,w_4-n,w_3-n,w_2-n$ for integers $n\ge0$. The [general order bound](Cue/EdgeOrder.lean) is six. In the nonresonant [domain](Cue/ResidueParameter.lean) $\Re k>-1$, $4k,3k\notin\mathbb Z$, the bound is three on the first series and one on the [other three](Cue/EdgeSimple.lean). [EdgeSeries](Cue/EdgeSeries.lean) gives convergent integral formulas for all the shifted nonintegral residues and proves holomorphic dependence on $k$.
+* [WallCut](Cue/WallCut.lean) partitions the angular cube. [WallMaps](Cue/WallMaps.lean) gives an almost everywhere identity with one Cayley triple chart, three equal pair charts including both branches of $Q=3t^2/2$, and a regular contribution. The Jacobians are included. [WallResidual.valid](Cue/WallResidual.lean) gives admissible cutoffs. In the common strip `WallMaps.agreement` identifies the discrepancy between the chart integrals and the models with the explicit meromorphic continuation `continued`.
 
-Constructing the two `Patch` inputs from the Weyl integral remains open. This includes the global partition with all Jacobians, angular integration of the outer terms, continuation of the individual inner terms through $\Re w=0$ and the common unscaled amplitude. The finite physical estimates and nonvanishing of the first amplitude are also missing. No unconditional proof of (4.5) or resonant limits is claimed.
+### Continuation of the inner terms
+
+For fixed $\Re k>-1$ and either sign, [IContGlobal.moving](Cue/IContGlobal.lean) continues the integral of the moving kernel with its radial cutoff and every expansion coefficient throughout the $w$ plane. Only simple poles at $0,-1,-2,\ldots$ are possible. For every $N$ the error is $O(q^N)$ uniformly in the chart parameters and on compact sets avoiding those points. The general version `global_expansion` uses a smooth supported envelope independent of $w$.
+
+[IContClear](Cue/IContClear.lean) multiplies by $\prod_{j<m}(w+j)$ to obtain uniform estimates even on compact sets containing poles in $\Re w>-m$. For $q=av$ the weighted error is then integrated over $(a,v)\in(0,L)\times(0,2)$. Given any compact set, [IContResult.moving](Cue/IContResult.lean) permits an arbitrarily large sufficient subtraction order and all sufficiently small $L>0$. The integral converges absolutely and is holomorphic away from the possible poles. By `Result.zero` this integrated remainder contributes zero residue at the three nonresonant points $w_4,w_3,w_2$.
+
+### Boundary asymptotics and the first coefficient
+
+[WallBoundary](Cue/WallBoundary.lean) proves absolute convergence and holomorphy in $k$ at $s=1$ for $\Re k>-1$, the exterior limit and the equality of the two residues at $w=0$ with $M_k(1)$. The argument uses radial monotonicity of the squared modulus of the derivative, the simple pole bound at zero, Fatou's lemma and dominated convergence.
+
+For $0<\alpha<\min(1,2(\Re k+1))$ the estimates are
+
+$$
+ M_k(1+t)-M_k(1)=O(t^\alpha),\qquad
+ \int_0^h |M_k(1-t)-M_k(1)|\,dt=o(h^{1+\alpha}).
+$$
+
+[WallSharp](Cue/WallSharp.lean) also permits $\alpha=1$ for $\Re k>-1/2$. In that range [WallDerivative](Cue/WallDerivative.lean) proves $M_k(1+t)=M_k(1)+tC(k)+o(t)$ on the right and holomorphy of $C(k)$. For the [interior mean estimate](Cue/WallAverage.lean) compare $s=1-t$ with $s=1+4t$. The pole at zero cancels in the [difference of transforms](Cue/WallDifference.lean). For $-1<b<0$ the corresponding difference with cutoffs is nonnegative almost everywhere, so Landau's argument applies. [WallComplex](Cue/WallComplex.lean) transfers the estimate to complex parameters.
+
+In a separate range $\Re k<-9/2$, [FirstAsymptotic.limit](Cue/FirstAsymptotic.lean) gives
+
+$$
+ \lim_{t\downarrow0} t^{-4k-9}M_k(1+t)=
+ \frac{2^{-4k-9}}{6(2\pi)^3}\int_{\mathbb R^3}
+ |e_2(1-iX)|^{2k}|\Delta(X)|^2\,dX.
+$$
+
+This range is narrower than in the paper. Dilating $\theta_j=(\sqrt{1+t}-1)X_j$ gives a [global majorant](Cue/FirstBound.lean) of order $(1+\|X\|)^{2\Re k+6}$. The limit is positive for real $k<-9/2$. At $k=-5$ an [Abelian limit](Cue/FirstAbel.lean) recovers it as $w\to11^+$. [FirstTransfer](Cue/FirstTransfer.lean) continues a finite recurrence first in $k$ for $\Re w>16$, then in $w$ for $k=-5$. [FirstNonzero](Cue/FirstNonzero.lean) uses 27 steps. At $w=w_4(k)$ the shifted integral has exponent $w_4(k)+26$ with real part greater than 15 throughout $-6<\Re k<0$. Its holomorphic numerator is nonzero at $k=-5$. Uniqueness of continuation now gives a nonzero meromorphic germ of the first exterior residue at every $\Re k>-1$ ([EdgeResonance.first_ne](Cue/EdgeResonance.lean)). Isolated zeros are possible.
+
+### What remains for (4.5)
+
+1. **Residue ratios.** [EdgeRatios.ratios_germ](Cue/EdgeRatios.lean) and [EdgeResonance.ratios](Cue/EdgeResonance.lean) retain `EdgeRatios.Samples`. It requires nonresonant parameters accumulating in the nonresonant domain. For each sample a common $A$ must make `WallMaps.continued` bounded along a sequence approaching each of the three points for each sign. The sequences in $w$ may differ. This is a substantive condition on cancellation of principal parts. The individual subtraction terms, integration in the outer direction and matching all models to the physical densities still need to be handled. Under this condition all three ratios follow as germs throughout the half-plane. Specializing at resonances and resolving logarithmic terms are separate issues.
+2. **Pointwise coefficients.** [EdgeProjection.coefficients](Cue/EdgeProjection.lean) identifies the leading coefficients of any finite approximation `Approx` with error $O(t^{-b})$, $b<\Re w_4$, with the corresponding residues. Constructing such approximations on both sides remains open. The estimates above give only initial terms. Literal division at a given parameter still requires pointwise nonvanishing of the first exterior coefficient, for instance by identifying the residue with the explicit formula in the paper.
 
 ## Algebraic certificates
 
@@ -119,9 +152,9 @@ lake env lean audit/Audit.lean
 The first setup needs access to dependencies. No Python or external algebra system is needed. Check the exit status of both the build and the audit. Expected summary follows.
 
 ```text
-PASS: 915 kernel checks, 134 checks allowing native evaluation.
+PASS: 1279 kernel checks, 259 checks allowing native evaluation.
 ```
 
-The [audit](audit/Audit.lean) checks transitive axiom dependencies of 1049 named declarations, including supporting lemmas. It compares the ten embedded strings, including the [adjoint](descent/certificate.json) and [order-seven](descent/sharp.json) witnesses, with the files on disk and displays key statements and hypotheses. Rebuild from a fresh checkout after input changes.
+The [audit](audit/Audit.lean) checks transitive axiom dependencies of 1538 named declarations, including supporting lemmas. It compares the ten embedded strings, including the [adjoint](descent/certificate.json) and [order-seven](descent/sharp.json) witnesses, with the files on disk and displays key statements and hypotheses. Rebuild from a fresh checkout after input changes.
 
-The 915 declarations use at most `propext`, `Classical.choice` and `Quot.sound`. The other 134 allow `Lean.ofReduceBool` and `Lean.trustCompiler` for eight `native_decide` computations in [Certificates](Cue/Certificates.lean), one each in [FieldAlgebra](Cue/FieldAlgebra.lean), [DownField](Cue/DownField.lean) and [Lowering](Cue/Lowering.lean), four in [DescentData](Cue/DescentData.lean) and three in [SharpData](Cue/SharpData.lean). This second group includes the ODEs and the results that use them, including the cutoff argument from the Weyl integral. The local moving-kernel estimates and the abstract Mellin comparisons use only the first group. The audit rejects other axioms, including `sorryAx`. The counts include lemmas and conditional implications. See the [verification log](verification.txt) for the exact statements.
+The 1279 declarations use at most `propext`, `Classical.choice` and `Quot.sound`. The other 259 allow `Lean.ofReduceBool` and `Lean.trustCompiler` for eight `native_decide` computations in [Certificates](Cue/Certificates.lean), one each in [FieldAlgebra](Cue/FieldAlgebra.lean), [DownField](Cue/DownField.lean) and [Lowering](Cue/Lowering.lean), four in [DescentData](Cue/DescentData.lean), three in [SharpData](Cue/SharpData.lean) and one in [EdgeData](Cue/EdgeData.lean) for the indicial polynomial. This second group includes the ODEs and the results that use them, including the cutoff argument from the Weyl integral. The local moving-kernel estimates and the abstract Mellin comparisons use only the first group. The audit rejects other axioms, including `sorryAx`. The counts include lemmas and conditional implications. See the [verification log](verification.txt) for the exact statements.

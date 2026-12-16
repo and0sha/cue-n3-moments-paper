@@ -16,6 +16,12 @@ import Cue.PairScaled
 import Cue.WeylCutoff
 import Cue.InnerTail
 import Cue.PairNextK
+import Cue.EdgeProjection
+import Cue.EdgeResonance
+import Cue.EdgeSeries
+import Cue.IContResult
+import Cue.WallAverage
+import Cue.WallDerivative
 
 /-! Lean certificates for the CUE N=3 paper. See README.md for hypotheses,
 the boundary of the formalization, and the computational trust model. -/

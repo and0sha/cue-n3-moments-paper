@@ -6,7 +6,7 @@ This revision of [7e6b5cf](https://github.com/and0sha/cue-n3-moments-paper/tree/
 
 The [Lean project](lean/README.md) proves the weak equation (3.2) for the actual Weyl eigenangle integral throughout $\Re k>-1$, including absolute convergence on compact radial intervals in $s>0$. It constructs a weak meromorphic continuation to every complex $k$. The [order-seven shift](lean/descent/README.md) confines possible poles to $-1-j/4$ for integers $j\ge0$ and bounds their orders by four. The classical equation is formalized for all $k$ when $s>1$, and on all $s>0$ if $\Re k>3$ or $k$ is a nonnegative integer.
 
-The Lean proof of (4.5) is partial. It includes arbitrary-order local expansions of the moving kernels, uniform error bounds, Mellin model evaluations and a conditional deduction of the three ratios. The main open step is to reconstruct the physical Mellin transform from the charts with the required remainder. See the [Russian guide](lean/README.ru.md), [axiom audit](lean/audit/Audit.lean) and [verification record](lean/verification.txt).
+The Lean proof of (4.5) is partial. It constructs the physical Mellin transforms on both sides, proves absolute convergence for $\Re w>0$ and meromorphic continuation in $w$, assembles the angular charts and proves a nonzero first exterior residue as a meromorphic germ in $k$. The [ratio theorem](lean/Cue/EdgeRatios.lean) still requires cancellation of the model discrepancy at three points for accumulating parameters. The [pointwise interpretation](lean/Cue/EdgeProjection.lean) needs higher-order asymptotics on both sides. See the [Russian guide](lean/README.ru.md), [axiom audit](lean/audit/Audit.lean) and [verification record](lean/verification.txt).
 
 ## Equation (3.2)
 
