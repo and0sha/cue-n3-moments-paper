@@ -4,8 +4,11 @@ Paper and data revision  f8d225fc687d0efdc2ffc0dac3e23162b6276ad2
 Lean                     4.28.0 (Windows x86_64, 7e01a1bf5c70fc6167d49c345d3bf80596e9a79b)
 Mathlib                  8f9d9cff6bd728b17a24e163c9402775d9e6a365
 
-The project was built from a fresh Git export without previous Cue build
-products. The Windows run used Lake's --packages option for local cached
+The build began with a fresh Git export and no Cue products. During
+development the staged trees were overlaid on this export in phases.
+Each changed module and its dependencies were rebuilt by Lake as needed.
+The last build and audit use the final sources. All Lean modules were
+checked against the staged file bytes. The Windows run used Lake's --packages option for local cached
 libraries. The dependency revisions matched lake-manifest.json. Downloading
 the dependencies from scratch was not tested. Standard reproduction
 commands are in README.md and README.ru.md.
@@ -13,25 +16,24 @@ commands are in README.md and README.ru.md.
 Scope
 -----
 The counts below include auxiliary lemmas and conditional statements.
-Bernstein.weyl constructs the weak meromorphic family for the actual
-Weyl moment without a continuation hypothesis. LogPeriod.weyl handles
-the normalized equation in t = log u. The classical equation
-has a smaller domain. The shift proof does not give sharp pole bounds.
-The outer Mellin expansion has a uniform error for smooth amplitudes.
-This includes the raw cone factor for a fixed angular direction.
-In the inner region the amplitude error is controlled against the moving
-kernel. The physical comparison still needs two LocalFormula inputs.
-Both guides detail the remaining assumptions and the use of native_decide.
+The order-seven lowering gives a uniform pole order bound of four and
+a rational grid of possible poles. WeylStrip.eq32 proves the weak
+physical equation for Re k > -1, with convergence proved separately.
+WeylAE.almost uses one exceptional null set for all k in that half-plane.
+The local moving kernels have integrated expansions of arbitrary order.
+WeylCutoff.residues still requires two Patch inputs. WeylCutoff.ratios
+also needs two real-side error bounds, and A != 0 for the first quotient.
+The guides give the scope of the proofs and the use of native_decide.
 
 Independent stale data check
 ----------------------------
-A separate test changed one digit of a copy of the descent certificate
-after compilation. Lean rejected the equality of Cue.DescentData.source
-with that copy at rfl (type mismatch, exit 1). All nine equality checks
+A separate test changed one digit of a copy of sharp.json
+after compilation. Lean rejected the equality of Cue.SharpData.source
+with that copy at rfl (type mismatch, exit 1). All ten equality checks
 pass on the unmodified files. A separate reconstruction with SymPy 1.12
-matched all 11 integer polynomial blocks in the descent certificate.
+matched all 11 integer polynomial blocks in sharp.json and the parameter multiplier.
 
-SHA-256 of the nine input files (Git blobs)
+SHA-256 of the ten input files (Git blobs)
 -------------------------------------------
 0ceae783734eb30c92a3ad7f397ccb4f6dd8bb3c52c75ad54be395767c731e44  data/certificate.json
 82d36cb3f2010ae95b616a99f94dd6c24b66a96b8d7bb53437dc85d62fc572c5  data/certificate_cy.json
@@ -42,111 +44,164 @@ b7c814940f878a3dd3f8289eb221e88002670bb3ead397e5ffda184e0009220a  data/operator_
 62833f761bc808060f077e088a32adc1840c9435058b399883de0010bb2fe3fd  data/shift_down.json
 6a291f921d8f2ba1110744a00b984cdb16e9aa34792cb4f9a5e64e4ef37ead15  data/shift_up.json
 04fa691c345edcec1fbbbf75b829b735d44f9f6979ca3a3c7bf56e45658d7295  lean/descent/certificate.json
+c7d996de2b4591e456e95e463aa4eb1659604cba9f9e6d940cedbea740f1a44f  lean/descent/sharp.json
 
-Clean Lake build (exit 0)
--------------------------
-✔ [2/87] Built Cue.Sparse (14s)
-✔ [3/87] Built Cue.Euler (14s)
-✔ [4/87] Built Cue.Laurent (9.8s)
-✔ [5/87] Built Cue.Cone (10s)
-✔ [6/87] Built Cue.Endpoint (12s)
-✔ [7/87] Built Cue.Input (16s)
-✔ [8/87] Built Cue.Glue (10s)
-✔ [9/87] Built Cue.Mellin (9.4s)
-✔ [10/87] Built Cue.Resolved (11s)
-✔ [11/87] Built Cue.Period (9.6s)
-✔ [12/87] Built Cue.CommonDen (10s)
-✔ [13/87] Built Cue.MellinGamma (12s)
-✔ [14/87] Built Cue.Reversal (6.0s)
-✔ [15/87] Built Cue.Tangency (7.9s)
-✔ [16/87] Built Cue.PowerDen (9.3s)
-✔ [17/87] Built Cue.Charts (11s)
-✔ [18/87] Built Cue.Faces (9.6s)
-✔ [19/87] Built Cue.Certificates (42s)
-✔ [20/87] Built Cue.MellinFirst (10s)
-✔ [21/87] Built Cue.MellinTransform (10s)
-✔ [22/87] Built Cue.Outer (13s)
-✔ [23/87] Built Cue.ZeroLocus (15s)
-✔ [24/87] Built Cue.Identity (7.0s)
-✔ [25/87] Built Cue.Gauge (10s)
-✔ [26/87] Built Cue.Frobenius (12s)
-✔ [27/87] Built Cue.Transverse (10s)
-✔ [28/87] Built Cue.Chord (11s)
-✔ [29/87] Built Cue.MixedTaylor (12s)
-✔ [30/87] Built Cue.Velocity (11s)
-✔ [31/87] Built Cue.FieldAlgebra (13s)
-✔ [32/87] Built Cue.TorusIntegral (9.9s)
-✔ [33/87] Built Cue.LogGauge (10s)
-✔ [34/87] Built Cue.WeakParts (13s)
-✔ [35/87] Built Cue.Connection (13s)
-✔ [36/87] Built Cue.OuterFaces (14s)
-✔ [37/87] Built Cue.FieldBridge (10s)
-✔ [38/87] Built Cue.Haar (10s)
-✔ [39/87] Built Cue.Cube (10s)
-✔ [40/87] Built Cue.OuterAsymptotic (12s)
-✔ [41/87] Built Cue.Physical (10s)
-✔ [42/87] Built Cue.EulerJet (9.8s)
-✔ [43/87] Built Cue.OuterRemainder (13s)
-✔ [44/87] Built Cue.Angular (17s)
-✔ [45/87] Built Cue.Strip (12s)
-✔ [46/87] Built Cue.PairChart (17s)
-✔ [47/87] Built Cue.CayleyWeyl (11s)
-✔ [48/87] Built Cue.RemoveFactor (9.8s)
-✔ [49/87] Built Cue.Flux (10s)
-✔ [50/87] Built Cue.Models (12s)
-✔ [51/87] Built Cue.PairWeight (12s)
-✔ [52/87] Built Cue.TripleCone (12s)
-✔ [53/87] Built Cue.Exterior (13s)
-✔ [54/87] Built Cue.Density (16s)
-✔ [55/87] Built Cue.PairSmooth (11s)
-✔ [56/87] Built Cue.ConeBounds (14s)
-✔ [57/87] Built Cue.Stokes (11s)
-✔ [58/87] Built Cue.PairScaled (13s)
-✔ [59/87] Built Cue.ConeInner (14s)
-✔ [60/87] Built Cue.Equation (11s)
-✔ [61/87] Built Cue.DownField (11s)
-✔ [62/87] Built Cue.WeakGauge (10s)
-✔ [63/87] Built Cue.ConeMajorant (36s)
-✔ [64/87] Built Cue.Integer (10s)
-✔ [65/87] Built Cue.DownFlux (12s)
-✔ [66/87] Built Cue.Lebesgue (10s)
-✔ [67/87] Built Cue.ConeAmplitude (11s)
-✔ [68/87] Built Cue.Results (10s)
-✔ [69/87] Built Cue.TestFamily (12s)
-✔ [70/87] Built Cue.Lowering (15s)
-✔ [71/87] Built Cue.DualPoly (13s)
-✔ [72/87] Built Cue.Continuation (14s)
-✔ [73/87] Built Cue.ShiftTests (11s)
-✔ [74/87] Built Cue.TestSpace (10s)
-✔ [75/87] Built Cue.ExactPole (10s)
-✔ [76/87] Built Cue.WeylSub (10s)
-✔ [77/87] Built Cue.WeakShift (11s)
-✔ [78/87] Built Cue.FiniteTest (11s)
-✔ [79/87] Built Cue.UniformTest (10s)
-✔ [80/87] Built Cue.UniformWeight (11s)
-✔ [81/87] Built Cue.DescentData (194s)
-✔ [82/87] Built Cue.ShiftIdentity (14s)
-✔ [83/87] Built Cue.Bernstein (9.5s)
-✔ [84/87] Built Cue.Distribution (20s)
-✔ [85/87] Built Cue.HalfLine (12s)
-✔ [86/87] Built Cue (10s)
-Build completed successfully (87 jobs).
+Lake builds in sequence (exit 0)
+--------------------------------
+✔ [1/21] Built Cue.Sparse (9.1s)
+✔ [2/26] Built Cue.Euler (11s)
+✔ [3/28] Built Cue.Cone (11s)
+✔ [4/28] Built Cue.Input (16s)
+✔ [5/35] Built Cue.Laurent (10s)
+✔ [6/35] Built Cue.Mellin (10s)
+✔ [7/35] Built Cue.Period (10s)
+✔ [8/35] Built Cue.MellinGamma (15s)
+✔ [9/35] Built Cue.Reversal (8.9s)
+✔ [10/35] Built Cue.Tangency (8.9s)
+✔ [11/35] Built Cue.Outer (14s)
+✔ [12/35] Built Cue.Certificates (46s)
+✔ [13/35] Built Cue.ZeroLocus (13s)
+✔ [14/36] Built Cue.Gauge (8.8s)
+✔ [15/36] Built Cue.Velocity (12s)
+✔ [16/40] Built Cue.FieldAlgebra (13s)
+✔ [17/40] Built Cue.TorusIntegral (11s)
+✔ [18/40] Built Cue.WeakParts (12s)
+✔ [19/40] Built Cue.LogGauge (11s)
+✔ [20/45] Built Cue.FieldBridge (12s)
+✔ [21/48] Built Cue.Haar (11s)
+✔ [22/48] Built Cue.Cube (11s)
+✔ [23/48] Built Cue.Endpoint (14s)
+✔ [24/48] Built Cue.Physical (12s)
+✔ [25/48] Built Cue.Glue (9.0s)
+✔ [26/48] Built Cue.EulerJet (10s)
+✔ [27/48] Built Cue.Resolved (12s)
+✔ [28/48] Built Cue.Angular (16s)
+✔ [29/48] Built Cue.RemoveFactor (12s)
+✔ [30/48] Built Cue.Flux (12s)
+✔ [31/48] Built Cue.Exterior (11s)
+✔ [33/90] Built Cue.Density (11s)
+✔ [34/90] Built Cue.Identity (8.4s)
+✔ [35/90] Built Cue.MellinTransform (11s)
+✔ [36/90] Built Cue.MellinFirst (13s)
+✔ [37/90] Built Cue.Faces (10s)
+✔ [38/90] Built Cue.Charts (13s)
+✔ [39/90] Built Cue.CommonDen (12s)
+✔ [40/90] Built Cue.CayleyWeyl (12s)
+✔ [41/90] Built Cue.MixedTaylor (13s)
+✔ [42/90] Built Cue.Stokes (11s)
+✔ [43/90] Built Cue.Transverse (11s)
+✔ [44/90] Built Cue.Chord (10s)
+✔ [45/90] Built Cue.Frobenius (11s)
+✔ [46/90] Built Cue.PowerDen (11s)
+✔ [47/90] Built Cue.TripleCone (12s)
+✔ [48/90] Built Cue.OuterFaces (13s)
+✔ [49/90] Built Cue.Equation (11s)
+✔ [50/90] Built Cue.Connection (13s)
+✔ [51/90] Built Cue.PairChart (17s)
+✔ [52/90] Built Cue.ConeBounds (15s)
+✔ [53/90] Built Cue.OuterAsymptotic (13s)
+✔ [54/90] Built Cue.Integer (11s)
+✔ [55/90] Built Cue.DownField (14s)
+✔ [56/90] Built Cue.Strip (11s)
+✔ [57/90] Built Cue.WeakGauge (12s)
+✔ [58/90] Built Cue.PairWeight (11s)
+✔ [59/90] Built Cue.ConeInner (13s)
+✔ [60/90] Built Cue.OuterRemainder (13s)
+✔ [61/90] Built Cue.DownFlux (12s)
+✔ [62/90] Built Cue.Models (12s)
+✔ [63/90] Built Cue.Results (10s)
+✔ [64/90] Built Cue.Lebesgue (12s)
+✔ [65/90] Built Cue.PairSmooth (13s)
+✔ [66/90] Built Cue.ConeOuter (13s)
+✔ [67/90] Built Cue.Lowering (11s)
+✔ [68/90] Built Cue.TestFamily (9.8s)
+✔ [69/90] Built Cue.ConeMajorant (38s)
+✔ [70/90] Built Cue.PairScaled (10s)
+✔ [71/90] Built Cue.DualPoly (10s)
+✔ [72/90] Built Cue.Continuation (9.7s)
+✔ [73/90] Built Cue.ConeAmplitude (11s)
+✔ [74/90] Built Cue.ShiftTests (12s)
+✔ [75/90] Built Cue.TestSpace (11s)
+✔ [76/90] Built Cue.ExactPole (10s)
+✔ [77/90] Built Cue.WeylSub (9.4s)
+✔ [78/90] Built Cue.WeakShift (13s)
+✔ [79/90] Built Cue.FiniteTest (10s)
+✔ [80/90] Built Cue.UniformTest (18s)
+✔ [81/90] Built Cue.UniformWeight (17s)
+✔ [82/90] Built Cue.DescentData (180s)
+✔ [83/90] Built Cue.ShiftIdentity (10s)
+✔ [84/90] Built Cue.Bernstein (14s)
+✔ [85/90] Built Cue.SharpData (14s)
+✔ [86/90] Built Cue.Distribution (12s)
+✔ [87/90] Built Cue.LogPeriod (13s)
+✔ [88/90] Built Cue.HalfLine (14s)
+✔ [89/90] Built Cue (10s)
+Build completed successfully (90 jobs).
 
-Final module for the raw outer cone integral and updated umbrella
-✔ [86/88] Built Cue.ConeOuter (11s)
-✔ [87/88] Built Cue (9.3s)
-Build completed successfully (88 jobs).
+✔ [63/80] Built Cue.SharpShift (12s)
+✔ [66/80] Built Cue.InnerTaylor (14s)
+✔ [67/80] Built Cue.SharpRec (13s)
+✔ [68/80] Built Cue.InnerCenter (16s)
+✔ [69/80] Built Cue.SharpPoles (10s)
+✔ [70/80] Built Cue.InnerSlope (12s)
+✔ [71/80] Built Cue.Bernstein (13s)
+✔ [72/80] Built Cue.InnerFactor (13s)
+✔ [73/80] Built Cue.LogPeriod (11s)
+✔ [74/80] Built Cue.Distribution (11s)
+✔ [75/88] Built Cue.InnerExpansion (14s)
+✔ [76/93] Built Cue.HalfLine (10s)
+✔ [77/94] Built Cue.InnerMajorant (14s)
+✔ [80/94] Built Cue.InnerParameters (13s)
+✔ [84/94] Built Cue.PairNextAE (10s)
+✔ [85/94] Built Cue.InnerUniform (11s)
+✔ [86/106] Built Cue.PairNextDisk (9.4s)
+✔ [94/111] Built Cue.PairNext (10s)
+✔ [96/111] Built Cue.ResidueWindow (11s)
+✔ [98/111] Built Cue.PairNextChart (11s)
+✔ [100/111] Built Cue.ResidueAvoid (13s)
+✔ [102/111] Built Cue.PairNextJac (11s)
+✔ [103/111] Built Cue.ResidueTerms (11s)
+✔ [104/111] Built Cue.PairNextTaylor (12s)
+✔ [105/111] Built Cue.ResidueOuter (14s)
+✔ [106/111] Built Cue.ResiduePhysical (13s)
+✔ [107/111] Built Cue.PairNextMoment (12s)
+✔ [108/111] Built Cue.ResidueNormalized (11s)
+✔ [109/111] Built Cue.PairNextExpansion (12s)
+✔ [110/111] Built Cue.ResidueParameter (14s)
+✔ [111/111] Built Cue.PairNextPhysical (10s)
+Build completed successfully (111 jobs).
 
-Second coordinate equation and final umbrella
-✔ [87/89] Built Cue.LogPeriod (11s)
-✔ [88/89] Built Cue (10s)
-Build completed successfully (89 jobs).
+✔ [45/50] Built Cue.PairNextAnalytic (14s)
+✔ [46/73] Built Cue.PairNextK (9.8s)
+✔ [63/73] Built Cue.Landau (10s)
+✔ [65/73] Built Cue.InnerHolomorphic (39s)
+✔ [67/73] Built Cue.ResidueNormalized (10s)
+✔ [68/73] Built Cue.InnerAnalytic (11s)
+✔ [69/73] Built Cue.ResidueParameter (14s)
+✔ [70/101] Built Cue.InnerCorner (11s)
+✔ [113/116] Built Cue.ResidueSequence (14s)
+✔ [114/116] Built Cue.WeylBox (12s)
+✔ [115/116] Built Cue.ResidueContinuation (12s)
+✔ [116/116] Built Cue.WeylStrip (12s)
+Build completed successfully (116 jobs).
+
+✔ [59/71] Built Cue.ResidueDirect (11s)
+✔ [104/107] Built Cue.WeylAE (10s)
+✔ [105/107] Built Cue.InnerCutoff (24s)
+✔ [106/107] Built Cue.InnerPartition (23s)
+✔ [107/107] Built Cue.InnerTail (19s)
+Build completed successfully (107 jobs).
+
+✔ [131/134] Built Cue.ResidueSampled (29s)
+✔ [132/134] Built Cue.WeylCutoff (15s)
+✔ [133/134] Built Cue (10s)
+Build completed successfully (134 jobs).
 
 Axiom audit and selected theorem statements (exit 0)
 ---------------------------------------------------
-664 declarations: [propext, Quot.sound, Classical.choice]
-93 declarations: [propext, Quot.sound, Classical.choice, Lean.ofReduceBool, Lean.trustCompiler]
-PASS: 664 kernel checks, 93 checks allowing native evaluation.
+915 declarations: [propext, Quot.sound, Classical.choice]
+134 declarations: [propext, Quot.sound, Classical.choice, Lean.ofReduceBool, Lean.trustCompiler]
+PASS: 915 kernel checks, 134 checks allowing native evaluation.
 def Cue.Results.RegularCase : ℂ → ℝ → Prop :=
 fun k t => 3 < k.re ∨ t < 0 ∨ ∃ n, k = ↑n
 Cue.Results.eq32 {k : ℂ} {t : ℝ} (h : Cue.Results.RegularCase k t) :
@@ -282,16 +337,15 @@ Cue.LogPeriod.leading {l r : ℝ} (hlr : l ≤ r) (a : ℂ) :
           ∀ (φ : ℝ → ℂ), Cue.TestFamily.Test l r φ → U.eval a (Cue.WeakParts.adjoint φ a) = 0
 Cue.Bernstein.product {l r : ℝ} (hl : 0 < l) (hlr : l ≤ r) (n : ℕ) (z : ℂ) (hz : 0 < z.re + ↑n) :
   (∀ᶠ (w : ℂ) in nhdsWithin z {z}ᶜ,
-      Cue.CommonDen.denom Cue.ShiftIdentity.beta n w ≠ 0 ∧
+      Cue.CommonDen.denom Cue.SharpShift.beta n w ≠ 0 ∧
         ∀ (φ : ℝ → ℂ) (h : Cue.TestFamily.Test l r φ),
-          Cue.CommonDen.denom Cue.ShiftIdentity.beta n w * (Cue.Bernstein.family hl hlr).eval w φ =
-            Cue.ShiftIdentity.initial (Cue.ShiftIdentity.step^[n] (Cue.Bernstein.input hl hlr ⟨φ, h⟩)) (w + ↑n)) ∧
+          Cue.CommonDen.denom Cue.SharpShift.beta n w * (Cue.Bernstein.family hl hlr).eval w φ =
+            Cue.ShiftIdentity.initial (Cue.SharpRec.step^[n] (Cue.Bernstein.input hl hlr ⟨φ, h⟩)) (w + ↑n)) ∧
     ∀ (φ : ℝ → ℂ) (h : Cue.TestFamily.Test l r φ),
       AnalyticAt ℂ
-        (fun w => Cue.ShiftIdentity.initial (Cue.ShiftIdentity.step^[n] (Cue.Bernstein.input hl hlr ⟨φ, h⟩)) (w + ↑n)) z
+        (fun w => Cue.ShiftIdentity.initial (Cue.SharpRec.step^[n] (Cue.Bernstein.input hl hlr ⟨φ, h⟩)) (w + ↑n)) z
 Cue.Bernstein.pole {l r : ℝ} (hl : 0 < l) (hlr : l ≤ r) (n : ℕ) (z : ℂ) (hz : 0 < z.re + ↑n)
-  (h : ¬Cue.Continuation.WeakAnalytic (Cue.Bernstein.family hl hlr) z) :
-  ∃ i < n, Cue.ShiftIdentity.beta (z + ↑i + 1) = 0
+  (h : ¬Cue.Continuation.WeakAnalytic (Cue.Bernstein.family hl hlr) z) : ∃ i < n, Cue.SharpShift.beta (z + ↑i + 1) = 0
 Cue.Bernstein.leading {l r : ℝ} (hl : 0 < l) (hlr : l ≤ r) (a : ℂ) :
   ∃ m U,
     Cue.Continuation.WeakAnalytic U a ∧
@@ -302,10 +356,10 @@ Cue.Bernstein.leading {l r : ℝ} (hl : 0 < l) (hlr : l ≤ r) (a : ℂ) :
           ∀ (φ : ℝ → ℂ), Cue.TestFamily.Test l r φ → U.eval a (Cue.Lebesgue.transpose a φ) = 0
 Cue.Distribution.clearing {l r : ℝ} {z : ℂ} {n : ℕ} (hl : 0 < l) (hlr : l ≤ r) (hz : 0 < z.re + ↑n) :
   ∀ᶠ (w : ℂ) in nhdsWithin z {z}ᶜ,
-    Cue.CommonDen.denom Cue.ShiftIdentity.beta n w ≠ 0 ∧
+    Cue.CommonDen.denom Cue.SharpShift.beta n w ≠ 0 ∧
       ∀ (φ : ℝ → ℂ),
         Cue.TestFamily.Test l r φ →
-          Cue.CommonDen.denom Cue.ShiftIdentity.beta n w * (Cue.Bernstein.family hl hlr).eval w φ =
+          Cue.CommonDen.denom Cue.SharpShift.beta n w * (Cue.Bernstein.family hl hlr).eval w φ =
             Cue.Distribution.numerator l r n φ w
 Cue.Distribution.uniform {l r : ℝ} (hl : 0 < l) (hlr : l ≤ r) (n : ℕ) {K : Set ℂ} (hK : IsCompact K)
   (h : ∀ z ∈ K, 0 < z.re + ↑n) :
@@ -506,3 +560,300 @@ Cue.ConeOuter.integrated {σ u t C δ L r : ℝ} {w₀ : ℂ} {H : Cue.MixedTayl
               (fun x =>
                 Cue.Outer.weighted (Cue.Cone.radial w k) x.1 x.2 (Cue.ConeOuter.difference H σ u t m n C δ k w x))
               (Cue.Outer.corner L) MeasureTheory.volume
+Cue.SharpData.identity (i : ℕ) (hi : i ∈ Finset.range 8) :
+  (Cue.SharpData.b * Cue.SharpData.q i).denote =
+    (Cue.SharpData.F * Cue.SharpData.p i +
+          Cue.SharpData.G * (Cue.DualPoly.theta (Cue.SharpData.p i) + Cue.SharpData.prev i) +
+        Cue.SharpData.d * Cue.SharpData.H i).denote
+Cue.SharpShift.sharp {k : ℂ} (hk : 4 < k.re) (t : ℝ) :
+  Cue.SharpShift.beta k * Complex.exp ↑t ^ 2 * Cue.WeakShift.raw (k - 1) t = Cue.SharpShift.act Cue.SharpData.H k t
+Cue.SharpRec.recurrence {l r : ℝ} (f : Cue.ShiftIdentity.Tests l r) (z : ℂ) (hz : 3 < z.re) :
+  Cue.SharpShift.beta (z + 1) * Cue.ShiftIdentity.initial f z = Cue.ShiftIdentity.initial (Cue.SharpRec.step f) (z + 1)
+Cue.SharpPoles.four (n : ℕ) (a : ℂ) : Cue.SharpPoles.Clears (Cue.CommonDen.denom Cue.SharpShift.beta n) a 4
+def Cue.SharpPoles.Candidate : ℂ → Prop :=
+fun a => ∃ j, a = -1 - ↑j / 4
+Cue.Bernstein.grid {l r : ℝ} (hl : 0 < l) (hlr : l ≤ r) {z : ℂ}
+  (h : ¬Cue.Continuation.WeakAnalytic (Cue.Bernstein.family hl hlr) z) : Cue.SharpPoles.Candidate z
+Cue.Bernstein.rational {l r : ℝ} (hl : 0 < l) (hlr : l ≤ r) {z : ℂ}
+  (h : ¬Cue.Continuation.WeakAnalytic (Cue.Bernstein.family hl hlr) z) : ∃ q ≤ -1, z = ↑q
+Cue.Bernstein.order_le_four {l r : ℝ} (hl : 0 < l) (hlr : l ≤ r) (a : ℂ) :
+  ∃ m U,
+    m ≤ 4 ∧
+      Cue.Continuation.WeakAnalytic U a ∧
+        (∀ (φ : ℝ → ℂ),
+            Cue.TestFamily.Test l r φ →
+              ∀ᶠ (z : ℂ) in nhdsWithin a {a}ᶜ, U.eval z φ = (z - a) ^ m * (Cue.Bernstein.family hl hlr).eval z φ) ∧
+          (m = 0 ∨ ∃ φ, Cue.TestFamily.Test l r φ ∧ U.eval a φ ≠ 0) ∧
+            ∀ (φ : ℝ → ℂ), Cue.TestFamily.Test l r φ → U.eval a (Cue.Lebesgue.transpose a φ) = 0
+Cue.LogPeriod.order_le_four {l r : ℝ} (hlr : l ≤ r) (a : ℂ) :
+  ∃ m U,
+    m ≤ 4 ∧
+      Cue.Continuation.WeakAnalytic U a ∧
+        (∀ (φ : ℝ → ℂ),
+            Cue.TestFamily.Test l r φ →
+              ∀ᶠ (z : ℂ) in nhdsWithin a {a}ᶜ, U.eval z φ = (z - a) ^ m * (Cue.LogPeriod.family hlr).eval z φ) ∧
+          (m = 0 ∨ ∃ φ, Cue.TestFamily.Test l r φ ∧ U.eval a φ ≠ 0) ∧
+            ∀ (φ : ℝ → ℂ), Cue.TestFamily.Test l r φ → U.eval a (Cue.WeakParts.adjoint φ a) = 0
+Cue.Landau.mellin.{u_1} {α : Type u_1} [MeasurableSpace α] {μ : MeasureTheory.Measure α} {P V : α → ℝ} {G : ℂ → ℂ}
+  {D : ℝ} (hp : Measurable P) (hv : MeasureTheory.Integrable V μ) (hv' : Measurable V) (hV : ∀ᵐ (x : α) ∂μ, 0 ≤ V x)
+  (hb : ∀ᵐ (x : α) ∂μ, 0 < P x ∧ Real.log (P x) ≤ D) (hg : ∀ (k : ℂ), -1 < k.re → AnalyticAt ℂ G k)
+  (he : ∀ (k : ℂ), 0 < k.re → G k = ∫ (x : α), ↑(P x) ^ k * ↑(V x) ∂μ) {b : ℝ} (hl : -1 < b) (hu : b ≤ 1) :
+  MeasureTheory.Integrable (fun x => Real.exp (Real.log (P x) * b) * V x) μ
+Cue.WeylBox.absolute {l r : ℝ} {k : ℂ} (hlr : l ≤ r) (hk : -1 < k.re) :
+  MeasureTheory.IntegrableOn (Cue.WeylBox.kernel k) (Cue.WeylBox.box l r) MeasureTheory.volume
+Cue.WeylBox.agreement {l r : ℝ} {k : ℂ} (hlr : l ≤ r) (hk : -1 < k.re) {φ : ℝ → ℂ} (hφ : Cue.TestFamily.Test l r φ) :
+  (Cue.LogPeriod.family hlr).eval k φ = ∫ (t : ℝ) in l..r, Cue.Haar.moment t k * φ t
+def Cue.WeylAE.Good : ℝ → Prop :=
+fun s =>
+  ∀ (k : ℂ),
+    -1 < k.re →
+      MeasureTheory.IntegrableOn (fun a => ↑(Cue.WeylAE.B s a) ^ k * Cue.WeylAE.D a) Cue.Torus.cube
+          MeasureTheory.volume ∧
+        AnalyticAt ℂ (fun z => Cue.Physical.original z s) k
+Cue.WeylAE.almost : ∀ᵐ (s : ℝ) ∂MeasureTheory.volume.restrict (Set.Ioi 0), Cue.WeylAE.Good s
+Cue.WeylStrip.physical {l r : ℝ} {k : ℂ} {φ : ℝ → ℂ} (hl : 0 < l) (hlr : l ≤ r) (hk : -1 < k.re) (hφ : Continuous φ) :
+  MeasureTheory.IntegrableOn (fun s => Cue.Physical.original k s * φ s) (Set.Icc l r) MeasureTheory.volume ∧
+    ∫ (s : ℝ) in l..r, Cue.Physical.original k s * φ s = Cue.Haar.weak (-Real.log r) (-Real.log l) φ k
+Cue.WeylStrip.analytic_ds {l r : ℝ} {k : ℂ} {φ : ℝ → ℂ} (hl : 0 < l) (hlr : l ≤ r) (hk : -1 < k.re)
+  (hφ : Continuous φ) : AnalyticAt ℂ (fun z => ∫ (s : ℝ) in l..r, Cue.Physical.original z s * φ s) k
+Cue.WeylStrip.agreement {l r : ℝ} {k : ℂ} {φ : ℝ → ℂ} (hl : 0 < l) (hlr : l ≤ r) (hk : -1 < k.re)
+  (hφ : Cue.TestFamily.Test l r φ) :
+  (Cue.Bernstein.family hl hlr).eval k φ = ∫ (s : ℝ) in l..r, Cue.Physical.original k s * φ s
+Cue.WeylStrip.eq32 {l r : ℝ} {k : ℂ} {φ : ℝ → ℂ} (hl : 0 < l) (hlr : l ≤ r) (hk : -1 < k.re)
+  (hφ : Cue.TestFamily.Test l r φ) : ∫ (s : ℝ) in l..r, Cue.Physical.original k s * Cue.Lebesgue.transpose k φ s = 0
+Cue.InnerExpansion.face {b : Cue.InnerFactor.Z} {H : Cue.InnerFactor.Envelope} (h : Cue.InnerExpansion.Supported H)
+  (hb : b ∈ Cue.InnerFactor.params) (hf : b.1 = 0 ∨ b.2 = 0) (σ : ℝ) (k w : ℂ) :
+  Cue.InnerExpansion.coefficient H σ k w b 0 =
+    ∫ (z : ℝ × ℝ), H (0, b, z) * Cue.Mellin.scaledKernel k w 6 (fun x => 1 + σ * x) z ∂Cue.Mellin.halfPlane
+Cue.InnerUniform.absolute {σ : ℝ} {K : Set Cue.InnerMajorant.Param} {H : Cue.InnerParameters.Weight}
+  (hH : ContDiff ℝ (↑⊤) H) (h : ∀ p ∈ K, Cue.InnerExpansion.Supported (Cue.InnerParameters.envelope H p))
+  (hs : σ = 1 ∨ σ = -1) (hK : IsCompact K) (hd : K ⊆ Cue.InnerMajorant.Domain) (N : ℕ) :
+  ∃ C,
+    0 ≤ C ∧
+      ∀ᶠ (q : ℝ) in nhdsWithin 0 (Set.Ioi 0),
+        ∀ p ∈ K,
+          ∀ b ∈ Cue.InnerFactor.params,
+            have k := p.1;
+            have w := p.2;
+            have W := Cue.InnerParameters.envelope H p;
+            MeasureTheory.Integrable (Cue.InnerFactor.raw W σ k w q b) Cue.Mellin.halfPlane ∧
+              MeasureTheory.Integrable
+                  (fun z => Cue.InnerExpansion.moved W σ k w b q z - Cue.InnerExpansion.poly W σ k w b N q z)
+                  Cue.Mellin.halfPlane ∧
+                ∫ (z : ℝ × ℝ),
+                      ‖Cue.InnerExpansion.moved W σ k w b q z -
+                          Cue.InnerExpansion.poly W σ k w b N q z‖ ∂Cue.Mellin.halfPlane ≤
+                    C * q ^ N ∧
+                  ‖∫ (z : ℝ × ℝ), Cue.InnerFactor.raw W σ k w q b z ∂Cue.Mellin.halfPlane -
+                        ∑ j ∈ Finset.range N, ↑q ^ j * Cue.InnerExpansion.coefficient W σ k w b j‖ ≤
+                    C * q ^ N
+Cue.InnerCutoff.expansion {σ : ℝ} {K : Set Cue.InnerMajorant.Param} (hs : σ = 1 ∨ σ = -1) (hK : IsCompact K)
+  (hd : K ⊆ Cue.InnerMajorant.Domain) (N : ℕ) :
+  ∃ C,
+    0 ≤ C ∧
+      ∀ᶠ (q : ℝ) in nhdsWithin 0 (Set.Ioi 0),
+        ∀ p ∈ K,
+          ∀ b ∈ Cue.InnerFactor.params,
+            have f := Cue.ConeMajorant.kernel Cue.InnerCutoff.cutoff p.1 p.2 σ b.1 b.2 q 1;
+            MeasureTheory.Integrable f Cue.Mellin.halfPlane ∧
+              ‖∫ (z : ℝ × ℝ), f z ∂Cue.Mellin.halfPlane -
+                    ∑ j ∈ Finset.range N, ↑q ^ j * Cue.InnerAnalytic.coeff Cue.InnerCutoff.bare σ b j p‖ ≤
+                C * q ^ N
+Cue.InnerAnalytic.analytic_coeff {σ : ℝ} {K : Set Cue.InnerMajorant.Param} {H : Cue.InnerParameters.Weight} {V : Set ℂ}
+  {P : ℂ → Cue.InnerMajorant.Param} (hH : ContDiff ℝ (↑⊤) H)
+  (h : ∀ p ∈ K, Cue.InnerExpansion.Supported (Cue.InnerParameters.envelope H p)) (hs : σ = 1 ∨ σ = -1)
+  (hK : IsCompact K) (hd : K ⊆ Cue.InnerMajorant.Domain) (ho : IsOpen V) (hi : Set.MapsTo P V K)
+  (hp : DifferentiableOn ℂ P V)
+  (ha : ∀ (x : ℝ × Cue.InnerFactor.Z × Cue.InnerFactor.Z), DifferentiableOn ℂ (fun w => H (P w, x)) V)
+  {b : Cue.InnerFactor.Z} (hB : b ∈ Cue.InnerFactor.params) (j : ℕ) :
+  AnalyticOnNhd ℂ (fun w => Cue.InnerAnalytic.coeff H σ b j (P w)) V
+Cue.InnerCorner.integrate {σ : ℝ} {K : Set Cue.InnerMajorant.Param} {H : Cue.InnerParameters.Weight} {V : Set ℂ}
+  {P : ℂ → Cue.InnerMajorant.Param} (hH : ContDiff ℝ (↑⊤) H)
+  (h : ∀ p ∈ K, Cue.InnerExpansion.Supported (Cue.InnerParameters.envelope H p)) (hs : σ = 1 ∨ σ = -1)
+  (hK : IsCompact K) (hd : K ⊆ Cue.InnerMajorant.Domain) (ho : IsOpen V) (hi : Set.MapsTo P V K)
+  (hp : DifferentiableOn ℂ P V)
+  (ha : ∀ (x : ℝ × Cue.InnerFactor.Z × Cue.InnerFactor.Z), DifferentiableOn ℂ (fun w => H (P w, x)) V) {N : ℕ}
+  (hN : 0 < N) :
+  ∀ᶠ (L : ℝ) in nhdsWithin 0 (Set.Ioi 0),
+    (∀ p ∈ K, MeasureTheory.IntegrableOn (Cue.InnerCorner.weighted H σ N p) (Cue.Outer.corner L) MeasureTheory.volume) ∧
+      AnalyticOnNhd ℂ (fun w => ∫ (b : ℝ × ℝ) in Cue.Outer.corner L, Cue.InnerCorner.weighted H σ N (P w) b) V
+Cue.InnerPartition.matching (i : Bool) {k w : ℂ} (hk : -1 < k.re) (hw : 0 < w.re) (ht : w.re < -2 * k.re - 1)
+  {b : Cue.InnerFactor.Z} (hb : b ∈ Cue.InnerFactor.params) (hf : b.1 = 0 ∨ b.2 = 0) :
+  MeasureTheory.Integrable (Cue.InnerPartition.tail i k w) Cue.Mellin.halfPlane ∧
+    Cue.InnerAnalytic.coeff Cue.InnerCutoff.bare (Cue.InnerPartition.sign i) b 0 (k, w) +
+        ∫ (z : ℝ × ℝ), Cue.InnerPartition.tail i k w z ∂Cue.Mellin.halfPlane =
+      Cue.Models.continued i 6 k w
+Cue.InnerTail.arbitrary_target (i : Bool) {b : Cue.InnerFactor.Z} (hb : b ∈ Cue.InnerFactor.params)
+  (hf : b.1 = 0 ∨ b.2 = 0) (k w : ℂ) :
+  have x := Cue.Models.line (-3 / 4) k;
+  have y := Cue.Models.line (1 / 4) w;
+  have H := fun z => Cue.InnerTail.matched i b (x z) (y z);
+  have G := fun z => Cue.Models.continued i 6 (x z) (y z);
+  x 1 = k ∧
+    y 1 = w ∧
+      Meromorphic G ∧
+        H =ᶠ[nhds 0] G ∧ ∀ (F : ℂ → ℂ), Meromorphic F → H =ᶠ[nhds 0] F → ∀ (t : ℂ), F =ᶠ[nhdsWithin t {t}ᶜ] G
+Cue.PairNextPhysical.physical {q₀ a t γ : ℝ} (k w : ℂ) (χ : Cue.PairNextChart.Domain → ℂ) (x : ℂ) (ht : 0 < t)
+  (hq : Cue.PairChart.q t = q₀) (hy : 0 < 1 - x.re) (hr : 0 ≤ 1 + -1 * (q₀ * (1 - x.re)))
+  (hsep : Cue.PairScaled.root (-1) q₀ (1 - x.re) ≠ Cue.PairChart.unit γ) (hz : Cue.PairChart.z a t γ = q₀ * x.im) :
+  have r := √(1 + -1 * (q₀ * (1 - x.re)));
+  χ ((γ, q₀), x) * ↑q₀ ^ 2 * ↑(q₀ * (1 - x.re)) ^ (w - 1) *
+      ((Cue.PairWeight.density k r a t γ + Cue.PairWeight.density k r a (-t) γ) / ↑(deriv Cue.PairChart.q t)) =
+    ↑(Cue.PairWeight.coeff * √q₀) * ↑q₀ ^ Cue.Cone.d w k * Cue.PairNextExpansion.kernel k w χ γ q₀ x
+Cue.PairNextAnalytic.entire {γ : ℝ} (hγ : 1 ≠ Cue.PairChart.unit γ) :
+  ∃ g R r ε,
+    Cue.PairNextJac.Chart γ g R ∧
+      0 < r ∧
+        0 < ε ∧
+          ∀ (χ : Cue.PairNextChart.Domain → ℂ),
+            ContDiff ℝ (↑⊤) χ →
+              (∀ (p : Cue.PairNextChart.Domain), χ p ≠ 0 → ‖p.2‖ ≤ r) →
+                ∀ (k : ℂ),
+                  -1 < k.re →
+                    (∃ δ,
+                        0 < δ ∧
+                          ∀ α ∈ Metric.closedBall γ ε,
+                            ∀ q ∈ Set.Icc 0 δ,
+                              ∀ (w : ℂ),
+                                AnalyticAt ℂ (fun z => ∫ (x : ℂ), Cue.PairNextExpansion.kernel k z χ α q x) w) ∧
+                      (∀ α ∈ Metric.closedBall γ ε,
+                          ∀ (j : ℕ) (w : ℂ),
+                            AnalyticAt ℂ (fun z => Cue.PairNextTaylor.term (Cue.PairNextMoment.F g k χ) k R (α, z) j)
+                              w) ∧
+                        ∀ (K : Set ℂ),
+                          IsCompact K →
+                            ∀ (N : ℕ),
+                              ∃ δ M,
+                                0 < δ ∧
+                                  0 ≤ M ∧
+                                    ∀ α ∈ Metric.closedBall γ ε,
+                                      ∀ w ∈ K,
+                                        ∀ q ∈ Set.Icc 0 δ,
+                                          MeasureTheory.Integrable (Cue.PairNextExpansion.kernel k w χ α q)
+                                              MeasureTheory.volume ∧
+                                            ‖(∫ (x : ℂ), Cue.PairNextExpansion.kernel k w χ α q x) -
+                                                  Cue.PairNextTaylor.approx (Cue.PairNextMoment.F g k χ) k R (α, w) N
+                                                    q‖ ≤
+                                              M * q ^ N
+Cue.PairNextK.analytic {γ : ℝ} (hγ : 1 ≠ Cue.PairChart.unit γ) :
+  ∃ r ε,
+    0 < r ∧
+      0 < ε ∧
+        ∀ (χ : Cue.PairNextChart.Domain → ℂ),
+          Continuous χ →
+            (∀ (p : Cue.PairNextChart.Domain), χ p ≠ 0 → ‖p.2‖ ≤ r) →
+              ∀ α ∈ Metric.closedBall γ ε,
+                ∀ q ∈ Set.Icc 0 ε,
+                  ∀ (k : ℂ),
+                    -1 < k.re →
+                      ∀ (w : ℂ),
+                        MeasureTheory.Integrable (Cue.PairNextExpansion.kernel k w χ α q) MeasureTheory.volume ∧
+                          AnalyticAt ℂ (fun s => ∫ (x : ℂ), Cue.PairNextExpansion.kernel s w χ α q x) k ∧
+                            AnalyticAt ℂ (fun s => ∫ (x : ℂ), Cue.PairNextExpansion.kernel k s χ α q x) w
+structure Cue.ResiduePhysical.Charts (s : Cue.Connection.Profiles) (k : ℂ) (i : Bool) (χ : ℝ → ℂ) (b : ℝ) : Type
+number of parameters: 5
+fields:
+  Cue.ResiduePhysical.Charts.cutoff : χ =ᶠ[nhds 0] fun x => 1
+  Cue.ResiduePhysical.Charts.R : ℂ → ℂ
+  Cue.ResiduePhysical.Charts.terms : Cue.ResidueTerms.Subtractions k b self.R
+  Cue.ResiduePhysical.Charts.z : ℂ
+  Cue.ResiduePhysical.Charts.lower : 0 < self.z.re
+  Cue.ResiduePhysical.Charts.upper : self.z.re < -2 * k.re - 1
+  Cue.ResiduePhysical.Charts.charts : ∀ᶠ (w : ℂ) in nhds self.z,
+      mellin (Cue.ResiduePhysical.physical i χ k) w =
+        Cue.Endpoint.raw s.unscaled (w - Cue.Cone.w₄ k) +
+              Cue.Strip.H (Cue.Models.side i) 6 k w * Cue.Endpoint.raw s.radial (2 * (w - Cue.Cone.w₃ k)) +
+            Cue.Strip.H (Cue.Models.side i) 1 k w * Cue.Endpoint.raw s.pair (w - Cue.Cone.w₂ k) +
+          self.R w
+constructor:
+  Cue.ResiduePhysical.Charts.mk {s : Cue.Connection.Profiles} {k : ℂ} {i : Bool} {χ : ℝ → ℂ} {b : ℝ}
+    (cutoff : χ =ᶠ[nhds 0] fun x => 1) (R : ℂ → ℂ) (terms : Cue.ResidueTerms.Subtractions k b R) (z : ℂ)
+    (lower : 0 < z.re) (upper : z.re < -2 * k.re - 1)
+    (charts :
+      ∀ᶠ (w : ℂ) in nhds z,
+        mellin (Cue.ResiduePhysical.physical i χ k) w =
+          Cue.Endpoint.raw s.unscaled (w - Cue.Cone.w₄ k) +
+                Cue.Strip.H (Cue.Models.side i) 6 k w * Cue.Endpoint.raw s.radial (2 * (w - Cue.Cone.w₃ k)) +
+              Cue.Strip.H (Cue.Models.side i) 1 k w * Cue.Endpoint.raw s.pair (w - Cue.Cone.w₂ k) +
+            R w) :
+    Cue.ResiduePhysical.Charts s k i χ b
+def Cue.ResidueTerms.Subtractions : ℂ → ℝ → (ℂ → ℂ) → Prop :=
+fun k b R => ∀ p ∈ Cue.ResidueAvoid.window k b, ∃ F, Cue.ResidueTerms.Piece k p F ∧ F =ᶠ[nhdsWithin p {p}ᶜ] R
+Cue.ResidueOuter.choose {b : ℝ} {p k : ℂ} (hp : p ∈ Cue.ResidueAvoid.window k b) (E : Cue.ResidueOuter.Envelope p)
+  (N : ℕ) :
+  ∃ m n,
+    N ≤ m ∧
+      N ≤ n ∧
+        Cue.ResidueTerms.Piece k p (Cue.ResidueOuter.remainder E m n k) ∧
+          ∀ᶠ (w : ℂ) in nhds p,
+            MeasureTheory.IntegrableOn (Cue.ResidueOuter.weighted E m n k w) (Cue.Outer.corner E.L) MeasureTheory.volume
+Cue.ResidueDirect.direct_ratios {k A : ℂ} {χ ψ : ℝ → ℂ} {b : ℝ} (hk : k ∈ Cue.ResidueParameter.domain)
+  (hc : Continuous ψ) (hs : ∀ (x : ℝ), ψ (-x) = ψ x) (hb : b < (Cue.Cone.w₄ k).re)
+  (l : Cue.ResiduePhysical.Charts (Cue.ResidueNormalized.profiles k A ψ) k true χ b)
+  (r : Cue.ResiduePhysical.Charts (Cue.ResidueNormalized.profiles k A ψ) k false χ b) :
+  ∃ G H a c d e,
+    Cue.ResidueContinuation.Physical true χ k b l.z G A a c ∧
+      Cue.ResidueContinuation.Physical false χ k b r.z H A d e ∧
+        d ≠ 0 ∧ e ≠ 0 ∧ a / d = 2 * Complex.cos (↑Real.pi * k) ∧ c / e = -(↑Real.pi * k).cot
+Cue.ResidueDirect.global_ratios {z : ℂ} {S : Set ℂ} {u v : ℂ → ℂ} (hs : ∃ᶠ (k : ℂ) in nhdsWithin z {z}ᶜ, k ∈ S)
+  (h : ∀ k ∈ S, Cue.ResidueDirect.RatiosAt k (u k) (v k)) :
+  (Cue.ResidueContinuation.Extends S z u fun k => 2 * Complex.cos (↑Real.pi * k)) ∧
+    Cue.ResidueContinuation.Extends S z v fun k => -(↑Real.pi * k).cot
+Cue.ResidueSequence.ratios_germ {k z : ℂ} {left right : ℂ → Cue.Frobenius.Expansion} {y : ℂ}
+  (hl : Cue.ResidueParameter.Varies left) (hr : Cue.ResidueParameter.Varies right)
+  (h : Cue.ResidueSequence.Cluster left right z) (hy : y ∈ Cue.ResidueParameter.domain) (he : (right y).F₄ 0 ≠ 0)
+  (hk : k ∈ Cue.ResidueParameter.domain) :
+  (∀ᶠ (w : ℂ) in nhdsWithin k {k}ᶜ, (left w).F₄ 0 / (right w).F₄ 0 = 1) ∧
+    (left k).F₃ 0 / (right k).F₃ 0 = 2 * Complex.cos (↑Real.pi * k) ∧
+      (left k).F₂ 0 / (right k).F₂ 0 = -(↑Real.pi * k).cot
+Cue.WeylCutoff.right {k w : ℂ} (i : Bool) (hk : -1 < k.re) (hw : 1 ≤ w.re) :
+  MellinConvergent (Cue.ResiduePhysical.physical i Cue.WeylCutoff.χ k) w
+Cue.WeylCutoff.values {k A : ℂ} {i : Bool} {b : ℝ} {e : Cue.Frobenius.Expansion} {ψ : ℝ → ℂ}
+  (hk : k ∈ Cue.ResidueParameter.domain) (hc : Continuous ψ) (hs : ∀ (x : ℝ), ψ (-x) = ψ x)
+  (hb : b < (Cue.Cone.w₄ k).re)
+  (hch : Cue.ResiduePhysical.Charts (Cue.ResidueNormalized.profiles k A ψ) k i Cue.WeylCutoff.χ b)
+  (h :
+    (fun t => Cue.ResiduePhysical.physical i Cue.WeylCutoff.χ k t - e.physical k t) =O[nhdsWithin 0 (Set.Ioi 0)]
+      fun t => t ^ (-b)) :
+  e.F₄ 0 = A ∧ e.F₃ 0 = Cue.ResidueNormalized.radialValue i k ∧ e.F₂ 0 = Cue.ResidueNormalized.pairValue i k
+structure Cue.WeylCutoff.Patch (i : Bool) (k A : ℂ) (ψ : ℝ → ℂ) (b : ℝ) : Type
+number of parameters: 5
+fields:
+  Cue.WeylCutoff.Patch.R : ℂ → ℂ
+  Cue.WeylCutoff.Patch.terms : ∀ p ∈ Cue.ResidueAvoid.window k b, Cue.ResidueOuter.Local k p self.R
+  Cue.WeylCutoff.Patch.z : ℂ
+  Cue.WeylCutoff.Patch.lower : 0 < self.z.re
+  Cue.WeylCutoff.Patch.upper : self.z.re < -2 * k.re - 1
+  Cue.WeylCutoff.Patch.samples : ∃ᶠ (w : ℂ) in nhdsWithin self.z {self.z}ᶜ,
+      w.re < self.z.re ∧
+        mellin (Cue.ResiduePhysical.physical i Cue.WeylCutoff.χ k) w =
+          Cue.ResidueSequence.rawModel (Cue.ResidueNormalized.profiles k A ψ) k i w + self.R w
+constructor:
+  Cue.WeylCutoff.Patch.mk {i : Bool} {k A : ℂ} {ψ : ℝ → ℂ} {b : ℝ} (R : ℂ → ℂ)
+    (terms : ∀ p ∈ Cue.ResidueAvoid.window k b, Cue.ResidueOuter.Local k p R) (z : ℂ) (lower : 0 < z.re)
+    (upper : z.re < -2 * k.re - 1)
+    (samples :
+      ∃ᶠ (w : ℂ) in nhdsWithin z {z}ᶜ,
+        w.re < z.re ∧
+          mellin (Cue.ResiduePhysical.physical i Cue.WeylCutoff.χ k) w =
+            Cue.ResidueSequence.rawModel (Cue.ResidueNormalized.profiles k A ψ) k i w + R w) :
+    Cue.WeylCutoff.Patch i k A ψ b
+Cue.WeylCutoff.residues {k A : ℂ} {b : ℝ} {ψ : ℝ → ℂ} (hk : k ∈ Cue.ResidueParameter.domain) (hc : Continuous ψ)
+  (hs : ∀ (x : ℝ), ψ (-x) = ψ x) (hb : b < (Cue.Cone.w₄ k).re) (l : Cue.WeylCutoff.Patch true k A ψ b)
+  (r : Cue.WeylCutoff.Patch false k A ψ b) :
+  ∃ z y G H a c d e,
+    Cue.ResidueContinuation.Physical true Cue.WeylCutoff.χ k b z G A a c ∧
+      Cue.ResidueContinuation.Physical false Cue.WeylCutoff.χ k b y H A d e ∧
+        d ≠ 0 ∧ e ≠ 0 ∧ a / d = 2 * Complex.cos (↑Real.pi * k) ∧ c / e = -(↑Real.pi * k).cot
+Cue.WeylCutoff.ratios {k A : ℂ} {b : ℝ} {ψ : ℝ → ℂ} {L R : Cue.Frobenius.Expansion}
+  (hk : k ∈ Cue.ResidueParameter.domain) (hc : Continuous ψ) (hs : ∀ (x : ℝ), ψ (-x) = ψ x)
+  (hb : b < (Cue.Cone.w₄ k).re) (l : Cue.WeylCutoff.Patch true k A ψ b) (r : Cue.WeylCutoff.Patch false k A ψ b)
+  (hl :
+    (fun t => Cue.ResiduePhysical.physical true Cue.WeylCutoff.χ k t - L.physical k t) =O[nhdsWithin 0 (Set.Ioi 0)]
+      fun t => t ^ (-b))
+  (hr :
+    (fun t => Cue.ResiduePhysical.physical false Cue.WeylCutoff.χ k t - R.physical k t) =O[nhdsWithin 0 (Set.Ioi 0)]
+      fun t => t ^ (-b)) :
+  L.F₄ 0 = R.F₄ 0 ∧
+    (A ≠ 0 → L.F₄ 0 / R.F₄ 0 = 1) ∧
+      R.F₃ 0 ≠ 0 ∧ R.F₂ 0 ≠ 0 ∧ L.F₃ 0 / R.F₃ 0 = 2 * Complex.cos (↑Real.pi * k) ∧ L.F₂ 0 / R.F₂ 0 = -(↑Real.pi * k).cot

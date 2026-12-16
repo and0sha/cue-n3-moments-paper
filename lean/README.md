@@ -10,8 +10,8 @@ This is a **partial formalization** of Theorem 3.1 and the Mellin calculation of
 | --- | --- | --- |
 | $s>1$, every $k\in\mathbb C$ | Convergence and both classical ODEs | [`Cue.Results.eq32` and `exterior`](Cue/Results.lean) |
 | $s>0$, $\Re k>3$ or $k\in\mathbb N_0$ | Same conclusions, including both critical radii | [`Cue.Results.converges` and `eq32`](Cue/Results.lean) |
-| $s>0$, $\Re k>0$ | Weak equation across both critical radii with measure $ds$ | [`Cue.Lebesgue.weak_ds`](Cue/Lebesgue.lean) |
-| $s>0$, every $k\in\mathbb C$ | Meromorphic continuation on tests, weak equation as a meromorphic germ, at regular parameters and on the leading polar coefficient | [`Cue.Bernstein.weyl` and `leading`](Cue/Bernstein.lean) |
+| $s>0$, $\Re k>-1$ | Absolute convergence in radius and angles on compact radial intervals, holomorphic pairings and weak equation for $ds$ | [`Cue.WeylStrip.physical`, `analytic_ds` and `eq32`](Cue/WeylStrip.lean) |
+| $s>0$, every $k\in\mathbb C$ | Weak meromorphic equation, poles confined to $-1-j/4$ for integers $j\ge0$, order at most four, homogeneous equation for the leading term | [`Cue.Bernstein.weyl`, `grid` and `order_le_four`](Cue/Bernstein.lean) |
 
 All four rows derive the analytic properties needed for their stated conclusions. The [physical integral](Cue/Physical.lean) is defined with normalization $1/(6(2\pi)^3)$ and argument $\sqrt s$. Convergence is proved separately since Lean's Bochner integral is total. In the classical theorem $t=\log u=-\log s$. Differentiation with respect to the log coordinate realizes the Euler derivatives, and the theorem includes sixth-order smoothness in both coordinates.
 
@@ -19,7 +19,7 @@ All four rows derive the analytic properties needed for their stated conclusions
 * [FieldBridge](Cue/FieldBridge.lean) and [Stokes](Cue/Stokes.lean) convert the polynomial identity into an angular divergence with zero integral. [EulerJet](Cue/EulerJet.lean) identifies the integrated derivatives. [RemoveFactor](Cue/RemoveFactor.lean) treats $u=5$ and $k=4$ by continuity.
 * [Equation](Cue/Equation.lean), [Exterior](Cue/Exterior.lean) and [Integer](Cue/Integer.lean) extend the identity in the regions above. [LogGauge](Cue/LogGauge.lean) and [WeakGauge](Cue/WeakGauge.lean) transport the two equations. For $ds$ the transpose of $s\,d/ds$ is $\phi\mapsto -(s\phi)'$. Tests on $[l,r]\subset(0,\infty)$ are smooth and vanish near both endpoints.
 
-[LogPeriod](Cue/LogPeriod.lean) treats the second equation of (3.2) in $t=\log u$ with measure $dt=du/u$ and the $9^{-k}$ normalization. `LogPeriod.weyl` proves agreement with `Haar.moment` for $\Re k>0$ and the weak equation as a germ and at regular parameters. `LogPeriod.leading` proves the equation on the leading coefficient after minimal regularization. Both coordinate versions use the same shift and their respective integral normalizations.
+[LogPeriod](Cue/LogPeriod.lean) treats the second equation of (3.2) in $t=\log u$ with measure $dt=du/u$ and the $9^{-k}$ normalization. `LogPeriod.weak_half_plane` and [`WeylBox.agreement`](Cue/WeylBox.lean) apply to the original period for $\Re k>-1$. The two coordinate versions use the same shift, have the same pole bounds and each satisfies its own leading-coefficient equation.
 
 ### Continuation of the original integral
 
@@ -27,7 +27,7 @@ All four rows derive the analytic properties needed for their stated conclusions
 
 1. [WeylSub](Cue/WeylSub.lean) changes the physical pairing to $A_f(k)$ in the log variable. The input test contains the Jacobian, normalization and parameter-dependent exponential.
 2. [Lowering](Cue/Lowering.lean) proves the angular lowering identity for $\Re(k-1)>3$ by integrating the divergence. [WeakShift](Cue/WeakShift.lean) transfers derivatives to the test. The multiplier of the lower moment vanishes at $u=1$.
-3. [ShiftIdentity](Cue/ShiftIdentity.lean) eliminates the radius factor with the adjoint ODE at $k-1$ and a [polynomial Bézout identity](descent/README.md). This yields $\beta(k)A_f(k-1)=A_{Sf}(k)$ with $\beta(5)\ne0$. The operator $S$ preserves the test class. [Glue](Cue/Glue.lean) extends the identity to $\Re k>1$ and glues the continuations.
+3. [SharpShift](Cue/SharpShift.lean) uses $L_k$ and $\theta L_k$ to eliminate the radius factor, with [eight checked polynomial identities](descent/README.md). Equality extends across the isolated zeros by continuity. [SharpRec](Cue/SharpRec.lean) transposes the resulting order-seven operator. This gives $\beta(k)A_f(k-1)=A_{Sf}(k)$, where $S$ preserves the test class. [Glue](Cue/Glue.lean) extends the identity to $\Re k>1$ and glues the continuations.
 4. On $\Re z+n>0$ one has the following identity of meromorphic germs
 
 $$
@@ -38,7 +38,17 @@ The same denominator works for every test. [Distribution](Cue/Distribution.lean)
 
 [TestFamily](Cue/TestFamily.lean) and [Continuation](Cue/Continuation.lean) justify the parameter-dependent transpose. [ExactPole](Cue/ExactPole.lean) removes any excess clearing powers. For a pole of exact common order $m>0$, the leading coefficient is nonzero on some test and satisfies the homogeneous equation. [Laurent](Cue/Laurent.lean) describes the correction for the finite part.
 
-**Limits of the proof.** Product zeros give a candidate set only. Rationality, location in $(-\infty,-1]$ and order at most four for the physical poles remain open. [Resolved](Cue/Resolved.lean) proves these restrictions for a separate model with separated variables. Ordinary convergence and holomorphy on the full half-plane $\Re k>-1$, full classical interior regularity away from the critical point and the germ at zero also remain open.
+### Poles and the full half-plane of convergence
+
+Up to a nonzero constant the new shift polynomial is
+$$
+k^2(k+1)(k+2)(k+3/2)(k+7/2)(k+13/4).
+$$
+[SharpPoles](Cue/SharpPoles.lean) groups the translated linear factors into four products, each with only simple zeros. This bounds the common order by four independently of the test and proves holomorphy on $\Re k>-1$. A point of the indicated grid can be removable. The argument does not determine the exact pole set.
+
+[Landau](Cue/Landau.lean) recovers convergence from positivity. Write $P=\|A\|^2$, $V$ for the nonnegative density times a smooth test and $X=D-\log P\ge0$ with $D$ an upper bound for $\log P$. Put $W=e^{-X}V$. The Taylor coefficients of $\int W e^{zX}$ are the nonnegative moments $\int WX^n/n!$ on the unit disk. The identity with the regularized period at $k=1-z$, up to an exponential factor, gives radius at least two. Summation at real $0\le z<2$ yields the missing lower moments. [PairNextAE](Cue/PairNextAE.lean) proves the zero set is null by fixing the three angles and counting the roots in the radius.
+
+[WeylBox](Cue/WeylBox.lean) takes a test equal to one on the interval of interest. [WeylStrip](Cue/WeylStrip.lean) uses Fubini and the full change of variables $s=e^{-t}$ to obtain absolute convergence and equality to the original $ds$ pairing. [WeylAE.almost](Cue/WeylAE.lean) gives angular convergence and holomorphy for all $\Re k>-1$ outside **one null set of radii**, by using countably many lower moments. This leaves the individual exceptional radii, the full classical interior statement and the germ at zero open.
 
 ## Mellin derivation of (4.5)
 
@@ -48,13 +58,16 @@ The same denominator works for every test. [Distribution](Cue/Distribution.lean)
 
 For the triple collision, [CayleyWeyl](Cue/CayleyWeyl.lean) and [TripleCone](Cue/TripleCone.lean) give the exact change of variables in the derivative. In the local box of [ConeBounds](Cue/ConeBounds.lean), the transformed factor has modulus at least $\rho/4$ for $\rho\ge4q$. On the minus side [ConeInner](Cue/ConeInner.lean) proves uniqueness of the simple zero in the inner half-disk and a derivative bound $>3$. [ConeMajorant](Cue/ConeMajorant.lean) recenters this zero to obtain an integrable majorant.
 
-**Inner region.** Fix $k,w$ in the common strip below and a continuous cutoff of modulus at most one supported on the half-disk of radius 4 in the integration domain. [ConeAmplitude](Cue/ConeAmplitude.lean) gives a uniform $L^1$ bound for the moving kernel $K_q$. For a smooth amplitude $G(q,a,v,z)$ and its Taylor polynomial in $q$ at zero the result for all sufficiently small $q>0$, $|a|\le1/48$ and $0\le v\le2$ is
+**Inner region.** The inner kernel has a moving zero on the minus side. [InnerCenter](Cue/InnerCenter.lean) uses the inverse function theorem to locate it. A dilation fixes it, and [InnerFactor](Cue/InnerFactor.lean) separates a fixed singular factor from a smooth function of radius and direction. [InnerUniform.absolute](Cue/InnerUniform.lean) treats both signs. For a smooth localized envelope, any $N\ge0$, small $q>0$, $|a|\le1/48$, $0\le v\le2$, and $(k,w)$ in a compact subset of $\Re k>-1,\ \Re w>0$, the estimate is
 
 $$
-\int_{y>0,\ t\in\mathbb R}|K_q(z)(G-T_{N-1}G)(q,a,v,z)|\,dz\le Cq^N,\qquad z=(y,t).
+\left\|K_q^{\rm moved}-\sum_{j<N}q^j K_j\right\|_{L^1}\le Cq^N,\qquad
+\left|I(q)-\sum_{j<N}q^j c_j\right|\le Cq^N.
 $$
 
-When $G(0,a,v,z)$ is independent of $z$, the integral tends to the frozen amplitude times the cut-off $c=6$ model along paths approaching either face $a=0$ or $v=0$, including the corner. The higher-order bound concerns Taylor subtraction of the amplitude. The kernel in the coefficient integrals still varies with $q$.
+Here $I$ is the integral before dilation and $c_j$ are independent of $q$. The $L^1$ estimate uses the coordinates after dilation. [InnerAnalytic](Cue/InnerAnalytic.lean) proves holomorphy of the coefficients along holomorphic parameter curves for holomorphic envelopes. [InnerCorner](Cue/InnerCorner.lean) proves integrability and holomorphy after integrating the weighted remainder with $q=av$, $N\ge1$. [InnerCutoff](Cue/InnerCutoff.lean) supplies a smooth cutoff equal to one up to radius 3 and zero from 4 onwards. On $a=0$ or $v=0$, [InnerPartition](Cue/InnerPartition.lean) recombines the leading term with the complementary model integral to give the full $c=6$ value. [InnerTail](Cue/InnerTail.lean) continues this sum along parameter lines and verifies the reciprocal polar density.
+
+**Separated pair.** For the minus sign near $(y,v)=(1,0)$, [PairNextPhysical](Cue/PairNextPhysical.lean) includes the two branches, the Jacobian and the leading chord weight. [PairNextExpansion](Cue/PairNextExpansion.lean) gives an arbitrary-order integrated expansion with uniform error at fixed $\Re k>-1$ and a fixed separated angle, for $w$ in a compact set. [PairNextAnalytic](Cue/PairNextAnalytic.lean) and [PairNextK](Cue/PairNextK.lean) show that the coefficients are entire in $w$ and the localized integral is separately holomorphic in $k,w$.
 
 **Outer region.** Assume a jointly real-smooth amplitude, holomorphic in $w$ on a disk. For $d=w+2k+1\notin\mathbb Z$, [MixedTaylor](Cue/MixedTaylor.lean), [OuterFaces](Cue/OuterFaces.lean) and [OuterAsymptotic](Cue/OuterAsymptotic.lean) give the expansion of the integral over $Cq\le\rho\le\delta$ with weight $\rho^{d-1}$ and arguments $\rho,q/\rho$. For each $N$ this takes the form
 
@@ -79,7 +92,14 @@ $$
 1,\qquad 2\cos(\pi k),\qquad -\cot(\pi k).
 $$
 
-**Exact remaining hypotheses.** [`Connection.Profiles.ratios`](Cue/Connection.lean) applies for $\Re k>-1$ given two expansions with shared smooth profiles, nonzero endpoint data and a Mellin representation on an open patch with a meromorphic remainder regular at the three specified points. [`Strip.connection`](Cue/Strip.lean) starts with the cutoff of the physical Weyl integral and unevaluated half-plane integrals in the common strip. Its two `LocalFormula` inputs require the expansions and this chart decomposition. They do not specify any residues. In this negative strip the convergence of the interior angular integral is itself still open in Lean, so the equality to the totalized integral alone is insufficient. It remains to assemble the charts with cutoffs and the regular region, verify the amplitude conditions, control the higher inner terms including the moving kernel, identify the Frobenius series, prove the endpoint normalizations and extend the comparison beyond the strip. Resonant limits are outside these statements.
+### What is still conditional
+
+[WeylCutoff](Cue/WeylCutoff.lean) fixes a smooth cutoff $\chi(t)=1$ for $t\le1/4$, zero for $t\ge1/2$, and starts from $\chi(t)M_k(1\pm t)$. It proves integrability and Mellin convergence for $\Re w\ge1$. This region is to the right of the common model strip.
+
+* **Residues.** `WeylCutoff.residues` requires a [`Patch`](Cue/WeylCutoff.lean) on each side with shared first amplitude $A$ and continuous even angular cutoff $\psi$. This means an identity with the three unevaluated models along samples accumulating from the left in the common strip, and a local description of the remainder by [finite subtractions](Cue/ResidueOuter.lean). The connected window is $\Re w>b$ with $b<\Re w_4$, omitting $w\in\mathbb Z$ and $w+2k+1\in\mathbb Z$. [ResidueSampled](Cue/ResidueSampled.lean) uses the nonzero radial residue to rule out the zero germ, obtains ordinary convergence at a left sample, and interpolates with the right point. This proves the comparison of residues without a Frobenius expansion or a separate convergence assumption.
+* **Coefficients.** `WeylCutoff.ratios` also needs a finite approximation with error $O(t^{-b})$ on each side. Order seven suffices throughout the initial strip. The first amplitudes are equal even if zero. The first quotient requires $A\ne0$. Both scaled exterior coefficients are proved nonzero. [ResidueDirect.global_ratios](Cue/ResidueDirect.lean) continues the scaled ratios uniquely from accumulating parameter values. For identification with independently given coefficient functions, [ResidueSequence](Cue/ResidueSequence.lean) uses holomorphy of the six leading coefficients on the nonresonant domain.
+
+Constructing the two `Patch` inputs from the Weyl integral remains open. This includes the global partition with all Jacobians, angular integration of the outer terms, continuation of the individual inner terms through $\Re w=0$ and the common unscaled amplitude. The finite physical estimates and nonvanishing of the first amplitude are also missing. No unconditional proof of (4.5) or resonant limits is claimed.
 
 ## Algebraic certificates
 
@@ -99,9 +119,9 @@ lake env lean audit/Audit.lean
 The first setup needs access to dependencies. No Python or external algebra system is needed. Check the exit status of both the build and the audit. Expected summary follows.
 
 ```text
-PASS: 664 kernel checks, 93 checks allowing native evaluation.
+PASS: 915 kernel checks, 134 checks allowing native evaluation.
 ```
 
-The [audit](audit/Audit.lean) checks transitive axiom dependencies of 757 named declarations, including supporting lemmas. It compares the nine embedded strings, including the [descent certificate](descent/certificate.json), with the files on disk and displays key statements and hypotheses. Rebuild from a fresh checkout after input changes.
+The [audit](audit/Audit.lean) checks transitive axiom dependencies of 1049 named declarations, including supporting lemmas. It compares the ten embedded strings, including the [adjoint](descent/certificate.json) and [order-seven](descent/sharp.json) witnesses, with the files on disk and displays key statements and hypotheses. Rebuild from a fresh checkout after input changes.
 
-The 664 declarations use at most `propext`, `Classical.choice` and `Quot.sound`. The other 93 allow `Lean.ofReduceBool` and `Lean.trustCompiler` for eight `native_decide` computations in [Certificates](Cue/Certificates.lean), one each in [FieldAlgebra](Cue/FieldAlgebra.lean), [DownField](Cue/DownField.lean) and [Lowering](Cue/Lowering.lean), and four in [DescentData](Cue/DescentData.lean). This second group includes the ODEs. The Mellin comparisons belong to the first group. The audit rejects other axioms, including `sorryAx`. The counts include lemmas and conditional implications. See the [verification log](verification.txt) for the exact statements.
+The 915 declarations use at most `propext`, `Classical.choice` and `Quot.sound`. The other 134 allow `Lean.ofReduceBool` and `Lean.trustCompiler` for eight `native_decide` computations in [Certificates](Cue/Certificates.lean), one each in [FieldAlgebra](Cue/FieldAlgebra.lean), [DownField](Cue/DownField.lean) and [Lowering](Cue/Lowering.lean), four in [DescentData](Cue/DescentData.lean) and three in [SharpData](Cue/SharpData.lean). This second group includes the ODEs and the results that use them, including the cutoff argument from the Weyl integral. The local moving-kernel estimates and the abstract Mellin comparisons use only the first group. The audit rejects other axioms, including `sorryAx`. The counts include lemmas and conditional implications. See the [verification log](verification.txt) for the exact statements.

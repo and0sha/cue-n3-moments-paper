@@ -12,28 +12,25 @@ parameter set. Intervals may cross either or both walls.
 noncomputable section
 namespace Cue.Distribution
 
-open Bernstein ShiftIdentity UniformTest TestFamily ShiftTests Set Filter
+open ShiftIdentity (initial)
+open SharpRec (step)
+open SharpShift (beta)
+open Bernstein UniformTest TestFamily ShiftTests Set Filter
 open scoped Topology ContDiff
 
 def start (φ : ℝ → ℂ) (k : ℂ) (t : ℝ) := Complex.exp (-2*k*(t:ℂ)) * WeylSub.pull φ t
 
-def moved (n : ℕ) (φ : ℝ → ℂ) := (ShiftIdentity.next^[n]) (start φ)
+def moved (n : ℕ) (φ : ℝ → ℂ) := (SharpRec.next^[n]) (start φ)
 
 theorem single {P : (ℝ → ℂ) → ℂ → ℝ → ℂ} (h : UJet P) :
-    UJet (fun φ => ShiftIdentity.next (P φ)) := by
+    UJet (fun φ => SharpRec.next (P φ)) := by
   have hx : ContDiff ℝ ∞ (fun t : ℝ => (Complex.exp t ^ 2)⁻¹) :=
     ((Complex.contDiff_exp.comp Complex.ofRealCLM.contDiff).pow 2).inv
       (fun _ => pow_ne_zero _ (Complex.exp_ne_zero _))
-  have ha : UJet (fun φ k => aux k (P φ (k-1))) := h.down.mul (.coefficient DescentData.Y)
-  have hd : UJet (fun φ k => testD k (P φ (k-1))) :=
-    ((h.down.mul (.coefficient DescentData.Z)).sub (UJet.sum 7
-      (f := fun i φ k t => Lowering.coeff k (DescentData.Q i) t *
-        iteratedDeriv i (aux k (P φ (k-1))) t)
-      fun i => (ha.iter i).mul (.coefficient _))).mul (.rad hx)
-  have hm : Differentiable ℂ DownField.dm := by unfold DownField.dm; fun_prop
-  exact (UJet.sum 6 (f := fun i φ k t => (-1:ℂ)^i *
-      iteratedDeriv i (fun x => Lowering.coeff k Input.dn.tail[i]! x * testD k (P φ (k-1)) x) t)
-    fun i => (((hd.mul (.coefficient _)).iter i).mul (.rad contDiff_const))).mul (.par hm)
+  exact UJet.sum 8 (f := fun i φ k t => (-1:ℂ)^i * iteratedDeriv i
+    (fun x => Lowering.coeff k (SharpData.H i) x *
+      ((Complex.exp x ^ 2)⁻¹ * P φ (k-1) x)) t)
+    fun i => (((h.down.mul (.rad hx)).mul (.coefficient _)).iter i).mul (.rad contDiff_const)
 
 theorem moved_jet (n : ℕ) : UJet (moved n) := by
   induction n with
@@ -55,7 +52,7 @@ theorem as_integral (hl : 0 < l) (hlr : l ≤ r) (h : Test l r φ) (n : ℕ) (z 
     | zero => rfl
     | succ n ih =>
       rw [Function.iterate_succ_apply', moved, Function.iterate_succ_apply']
-      exact congrArg ShiftIdentity.next ih
+      exact congrArg SharpRec.next ih
   rw [initial, he]
   rfl
 

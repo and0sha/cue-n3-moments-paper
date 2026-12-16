@@ -4,9 +4,9 @@ This revision of [7e6b5cf](https://github.com/and0sha/cue-n3-moments-paper/tree/
 
 ## Lean 4 certificates
 
-The [Lean project](lean/README.md) constructs a meromorphic continuation of the Weyl eigenangle integral on smooth tests compactly supported in $s>0$. It proves (3.2) as a weak meromorphic identity for every complex $k$ and gives a locally uniform finite-order estimate after clearing denominators. The [shift proof](lean/descent/README.md) uses both the lowering certificate and the differential equation. The classical equation holds for all $k$ when $s>1$, and on all $s>0$ if $\Re k>3$ or $k$ is a nonnegative integer.
+The [Lean project](lean/README.md) proves the weak equation (3.2) for the actual Weyl eigenangle integral throughout $\Re k>-1$, including absolute convergence on compact radial intervals in $s>0$. It constructs a weak meromorphic continuation to every complex $k$. The [order-seven shift](lean/descent/README.md) confines possible poles to $-1-j/4$ for integers $j\ge0$ and bounds their orders by four. The classical equation is formalized for all $k$ when $s>1$, and on all $s>0$ if $\Re k>3$ or $k$ is a nonnegative integer.
 
-The formalization of (4.5) remains partial. It includes both Mellin model evaluations, the local geometry, uniform estimates for the outer expansion and for Taylor subtraction of the inner amplitude, and a conditional comparison of residues. Deriving the complete local representation of the physical moment is still open. See the [Russian guide](lean/README.ru.md), [axiom audit](lean/audit/Audit.lean) and [verification record](lean/verification.txt).
+The Lean proof of (4.5) is partial. It includes arbitrary-order local expansions of the moving kernels, uniform error bounds, Mellin model evaluations and a conditional deduction of the three ratios. The main open step is to reconstruct the physical Mellin transform from the charts with the required remainder. See the [Russian guide](lean/README.ru.md), [axiom audit](lean/audit/Audit.lean) and [verification record](lean/verification.txt).
 
 ## Equation (3.2)
 

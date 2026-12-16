@@ -7,7 +7,10 @@ half-plane is Haar.moment, with the 9^(-k) factor. The same beta and
 recurrence continue its action on tests. -/
 noncomputable section
 namespace Cue.LogPeriod
-open ShiftTests ShiftIdentity Continuation TestFamily Filter WeakParts
+open ShiftIdentity (initial Tests analytic)
+open SharpRec (step recurrence)
+open SharpShift (beta)
+open ShiftTests Continuation TestFamily Filter WeakParts
 open scoped Topology ContDiff
 
 variable {l r : ℝ} {φ : ℝ → ℂ}
@@ -69,8 +72,8 @@ def liftPair (V : Tests l r → ℂ → ℂ)
 
 def family (hlr : l ≤ r) : Pairing l r :=
   TestSpace.pair (liftPair (Glue.continued initial step beta)
-    (CommonDen.add initial step beta (analytic hlr) beta_entire (recurrence hlr))
-    (CommonDen.scale initial step beta (analytic hlr) beta_entire (recurrence hlr)))
+    (CommonDen.add initial step beta (analytic hlr) SharpRec.entire recurrence)
+    (CommonDen.scale initial step beta (analytic hlr) SharpRec.entire recurrence))
 
 theorem evaluate (hlr : l ≤ r) (h : Test l r φ) (z : ℂ) :
     (family hlr).eval z φ = Glue.continued initial step beta (input ⟨φ,h⟩) z :=
@@ -79,7 +82,7 @@ theorem evaluate (hlr : l ≤ r) (h : Test l r φ) (z : ℂ) :
 theorem meromorphic (hlr : l ≤ r) : WeakMeromorphic (family hlr) := by
   intro φ h
   simp only [evaluate hlr h]
-  exact Glue.meromorphic initial step beta (analytic hlr) beta_entire beta_ne (recurrence hlr) _
+  exact Glue.meromorphic initial step beta (analytic hlr) SharpRec.entire SharpRec.nonzero recurrence _
 
 theorem agreement (hlr : l ≤ r) (h : Test l r φ) {z : ℂ} (hz : 0 < z.re) :
     (family hlr).eval z φ = ∫ t in l..r, Haar.moment t z * φ t := by
@@ -153,7 +156,7 @@ theorem leading (hlr : l ≤ r) (a : ℂ) :
       (m = 0 ∨ ∃ φ, Test l r φ ∧ U.eval a φ ≠ 0) ∧
       ∀ φ, Test l r φ → U.eval a (adjoint φ a) = 0 := by
   obtain ⟨m,V,hv,ha,hs⟩ := PowerDen.regularize initial step beta (analytic hlr)
-    beta_entire beta_ne (recurrence hlr) a
+    SharpRec.entire SharpRec.nonzero recurrence a
   let L := liftPair V ha hs
   have hex : ∃ (n : ℕ) (U : Pairing l r), WeakAnalytic U a ∧
       (∀ φ, Test l r φ → ∀ᶠ z in 𝓝[≠] a, U.eval z φ = (z-a)^n * (family hlr).eval z φ) := by
@@ -183,5 +186,43 @@ theorem weyl (hlr : l ≤ r) :
     fun a _ h => ⟨eq32 hlr h a,fun ha => ?_⟩⟩
   exact ((varying_analytic ha (transpose h)).frequently_zero_iff_eventually_zero.mp
     (eq32 hlr h a).frequently).self_of_nhds
+
+
+theorem grid (hlr : l ≤ r) {z : ℂ} (h : ¬ WeakAnalytic (family hlr) z) :
+    SharpPoles.Candidate z := by
+  obtain ⟨n,_,_,_,_,hreg⟩ := CommonDen.common initial step beta (analytic hlr)
+    SharpRec.entire SharpRec.nonzero recurrence z
+  apply SharpPoles.pole (n := n)
+  by_contra he
+  apply h
+  intro φ hφ
+  simp only [evaluate hlr hφ]
+  exact hreg he _
+
+theorem holomorphic (hlr : l ≤ r) {z : ℂ} (hz : -1 < z.re) :
+    WeakAnalytic (family hlr) z := by
+  by_contra h
+  exact SharpPoles.outside hz (grid hlr h)
+
+theorem weak_half_plane (hlr : l ≤ r) {z : ℂ} (hz : -1 < z.re) (h : Test l r φ) :
+    (family hlr).eval z (adjoint φ z) = 0 :=
+  ((varying_analytic (holomorphic hlr hz) (transpose h)).frequently_zero_iff_eventually_zero.mp
+    (eq32 hlr h z).frequently).self_of_nhds
+
+theorem order_le_four (hlr : l ≤ r) (a : ℂ) :
+    ∃ (m : ℕ) (U : Pairing l r), m ≤ 4 ∧ WeakAnalytic U a ∧
+      (∀ φ, Test l r φ → ∀ᶠ z in 𝓝[≠] a, U.eval z φ = (z-a)^m * (family hlr).eval z φ) ∧
+      (m = 0 ∨ ∃ φ, Test l r φ ∧ U.eval a φ ≠ 0) ∧
+      ∀ φ, Test l r φ → U.eval a (adjoint φ a) = 0 := by
+  obtain ⟨m,U,hU,he,hn,ho⟩ := leading hlr a
+  refine ⟨m,U,?_,hU,he,hn,ho⟩
+  rcases hn with h|⟨φ,hφ,hne⟩
+  · omega
+  obtain ⟨n,hpos,_,hd,hg,_⟩ := CommonDen.common initial step beta (analytic hlr)
+    SharpRec.entire SharpRec.nonzero recurrence a
+  refine SharpPoles.bound (n := n) (hU φ hφ) hne (hg a hpos (input ⟨φ,hφ⟩)) (he φ hφ) ?_
+  filter_upwards [hd] with z hz
+  rw [evaluate hlr hφ]
+  exact hz.2 _
 
 end Cue.LogPeriod

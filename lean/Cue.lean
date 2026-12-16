@@ -13,6 +13,9 @@ import Cue.ConeOuter
 import Cue.OuterRemainder
 import Cue.ConeMajorant
 import Cue.PairScaled
+import Cue.WeylCutoff
+import Cue.InnerTail
+import Cue.PairNextK
 
 /-! Lean certificates for the CUE N=3 paper. See README.md for hypotheses,
 the boundary of the formalization, and the computational trust model. -/
