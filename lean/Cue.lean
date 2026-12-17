@@ -30,6 +30,7 @@ import Cue.UnitConnection
 import Cue.AbsoluteConnection
 import Cue.AbsoluteDouble
 import Cue.ExteriorCertificate
+import Cue.Theorem31
 
 /-! Lean certificates for the CUE N=3 paper. See README.md for hypotheses,
 the boundary of the formalization, and the computational trust model. -/

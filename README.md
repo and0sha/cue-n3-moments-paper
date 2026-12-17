@@ -1,16 +1,18 @@
 # Non-Integer Moments of the Derivative of U(3) Characteristic Polynomials
 
-This revision of [7e6b5cf](https://github.com/and0sha/cue-n3-moments-paper/tree/7e6b5cfcf7a3b6937ac47154d35db9108f39a531) includes the [paper](paper/main.pdf), [LaTeX source](paper/main.tex), exact operator data, proof certificates, executable checks and a [sample run](verification.txt). The two original operator files are unchanged.
+The repository contains the [paper](paper/main.pdf), [LaTeX source](paper/main.tex), exact operator data, Lean proofs, executable checks and a [sample run of the Python checks](verification.txt). The two operator files are unchanged from [7e6b5cf](https://github.com/and0sha/cue-n3-moments-paper/tree/7e6b5cfcf7a3b6937ac47154d35db9108f39a531).
 
 ## Lean 4 certificates
 
-The [Lean project](lean/README.md) proves the weak equation (3.2) for the actual Weyl eigenangle integral throughout $\Re k>-1$, including absolute convergence on compact radial intervals in $s>0$. It constructs a weak meromorphic continuation to every complex $k$. The [order-seven shift](lean/descent/README.md) confines possible poles to $-1-j/4$ for integers $j\ge0$ and bounds their orders by four. The classical equation is formalized for all $k$ when $s>1$, and on all $s>0$ if $\Re k>3$ or $k$ is a nonnegative integer.
+[Cue.Theorem31.complete](lean/Cue/Theorem31.lean) proves Theorem 3.1 for the derivative of the characteristic polynomial of a Haar-distributed matrix in $U(3)$. It has no hypotheses. The [proof guide](lean/THEOREM31.md) gives a short build procedure, maps each clause to its Lean statement and explains how the matrix integral is identified with the Weyl moment.
+
+Both equations in (3.2) hold classically on $0<s<1$, $s\ne 1/9$, for $\Re k>-1$, including $s=1/4,1/3$. The extension at the origin is jointly holomorphic for $\Re k>-1$ and $|s|<1/9$. The distributional theorem includes both critical radii, a unique meromorphic continuation to the full complex plane and the homogeneous equations for the leading distributions at poles. The [order-seven shift](lean/descent/README.md) confines possible poles to $-1-j/4$ for integers $j\ge 0$ and bounds their orders by four.
 
 [ExteriorCertificate.unit_interval](lean/Cue/ExteriorCertificate.lean) takes an arbitrary complex $k$ and constructs the meromorphic Mellin transform of the exterior moment on $(0,1]$. It gives every principal part, including at resonances. The poles have order at most three, and at most two in $\Re w>0$. The same result holds on every $(0,R]$ for $R>0$.
 
-For every complex $k$ with $3k,4k\notin\mathbb Z$, [AbsolutePhysical.characterize](lean/Cue/AbsolutePhysical.lean) identifies the three exterior Weyl coefficients with (4.3), (4.4) and the beta product after (4.5). [ExteriorFinal.absolute](lean/Cue/ExteriorFinal.lean) gives a convergent expansion at $s=1^+$ without a lower bound on $\Re k$. The [proof guide](lean/ABSOLUTE.md) and its [Russian version](lean/ABSOLUTE.ru.md) also cover the leading logarithms and double Mellin poles at $k=-4,-5/2,-5/4$.
+For every complex $k$ with $3k,4k\notin\mathbb Z$, [AbsolutePhysical.characterize](lean/Cue/AbsolutePhysical.lean) identifies the three exterior Weyl coefficients with (4.3), (4.4) and the beta product after (4.5). [ExteriorFinal.absolute](lean/Cue/ExteriorFinal.lean) gives a convergent expansion at $s=1^+$ without a lower bound on $\Re k$. The [proof guide](lean/ABSOLUTE.md) also covers the leading logarithms and double Mellin poles at $k=-4,-5/2,-5/4$.
 
-For $\Re k>-1$ with $3k,4k\notin\mathbb Z$, Lean proves [pointwise convergent expansions with all six coefficients](lean/Cue/AbsoluteConnection.lean) of the Weyl moment on both sides of $s=1$ with four common series and an error bound at every order. The three singular coefficients are Mellin residues. [UnitConnection.eq45](lean/Cue/UnitConnection.lean) proves all three trigonometric ratios pointwise, including nonvanishing of the exterior coefficients. [CompleteRatios](lean/Cue/CompleteRatios.lean) proves the three identities of absolutely convergent integrals. All principal parts cancel after the corresponding signed subtraction at each shifted Mellin point. See the [Russian guide](lean/README.ru.md), [axiom audit](lean/audit/Audit.lean) and [verification record](lean/verification.txt).
+For $\Re k>-1$ with $3k,4k\notin\mathbb Z$, Lean proves [pointwise convergent expansions with all six coefficients](lean/Cue/AbsoluteConnection.lean) of the Weyl moment on both sides of $s=1$ with four common series and an error bound at every order. The three singular coefficients are Mellin residues. [UnitConnection.eq45](lean/Cue/UnitConnection.lean) proves all three trigonometric ratios pointwise, including nonvanishing of the exterior coefficients. [CompleteRatios](lean/Cue/CompleteRatios.lean) proves the three identities of absolutely convergent integrals. All principal parts cancel after the corresponding signed subtraction at each shifted Mellin point. See the [Lean guide](lean/README.md), [axiom audit](lean/audit/Audit.lean) and [verification record](lean/verification.txt).
 
 ## Equation (3.2)
 
@@ -67,7 +69,7 @@ pdflatex -no-shell-escape -halt-on-error -output-directory=paper paper/main.tex
 
 ## What the checks establish
 
-The programs are in [checks](checks). The analytic arguments are in the manuscript.
+The programs are in [checks](checks). See the [manuscript](paper/main.pdf) for the analytic arguments and the [Lean project](lean/README.md) for the scope and trust assumptions of the formal proofs.
 
 | Program | Scope |
 | --- | --- |

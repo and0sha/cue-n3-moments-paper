@@ -1,19 +1,24 @@
 # Lean 4 certificates for CUE, N = 3
 
-[По-русски](README.ru.md) · [Paper](../paper/main.pdf) · [Theorem statements and verification log](verification.txt)
+[Paper](../paper/main.pdf) · [Proof of Theorem 3.1](THEOREM31.md) · [Connection coefficients](ABSOLUTE.md) · [Verification log](verification.txt)
 
-Lean proves the [absolute normalizations of all three exterior coefficients](ABSOLUTE.md) and the ratios in (4.5) throughout their nonresonant domains. The formalization of Theorem 3.1 remains partial. The input to the moment analysis is the Weyl eigenangle integral. The formalization starts with the product defining $\Lambda_3$, differentiates it, and integrates its norm power with the Vandermonde density. Identifying this angular integral with a matrix Haar expectation requires the Weyl integration formula, which is outside this project.
+[Cue.Theorem31.complete](Cue/Theorem31.lean) proves all clauses of Theorem 3.1 for normalized Haar measure on $U(3)$. It takes no hypotheses. The project also proves the [absolute normalizations of the three exterior coefficients](ABSOLUTE.md) and the ratios in (4.5) throughout their nonresonant domains. The proofs use the existing native computations of polynomial identities as described [below](#reproduce-the-checks).
 
 ## Results for (3.2)
 
-| Region | Conclusion for the Weyl moment | Lean declaration |
+| Domain | Conclusion for the matrix Haar moment | Lean declaration |
 | --- | --- | --- |
-| $s>1$, every $k\in\mathbb C$ | Convergence and both classical ODEs | [`Cue.Results.eq32` and `exterior`](Cue/Results.lean) |
-| $s>0$, $\Re k>3$ or $k\in\mathbb N_0$ | Same conclusions, including both critical radii | [`Cue.Results.converges` and `eq32`](Cue/Results.lean) |
-| $s>0$, $\Re k>-1$ | Absolute convergence in radius and angles on compact radial intervals, holomorphic pairings and weak equation for $ds$ | [`Cue.WeylStrip.physical`, `analytic_ds` and `eq32`](Cue/WeylStrip.lean) |
-| $s>0$, every $k\in\mathbb C$ | Weak meromorphic equation, poles confined to $-1-j/4$ for integers $j\ge0$, order at most four, homogeneous equation for the leading term | [`Cue.Bernstein.weyl`, `grid` and `order_le_four`](Cue/Bernstein.lean) |
+| $s>1$, every $k\in\mathbb C$ | Convergence and both classical equations | [HaarClassical.exterior](Cue/HaarClassical.lean) |
+| $0<s<1$, $s\ne 1/9$, $\Re k>-1$ | Convergence, smoothness in $s$, analytic dependence of every radial derivative on $k$ and both classical equations | [HaarClassical.interior and smooth](Cue/HaarClassical.lean) |
+| Same interior intervals, all complex parameters | Smooth meromorphic density, at most simple poles at negative integers, compatibility with the global distribution | [InteriorCertificate.expansion](Cue/InteriorCertificate.lean) |
+| $s>0$, $\Re k>3$ or $k\in\mathbb N_0$ | Classical equations including $1/9$ and $1$ | [HaarClassical.walls](Cue/HaarClassical.lean) |
+| Complex $s$ with $\lvert s\rvert<1/9$, $\Re k>-1$ | Joint holomorphy, equality with the moment for real $0\le s<1/9$, uniqueness and the complex Euler equation | [HaarClassical.germ](Cue/HaarClassical.lean) |
+| $s>0$ and $u>0$, $\Re k>-1$ | Holomorphic distribution families represented by the physical integrals with measures $ds$ and $du$ | [Theorem31.physical](Cue/Theorem31.lean) |
+| Both positive axes, every $k\in\mathbb C$ | Unique meromorphic continuation, the same pole order in both variables, at most four, possible poles on $-1-j/4$ for integers $j\ge 0$, both equations at regular parameters and for the nonzero leading distributions at poles | [DistributionBoth](Cue/DistributionBoth.lean) |
 
-All four rows derive the analytic properties needed for their stated conclusions. The [physical integral](Cue/Physical.lean) is defined with normalization $1/(6(2\pi)^3)$ and argument $\sqrt s$. Convergence is proved separately since Lean's Bochner integral is total. In the classical theorem $t=\log u=-\log s$. Differentiation with respect to the log coordinate realizes the Euler derivatives, and the theorem includes sixth-order smoothness in both coordinates.
+[MatrixWeyl.identity](Cue/MatrixWeyl.lean) identifies the matrix expectation with [Physical.original](Cue/Physical.lean), the angular integral with normalization $1/(6(2\pi)^3)$ and argument $\sqrt s$. Convergence is proved separately since Lean's Bochner integral is total. The final equations use iterates of $s\,d/ds$ and $u\,d/du$ directly. The [proof guide](THEOREM31.md) explains the argument in each region.
+
+### The equation for large real part and the shift in the exponent
 
 * [ZeroLocus](Cue/ZeroLocus.lean), [Velocity](Cue/Velocity.lean) and [TorusIntegral](Cue/TorusIntegral.lean) handle zeros, the moving torus and differentiation under the integral.
 * [FieldBridge](Cue/FieldBridge.lean) and [Stokes](Cue/Stokes.lean) convert the polynomial identity into an angular divergence with zero integral. [EulerJet](Cue/EulerJet.lean) identifies the integrated derivatives. [RemoveFactor](Cue/RemoveFactor.lean) treats $u=5$ and $k=4$ by continuity.
@@ -48,7 +53,7 @@ $$
 
 [Landau](Cue/Landau.lean) recovers convergence from positivity. Write $P=\|A\|^2$, $V$ for the nonnegative density times a smooth test and $X=D-\log P\ge0$ with $D$ an upper bound for $\log P$. Put $W=e^{-X}V$. The Taylor coefficients of $\int W e^{zX}$ are the nonnegative moments $\int WX^n/n!$ on the unit disk. The identity with the regularized period at $k=1-z$, up to an exponential factor, gives radius at least two. Summation at real $0\le z<2$ yields the missing lower moments. [PairNextAE](Cue/PairNextAE.lean) proves the zero set is null by fixing the three angles and counting the roots in the radius.
 
-[WeylBox](Cue/WeylBox.lean) takes a test equal to one on the interval of interest. [WeylStrip](Cue/WeylStrip.lean) uses Fubini and the full change of variables $s=e^{-t}$ to obtain absolute convergence and equality to the original $ds$ pairing. [WeylAE.almost](Cue/WeylAE.lean) gives angular convergence and holomorphy for all $\Re k>-1$ outside **one null set of radii**, by using countably many lower moments. The proof below removes the exceptional set near one. The full classical interior statement and the germ at zero remain open.
+[WeylBox](Cue/WeylBox.lean) takes a test equal to one on the interval of interest. [WeylStrip](Cue/WeylStrip.lean) uses Fubini and the full change of variables $s=e^{-t}$ to obtain absolute convergence and equality to the original $ds$ pairing. [WeylAE.almost](Cue/WeylAE.lean) gives angular convergence and holomorphy for all $\Re k>-1$ outside **one null set of radii**, by using countably many lower moments. [HaarClassical.interior](Cue/HaarClassical.lean) removes the exceptional set on both interior intervals. [HaarClassical.germ](Cue/HaarClassical.lean) also covers the value at zero. The [distribution proof](THEOREM31.md#the-continued-distributions) turns the interval estimates into convergent Laurent series on the full positive axis.
 
 ## Absolute connection coefficients
 
@@ -197,26 +202,27 @@ $$
 
 ## Reproduce the checks
 
-Use Elan with Lean 4.28.0. The [manifest](lake-manifest.json) pins Mathlib at `8f9d9cff6bd728b17a24e163c9402775d9e6a365`. Start in the repository root, keeping `lean/` and `data/` side by side.
+Use Elan with Lean 4.28.0. The [manifest](lake-manifest.json) pins Mathlib at `8f9d9cff6bd728b17a24e163c9402775d9e6a365`. Start in the repository root, keeping `lean/` and `data/` side by side. To build just the 175 modules needed by Theorem 3.1, use the [shorter procedure](THEOREM31.md#check-just-theorem-31). To check the entire project, run the following commands.
 
 ```sh
 cd lean
 lake exe cache get
 lake build
+lake env lean audit/Theorem31.lean
 lake env lean audit/Audit.lean
 lake env lean audit/Recheck.lean
 ```
 
-The first setup needs access to dependencies. No Python or external algebra system is needed. Check the exit status of both the build and the audit. Expected summary follows.
+The first setup needs access to dependencies. No Python or external algebra system is needed. Check that the build and both audits exit successfully. The [dedicated audit](audit/Theorem31.lean) checks the dependencies of `Cue.Theorem31.complete` in isolation. It verifies the embedded data, tests the two expanded statements for the interior and the origin and identifies the ten native checks reachable from this theorem. The full project audit ends its dependency check with the following summary.
 
 ```text
-PASS: 2187 kernel checks, 657 checks allowing native evaluation.
+PASS: 2708 kernel checks, 764 checks allowing native evaluation.
 ```
 
-The [audit](audit/Audit.lean) checks transitive axiom dependencies of 2844 named declarations, including supporting lemmas. It compares the ten embedded strings, including the [adjoint](descent/certificate.json) and [order-seven](descent/sharp.json) witnesses, with the files on disk and displays key statements and hypotheses. Rebuild from a fresh checkout after input changes.
+The [audit](audit/Audit.lean) checks transitive axiom dependencies of 3472 named declarations, including supporting lemmas. It compares the ten embedded strings, including the [adjoint](descent/certificate.json) and [order-seven](descent/sharp.json) witnesses, with the files on disk and displays key statements and hypotheses. Rebuild from a fresh checkout after input changes.
 
-The 2187 declarations use at most `propext`, `Classical.choice` and `Quot.sound`. The other 657 allow `Lean.ofReduceBool` and `Lean.trustCompiler` for eight `native_decide` computations in [Certificates](Cue/Certificates.lean), one each in [FieldAlgebra](Cue/FieldAlgebra.lean), [DownField](Cue/DownField.lean) and [Lowering](Cue/Lowering.lean), four in [DescentData](Cue/DescentData.lean), three in [SharpData](Cue/SharpData.lean) and one in [EdgeData](Cue/EdgeData.lean) for the indicial polynomial. [StepPoly](Cue/StepPoly.lean) uses two more and [StepSymbol](Cue/StepSymbol.lean) three. Both the absolute normalizations and equation (4.5) depend on these computations. The new analytic arguments introduce no further native computations. This second group includes the ODEs and the results that use them, including the cutoff argument from the Weyl integral. The local moving-kernel estimates and the abstract Mellin comparisons use only the first group. The audit rejects other axioms, including `sorryAx`. The counts include lemmas and conditional implications. See the [verification log](verification.txt) for the exact statements.
+A total of 2708 declarations use at most `propext`, `Classical.choice` and `Quot.sound`. The other 764 allow `Lean.ofReduceBool` and `Lean.trustCompiler` for eight `native_decide` computations in [Certificates](Cue/Certificates.lean), one each in [FieldAlgebra](Cue/FieldAlgebra.lean), [DownField](Cue/DownField.lean) and [Lowering](Cue/Lowering.lean), four in [DescentData](Cue/DescentData.lean), three in [SharpData](Cue/SharpData.lean) and one in [EdgeData](Cue/EdgeData.lean) for the indicial polynomial. [StepPoly](Cue/StepPoly.lean) uses two more and [StepSymbol](Cue/StepSymbol.lean) three. Theorem 3.1, the absolute normalizations and equation (4.5) depend on these computations. The matrix, interior, origin and distribution proofs introduce no further native computations. The local moving-kernel estimates and the abstract Mellin comparisons use only the first group. The audit rejects other axioms, including `sorryAx`. The counts include lemmas and conditional implications. See the [verification log](verification.txt) for the exact statements.
 
-The optional [kernel recheck](audit/Recheck.lean) checks the stored body and declared type of every project theorem in the imported environment, including generated proofs. Its count differs from the named claims in the audit. Lean 4.28.0's `leanchecker --fresh` cannot resolve a compiled `native_decide` helper from `SharpData` in an empty environment here. The verification record separates this limitation from the clean source build, the audit and the replay with imports. The latter checks retain the stated trust in native evaluation.
+The optional [kernel recheck](audit/Recheck.lean) checks the stored body and declared type of every project theorem in the imported environment, including generated proofs. Its count differs from the named claims in the audit. Lean 4.28.0's `leanchecker --fresh` cannot resolve a compiled `native_decide` helper from `SharpData` in an empty environment here. The [targeted replay](THEOREM31.md#optional-replay-of-all-175-modules) checks the arithmetic modules and recompiles the native helpers before checking the rest of the theorem's import graph. It covers all 175 modules and retains the stated trust in native evaluation.
 
-For a second optional check, run `lake env lean --run audit/Replay.lean`. [Replay](audit/Replay.lean) uses `LeanChecker.Replay` to replay the 459 modules without direct native checks in dependency order. The base environment of each group excludes all target modules. The nine modules with native checks are imported as needed. To reduce peak memory, launch a separate process per level by appending one integer from `0` to `8` to the command. Level `7` has no targets.
+For a second optional check, run `lake env lean --run audit/Replay.lean`. [Replay](audit/Replay.lean) uses `LeanChecker.Replay` to replay the 547 modules without direct native checks in dependency order. The base environment of each group excludes all target modules. The nine modules with native checks are imported as needed. To reduce peak memory, launch a separate process per level by appending one integer from `0` to `8` to the command. Level `7` has no targets.

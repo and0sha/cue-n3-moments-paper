@@ -4,23 +4,34 @@ Paper and data revision  f8d225fc687d0efdc2ffc0dac3e23162b6276ad2
 Lean                     4.28.0 (Windows x86_64, 7e01a1bf5c70fc6167d49c345d3bf80596e9a79b)
 Mathlib                  8f9d9cff6bd728b17a24e163c9402775d9e6a365
 
-The clean project build began with no prior Cue object files in its
-exported tree. The first batch built 430 project modules. The next batch
-added 15 for limits and logarithmic transitions. The final batch added 23
-for finite parts and continuation, and rebuilt the affected dependencies.
-All 468 project modules including Cue were covered. A second Git export
-passed a Lake build. Both runs of the final audit gave identical output.
-The records below cover all project modules. All tested Lean sources and
-embedded inputs were compared byte for byte with the staged Git blobs.
+Scope of Theorem 3.1
+--------------------
+Cue.Theorem31.complete : Cue.Theorem31.Statement has no hypotheses.
+It starts from the integral over normalized Haar measure on U(3).
+MatrixWeyl.law identifies the distribution of the squared derivative
+with the Weyl integral law. HaarZeros.derivative proves almost sure
+nonvanishing at every fixed complex evaluation point.
 
-The Windows checks used Lake --packages with local dependencies matching
-lake-manifest.json. Uncached Mathlib modules, including JensenFormula, were
-compiled from those sources. A network installation from scratch was not
-tested. The commands in README.md and README.ru.md use the normal manifest.
+HaarClassical.interior gives convergence and both classical equations
+for 0 < s < 1, s different from 1/9 and Re k > -1. HaarClassical.smooth
+includes every radial derivative. InteriorCertificate.expansion proves
+smooth continuation in s, with at most simple parameter poles at negative
+integers on those intervals. HaarClassical.germ gives joint holomorphy
+on Re k > -1 and |s| < 1/9, including agreement with the Haar integral
+at zero and the complex Euler equation. HaarClassical.exterior treats
+s > 1 for every complex k. HaarClassical.walls includes both critical
+radii for Re k > 3 or nonnegative integral k.
 
-Scope
------
-The starting point is Physical.original, the normalized Weyl angular integral.
+The two meromorphic distribution families are defined on the whole
+positive axis, including 1/9 and 1. Theorem31.physical identifies both
+physical pairings for Re k > -1. DistributionBoth.global proves the
+equations at regular parameters and for nonzero leading distributions at
+poles. It bounds the pole order by four in both variables. The candidate
+locations are -1-j/4 for nonnegative integers j. The proof uses a shift
+in the exponent specific to this integral. See THEOREM31.md for details.
+
+Other results in the audit
+--------------------------
 For 3k and 4k outside the integers there is no real-part restriction on k
 in the exterior results. AbsolutePhysical.characterize identifies each of
 the three coefficients using the actual Mellin integral. ExteriorFinal.absolute
@@ -49,40 +60,73 @@ Re w > 0. The formulas for individual parameter germs hold even at a
 collision, where the full residue may combine terms from several branches.
 These results do not assert full pointwise logarithmic series for all k.
 The audit counts include supporting lemmas and conditional statements.
-See ABSOLUTE.md and ABSOLUTE.ru.md for details.
+See ABSOLUTE.md for details.
 
-Verification and trust
-----------------------
-The analytical additions introduce no new native_decide calls. The proof of
-the differential equation and the shift uses previous computational proofs.
-The audit lists the allowed dependencies explicitly. Kernel rechecking and
-module replay with imports retain this reliance on compiled native evaluation.
+Build and trust
+---------------
+The ordinary build used the checked-in Lake manifest. A Git export started
+with no Cue build products. Local copies of all nine pinned dependencies
+were checked against the manifest. Cached dependency products were reused
+and missing Mathlib modules were compiled. A fresh network installation
+was not tested. The target Cue.Theorem31 built 175 project modules. The
+full build covered all 556, including Cue. The build extract below lists
+all project targets and the final status from each command.
 
-An additional empty-environment test on the first batch of 430 project
-modules did not pass. The command
-lake env leanchecker --fresh -v Cue exited with 1 when replaying SharpData.
-The empty environment could not resolve the compiled native_decide helper.
-The reported error was
-replaying Cue with --fresh
+A separate export passed a full Lake build using local dependency paths
+via --packages. Both full audits gave identical output. The dedicated
+audit agreed in both runs and in a third, targeted build. Lean sources
+and inputs were compared byte for byte against the staged Git blobs.
+
+The dedicated audit restates the interior equations and the holomorphic
+germ using the matrix determinant, norm to the power 2k and Euler derivatives.
+It checks the ten embedded inputs and the transitive dependencies of the
+final theorem. The 1682 reachable project theorems include generated
+proofs. The ten direct native checks it reaches are listed below.
+
+The full audit covers 3472 named declarations. 2708 use at most propext,
+Classical.choice and Quot.sound. The other 764 allow Lean.ofReduceBool
+and Lean.trustCompiler as well. The 24 compiled Boolean evaluations in
+the library predate this proof. No new native checks were added. The
+counts of named claims, theorem entries in modules and dependencies of
+a single theorem have different meanings.
+
+Additional replay tests
+-----------------------
+The unmodified command
+lake env leanchecker --fresh -v Cue.Theorem31
+exited with 1. In the empty environment the interpreter could not find
+the executable helper for a native proof. Its diagnostic follows.
+
+replaying Cue.Theorem31 with --fresh
 uncaught exception: (kernel) (interpreter) unknown declaration 'Cue.SharpData.denominator._nativeDecide_1_1'
 
-The checks below used the imported environment. The separate recheck uses
-Lean.Kernel.check and Lean.Kernel.isDefEq for each stored theorem body,
-including generated private results. The module replay uses leanchecker -v
-on 97 changed Cue.* modules, first 74 targets then 26. The second batch
-includes the revised AbsoluteCoalesce, AbsoluteLog and AbsoluteDouble.
-The separate Replay.lean pass uses LeanChecker.Replay in dependency order,
-excluding all targets from the base environment of each group. It imports
-nine modules containing native checks. All 459 other project modules are
-replayed from the final build. None of these checks removes the dependency
-on the Lean compiler for the 24 previous native evaluations.
+The same command on Cue.Period passed. That target comprises Sparse,
+Input and Period and their external dependencies. It contains no native
+checks in the project code.
 
-Independent stale data check
-----------------------------
-A separate test changed one digit of a copy of sharp.json
-after compilation. Lean rejected the equality of Cue.SharpData.source
-with that copy at rfl (type mismatch, exit 1). All ten equality checks
-pass on the unmodified files.
+The separate audit/Replay31.lean first replays these three modules against
+their external libraries. Its second checking environment imports only
+those three project modules, along with external libraries. It checks
+and recompiles the definitions needed for the native Boolean evaluations
+and replays the remaining declarations. This pass covers the complete
+import graph of Cue.Theorem31, including unused declarations. Thus 18
+native checks are replayed, of which ten are used by the final theorem.
+The replay covers 2911 theorem entries. It also checks that five repeated
+equation lemmas have matching types and proof terms, leaving 2906 distinct
+names. This audit preserves the compiler trust requirement.
+
+The full kernel recheck uses Lean.Kernel.check and Lean.Kernel.isDefEq on
+every theorem body in the imported environment, including generated proofs.
+The separate leanchecker -v pass targets the 90 changed Cue.* modules.
+Replay.lean checks the 547 modules without direct native reductions in
+dependency order. It excludes every target of a level from that level's
+base environment and imports the nine native modules as needed.
+
+Stale input test
+----------------
+In a separate copy one digit of sharp.json was changed after compilation.
+Lean rejected equality of the changed string with Cue.SharpData.source
+at rfl (type mismatch, exit 1). All ten checks pass on the original data.
 
 SHA-256 of the ten input files (Git blobs)
 -------------------------------------------
@@ -97,617 +141,736 @@ b7c814940f878a3dd3f8289eb221e88002670bb3ead397e5ffda184e0009220a  data/operator_
 04fa691c345edcec1fbbbf75b829b735d44f9f6979ca3a3c7bf56e45658d7295  lean/descent/certificate.json
 c7d996de2b4591e456e95e463aa4eb1659604cba9f9e6d940cedbea740f1a44f  lean/descent/sharp.json
 
-Lake build record (final exit 0)
---------------------------------
-✔ [2/432] Built Cue.VerticalPeriod (14s)
-✔ [3/432] Built Cue.VerticalBeta (14s)
-✔ [4/432] Built Cue.Sparse (14s)
-✔ [5/432] Built Cue.Euler (14s)
-✔ [6/432] Built Cue.Cone (14s)
-✔ [7/432] Built Cue.Laurent (14s)
-✔ [8/432] Built Cue.AbsoluteThirds (14s)
-✔ [9/432] Built Cue.Endpoint (14s)
-✔ [10/432] Built Cue.Mellin (11s)
-✔ [11/432] Built Cue.VerticalLiouville (12s)
-✔ [12/432] Built Cue.AbsoluteRadius (12s)
-✔ [13/432] Built Cue.SeriesStrip (13s)
-✔ [14/432] Built Cue.Glue (13s)
-✔ [15/432] Built Cue.Resolved (14s)
-✔ [16/432] Built Cue.VerticalScale (17s)
-✔ [17/432] Built Cue.Input (17s)
-✔ [18/432] Built Cue.VerticalSine (12s)
-✔ [19/432] Built Cue.MellinGamma (13s)
-✔ [20/432] Built Cue.AbsoluteLine (12s)
-✔ [21/432] Built Cue.AbsoluteBlend (12s)
-✔ [22/432] Built Cue.CommonDen (12s)
-✔ [23/432] Built Cue.Period (9.8s)
-✔ [24/432] Built Cue.VerticalExp (13s)
-✔ [25/432] Built Cue.MellinFirst (12s)
-✔ [26/432] Built Cue.Faces (13s)
-✔ [27/432] Built Cue.MellinTransform (13s)
-✔ [28/432] Built Cue.Charts (13s)
-✔ [29/432] Built Cue.PowerDen (12s)
-✔ [30/432] Built Cue.AbsoluteMix (12s)
-✔ [31/432] Built Cue.Outer (14s)
-✔ [32/432] Built Cue.Reversal (8.4s)
-✔ [33/432] Built Cue.Tangency (9.7s)
-✔ [34/432] Built Cue.Frobenius (12s)
-✔ [35/432] Built Cue.Chord (12s)
-✔ [36/432] Built Cue.Transverse (12s)
-✔ [37/432] Built Cue.MixedTaylor (13s)
-✔ [38/432] Built Cue.ZeroLocus (13s)
-✔ [39/432] Built Cue.Connection (11s)
-✔ [40/432] Built Cue.InnerTaylor (13s)
-✔ [41/432] Built Cue.OuterFaces (13s)
-✔ [42/432] Built Cue.TorusIntegral (13s)
-✔ [43/432] Built Cue.Velocity (13s)
-✔ [44/432] Built Cue.FieldAlgebra (13s)
-✔ [45/432] Built Cue.OuterAsymptotic (10s)
-✔ [46/432] Built Cue.Certificates (43s)
-✔ [47/432] Built Cue.Haar (12s)
-✔ [48/432] Built Cue.Cube (12s)
-✔ [49/432] Built Cue.OuterRemainder (12s)
-✔ [50/432] Built Cue.Identity (11s)
-✔ [51/432] Built Cue.Gauge (11s)
-✔ [52/432] Built Cue.FieldBridge (12s)
-✔ [53/432] Built Cue.Physical (10s)
-✔ [54/432] Built Cue.Landau (10s)
-✔ [55/432] Built Cue.Angular (13s)
-✔ [56/432] Built Cue.LogGauge (10s)
-✔ [57/432] Built Cue.EulerJet (10s)
-✔ [58/432] Built Cue.OrdBase (10s)
-✔ [59/432] Built Cue.WeakParts (11s)
-✔ [60/432] Built Cue.PairNextAE (10s)
-✔ [61/432] Built Cue.FirstBound (12s)
-✔ [62/432] Built Cue.Strip (13s)
-✔ [63/432] Built Cue.OrdStir (10s)
-✔ [64/432] Built Cue.Flux (12s)
-✔ [65/432] Built Cue.BasisLandau (12s)
-✔ [66/432] Built Cue.CayleyWeyl (13s)
-✔ [67/432] Built Cue.PairChart (16s)
-✔ [68/432] Built Cue.RemoveFactor (11s)
-✔ [69/432] Built Cue.FirstLimit (11s)
-✔ [70/432] Built Cue.FirstCenter (12s)
-✔ [71/432] Built Cue.Models (12s)
-✔ [72/432] Built Cue.Density (12s)
-✔ [73/432] Built Cue.TripleCone (12s)
-✔ [74/432] Built Cue.PairWeight (12s)
-✔ [75/432] Built Cue.Exterior (12s)
-✔ [76/432] Built Cue.SeriesLowerCore (13s)
-✔ [77/432] Built Cue.OrdGrowthGeom (13s)
-✔ [78/432] Built Cue.FirstAsymptotic (13s)
-✔ [79/432] Built Cue.ResidueWindow (11s)
-✔ [80/432] Built Cue.Stokes (11s)
-✔ [81/432] Built Cue.PairSmooth (12s)
-✔ [82/432] Built Cue.ConeBounds (15s)
-✔ [83/432] Built Cue.SeriesLowerBox (11s)
-✔ [84/432] Built Cue.OrdGrowthBounds (11s)
-✔ [85/432] Built Cue.AbsoluteLinear (30s)
-✔ [86/432] Built Cue.Equation (28s)
-✔ [87/432] Built Cue.ResidueAvoid (28s)
-✔ [88/432] Built Cue.PairScaled (26s)
-✔ [89/432] Built Cue.ConeOuter (32s)
-✔ [90/432] Built Cue.ConeInner (32s)
-✔ [91/432] Built Cue.AbsolutePlane (11s)
-✔ [92/432] Built Cue.OrdGrowth (31s)
-✔ [93/432] Built Cue.ResidueTerms (12s)
-✔ [94/432] Built Cue.SeriesLowerPair (31s)
-✔ [95/432] Built Cue.WeakGauge (12s)
-✔ [96/432] Built Cue.DownField (14s)
-✔ [97/432] Built Cue.PairNextDisk (12s)
-✔ [98/432] Built Cue.Integer (13s)
-✔ [99/432] Built Cue.ResidueOuter (13s)
-✔ [100/432] Built Cue.SeriesLower (14s)
-✔ [101/432] Built Cue.PairNext (15s)
-✔ [102/432] Built Cue.ResiduePhysical (14s)
-✔ [103/432] Built Cue.Lebesgue (14s)
-✔ [104/432] Built Cue.Results (13s)
-✔ [105/432] Built Cue.DownFlux (16s)
-✔ [106/432] Built Cue.ResidueNormalized (13s)
-✔ [107/432] Built Cue.PairNextChart (13s)
-✔ [108/432] Built Cue.TestFamily (13s)
-✔ [109/432] Built Cue.OrdEuler (12s)
-✔ [110/432] Built Cue.Lowering (14s)
-✔ [111/432] Built Cue.Continuation (11s)
-✔ [112/432] Built Cue.PairNextJac (13s)
-✔ [113/432] Built Cue.ConeMajorant (42s)
-✔ [114/432] Built Cue.ResidueParameter (15s)
-✔ [115/432] Built Cue.OrdFinal (10s)
-✔ [116/432] Built Cue.WeylSub (11s)
-✔ [117/432] Built Cue.ExactPole (11s)
-✔ [118/432] Built Cue.TestSpace (12s)
-✔ [119/432] Built Cue.DualPoly (14s)
-✔ [120/432] Built Cue.PairNextTaylor (12s)
-✔ [121/432] Built Cue.ConeAmplitude (13s)
-✔ [122/432] Built Cue.ResidueSequence (12s)
-✔ [123/432] Built Cue.ResidueContinuation (11s)
-✔ [124/432] Built Cue.PairNextMoment (13s)
-✔ [125/432] Built Cue.InnerCenter (15s)
-✔ [126/432] Built Cue.ResidueDirect (10s)
-✔ [127/432] Built Cue.PairNextExpansion (10s)
-✔ [128/432] Built Cue.InnerSlope (9.9s)
-✔ [129/432] Built Cue.PairNextPhysical (10s)
-✔ [130/432] Built Cue.ResidueSampled (10s)
-✔ [131/432] Built Cue.InnerFactor (12s)
-✔ [132/432] Built Cue.PairNextAnalytic (12s)
-✔ [133/432] Built Cue.InnerExpansion (12s)
-✔ [134/432] Built Cue.PairNextK (10s)
-✔ [135/432] Built Cue.InnerParameters (12s)
-✔ [136/432] Built Cue.InnerMajorant (13s)
-✔ [137/432] Built Cue.InnerUniform (11s)
-✔ [138/432] Built Cue.InnerHolomorphic (35s)
-✔ [139/432] Built Cue.InnerAnalytic (9.6s)
-✔ [140/432] Built Cue.InnerCorner (10s)
-✔ [141/432] Built Cue.InnerCutoff (9.3s)
-✔ [142/432] Built Cue.IContBase (12s)
-✔ [143/432] Built Cue.InnerPartition (12s)
-✔ [144/432] Built Cue.IContSplit (10s)
-✔ [145/432] Built Cue.InnerTail (10s)
-✔ [146/432] Built Cue.IContInterior (10s)
-✔ [147/432] Built Cue.ShiftTests (176s)
-✔ [148/432] Built Cue.IContJet (11s)
-✔ [149/432] Built Cue.DescentData (176s)
-✔ [150/432] Built Cue.WeakShift (11s)
-✔ [151/432] Built Cue.FiniteTest (12s)
-✔ [152/432] Built Cue.IContCoeff (13s)
-✔ [153/432] Built Cue.ShiftIdentity (10s)
-✔ [154/432] Built Cue.UniformTest (10s)
-✔ [155/432] Built Cue.IContActual (10s)
-✔ [156/432] Built Cue.UniformWeight (10s)
-✔ [157/432] Built Cue.IContNear (10s)
-✔ [158/432] Built Cue.SharpData (11s)
-✔ [159/432] Built Cue.SharpShift (10s)
-✔ [160/432] Built Cue.IContExpansion (10s)
-✔ [161/432] Built Cue.SharpRec (12s)
-✔ [162/432] Built Cue.IContDomain (12s)
-✔ [163/432] Built Cue.IContDecomp (12s)
-✔ [164/432] Built Cue.SharpPoles (11s)
-✔ [165/432] Built Cue.IContIdentify (11s)
-✔ [166/432] Built Cue.IContGlobal (11s)
-✔ [167/432] Built Cue.Bernstein (12s)
-✔ [168/432] Built Cue.Distribution (11s)
-✔ [169/432] Built Cue.IContMeas (12s)
-✔ [170/432] Built Cue.LogPeriod (12s)
-✔ [171/432] Built Cue.HalfLine (11s)
-✔ [172/432] Built Cue.IContClear (11s)
-✔ [173/432] Built Cue.WeylBox (12s)
-✔ [174/432] Built Cue.IContControl (10s)
-✔ [175/432] Built Cue.WeylStrip (10s)
-✔ [176/432] Built Cue.IContIntegral (10s)
-✔ [177/432] Built Cue.WeylAE (10s)
-✔ [178/432] Built Cue.OrdLift (12s)
-✔ [179/432] Built Cue.WeylCutoff (12s)
-✔ [180/432] Built Cue.IContCorner (13s)
-✔ [181/432] Built Cue.OrdKernel (12s)
-✔ [182/432] Built Cue.IContResult (11s)
-✔ [183/432] Built Cue.WallCut (16s)
-✔ [184/432] Built Cue.EdgeData (17s)
-✔ [185/432] Built Cue.JetInnerAngular (12s)
-✔ [186/432] Built Cue.OrdJet (13s)
-✔ [187/432] Built Cue.OrdBoundary (13s)
-✔ [188/432] Built Cue.EdgeForm (11s)
-✔ [189/432] Built Cue.WallMonotone (11s)
-✔ [190/432] Built Cue.WallSmooth (12s)
-✔ [191/432] Built Cue.OrdPrimitive (12s)
-✔ [192/432] Built Cue.JetInnerFactor (13s)
-✔ [193/432] Built Cue.WallTrace (12s)
-✔ [194/432] Built Cue.WallPhysical (12s)
-✔ [195/432] Built Cue.EdgeSeq (13s)
-✔ [196/432] Built Cue.OrdIdentity (14s)
-✔ [197/432] Built Cue.JetInnerWeight (15s)
-✔ [198/432] Built Cue.JetInnerResidue (15s)
-✔ [199/432] Built Cue.WallPower (14s)
-✔ [200/432] Built Cue.BasisZero (15s)
-✔ [201/432] Built Cue.MellinPositive (15s)
-✔ [202/432] Built Cue.WallResidual (15s)
-✔ [203/432] Built Cue.EdgeTranspose (15s)
-✔ [204/432] Built Cue.OrdRegular (12s)
-✔ [205/432] Built Cue.JetInnerFrozen (11s)
-✔ [206/432] Built Cue.EdgeWeak (12s)
-✔ [207/432] Built Cue.WallJoined (12s)
-✔ [208/432] Built Cue.WallCompare (13s)
-✔ [209/432] Built Cue.JetInnerDifference (13s)
-✔ [210/432] Built Cue.JetInnerNear (14s)
-✔ [211/432] Built Cue.WallCenter (11s)
-✔ [212/432] Built Cue.WallComplex (11s)
-✔ [213/432] Built Cue.EdgeRec (11s)
-✔ [214/432] Built Cue.JetInnerFar (11s)
-✔ [215/432] Built Cue.WallCayley (11s)
-✔ [216/432] Built Cue.JetInnerAverage (13s)
-✔ [217/432] Built Cue.EdgeMellin (12s)
-✔ [218/432] Built Cue.JetInnerControl (14s)
-✔ [219/432] Built Cue.WallPairLine (13s)
-✔ [220/432] Built Cue.JetInnerAverageNear (14s)
-✔ [221/432] Built Cue.EdgeParams (14s)
-✔ [222/432] Built Cue.EdgeFactors (14s)
-✔ [223/432] Built Cue.EdgeJoint (14s)
-✔ [224/432] Built Cue.FirstWeight (14s)
-✔ [225/432] Built Cue.MellinWall (15s)
-✔ [226/432] Built Cue.JetInnerIntegral (12s)
-✔ [227/432] Built Cue.WallPairFold (12s)
-✔ [228/432] Built Cue.EdgeResidue (13s)
-✔ [229/432] Built Cue.JetBase (13s)
-✔ [230/432] Built Cue.FirstMoment (13s)
-✔ [231/432] Built Cue.FirstAbel (13s)
-✔ [232/432] Built Cue.BasisLead (14s)
-✔ [233/432] Built Cue.JetInnerAverageFar (15s)
-✔ [234/432] Built Cue.WallMean (12s)
-✔ [235/432] Built Cue.JetInnerPair (12s)
-✔ [236/432] Built Cue.JetPoly (11s)
-✔ [237/432] Built Cue.JetRoots (11s)
-✔ [238/432] Built Cue.JetGrowth (12s)
-✔ [239/432] Built Cue.SeriesGrowth (12s)
-✔ [240/432] Built Cue.WallPair (13s)
-✔ [241/432] Built Cue.BasisRoots (13s)
-✔ [242/432] Built Cue.WallZero (14s)
-✔ [243/432] Built Cue.VerticalTest (13s)
-✔ [244/432] Built Cue.SeriesJoint (13s)
-✔ [245/432] Built Cue.EdgeOrder (14s)
-✔ [246/432] Built Cue.VerticalDen (15s)
-✔ [247/432] Built Cue.FirstJoint (14s)
-✔ [248/432] Built Cue.BasisLift (14s)
-✔ [249/432] Built Cue.JetInnerMatched (14s)
-✔ [250/432] Built Cue.JetRec (11s)
-✔ [251/432] Built Cue.SeriesJets (13s)
-✔ [252/432] Built Cue.WallDensities (13s)
-✔ [253/432] Built Cue.BasisCoordinates (12s)
-✔ [254/432] Built Cue.VerticalShift (13s)
-✔ [255/432] Built Cue.WallAbel (13s)
-✔ [256/432] Built Cue.SeriesBound (13s)
-✔ [257/432] Built Cue.FirstTransfer (10s)
-✔ [258/432] Built Cue.EdgeSimple (19s)
-✔ [259/432] Built Cue.OrdPoint (11s)
-✔ [260/432] Built Cue.JetFinal (11s)
-✔ [261/432] Built Cue.JetInnerWall (12s)
-✔ [262/432] Built Cue.BasisSpan (11s)
-✔ [263/432] Built Cue.WallMaps (12s)
-✔ [264/432] Built Cue.SeriesEquation (13s)
-✔ [265/432] Built Cue.VerticalNumerator (12s)
-✔ [266/432] Built Cue.WallBoundary (12s)
-✔ [267/432] Built Cue.WallRate (12s)
-✔ [268/432] Built Cue.EdgeShift (12s)
-✔ [269/432] Built Cue.SeriesFactor (12s)
-✔ [270/432] Built Cue.FirstNonzero (14s)
-✔ [271/432] Built Cue.SeriesTaylor (14s)
-✔ [272/432] Built Cue.JetInnerFinal (11s)
-✔ [273/432] Built Cue.EdgeCharts (11s)
-✔ [274/432] Built Cue.SeriesSolution (10s)
-✔ [275/432] Built Cue.VerticalGrowth (10s)
-✔ [276/432] Built Cue.OrdGlueIntegrable (14s)
-✔ [277/432] Built Cue.AbsoluteAnchor (13s)
-✔ [278/432] Built Cue.WallSharp (14s)
-✔ [279/432] Built Cue.EdgeSeries (14s)
-✔ [280/432] Built Cue.WallDifference (15s)
-✔ [281/432] Built Cue.EdgeRatios (12s)
-✔ [282/432] Built Cue.BasisModes (11s)
-✔ [283/432] Built Cue.JetInnerSecond (14s)
-✔ [284/432] Built Cue.LimitGrowth (11s)
-✔ [285/432] Built Cue.WallInside (11s)
-✔ [286/432] Built Cue.EdgeProjection (11s)
-✔ [287/432] Built Cue.WallDerivative (14s)
-✔ [288/432] Built Cue.EdgeResonance (11s)
-✔ [289/432] Built Cue.JetInnerDyadic (15s)
-✔ [290/432] Built Cue.WallAverage (13s)
-✔ [291/432] Built Cue.SeriesPhysical (11s)
-✔ [292/432] Built Cue.BasisPhysical (11s)
-✔ [293/432] Built Cue.JetInnerRadial (11s)
-✔ [294/432] Built Cue.BasisMoment (12s)
-✔ [295/432] Built Cue.OrdGlueBounds (12s)
-✔ [296/432] Built Cue.SeriesSeed (13s)
-✔ [297/432] Built Cue.OrdGlueJet (13s)
-✔ [298/432] Built Cue.JetInnerSolve (11s)
-✔ [299/432] Built Cue.PrincipalPart (11s)
-✔ [300/432] Built Cue.SeriesMatch (12s)
-✔ [301/432] Built Cue.OrdGlueTail (12s)
-✔ [302/432] Built Cue.JetInnerTriple (12s)
-✔ [303/432] Built Cue.SeriesMatchAll (11s)
-✔ [304/432] Built Cue.PrincipalCharts (12s)
-✔ [305/432] Built Cue.OrdGlue (12s)
-✔ [306/432] Built Cue.PositiveStrip (12s)
-✔ [307/432] Built Cue.SeriesSamples (12s)
-✔ [308/432] Built Cue.OrdGlueSeries (11s)
-✔ [309/432] Built Cue.PositiveMellin (11s)
-✔ [310/432] Built Cue.SeriesTranslate (12s)
-✔ [311/432] Built Cue.OrdGlueValue (11s)
-✔ [312/432] Built Cue.PositiveDiverge (11s)
-✔ [313/432] Built Cue.SeriesLadder (11s)
-✔ [314/432] Built Cue.OrdGlueFull (11s)
-✔ [315/432] Built Cue.StepRate (12s)
-✔ [316/432] Built Cue.StepUniform (12s)
-✔ [317/432] Built Cue.StepTaylor (12s)
-✔ [318/432] Built Cue.PositivePole (14s)
-✔ [319/432] Built Cue.VerticalGamma (12s)
-✔ [320/432] Built Cue.StepMode (12s)
-✔ [321/432] Built Cue.StepTable (13s)
-✔ [322/432] Built Cue.PositiveGerm (12s)
-✔ [323/432] Built Cue.StepSimple (11s)
-✔ [324/432] Built Cue.PrincipalRatios (10s)
-✔ [325/432] Built Cue.LimitWall (11s)
-✔ [326/432] Built Cue.StepRaw (11s)
-✔ [327/432] Built Cue.PrincipalFinal (12s)
-✔ [328/432] Built Cue.PrincipalPair (12s)
-✔ [329/432] Built Cue.StepExpansion (12s)
-✔ [330/432] Built Cue.StepEuler (13s)
-✔ [331/432] Built Cue.LimitJoint (13s)
-✔ [332/432] Built Cue.PrincipalLocal (11s)
-✔ [333/432] Built Cue.CrossBasic (12s)
-✔ [334/432] Built Cue.LimitPole (13s)
-✔ [335/432] Built Cue.StepJet (14s)
-✔ [336/432] Built Cue.StepPoly (14s)
-✔ [337/432] Built Cue.LimitFill (11s)
-✔ [338/432] Built Cue.StepFourth (12s)
-✔ [339/432] Built Cue.CrossCircle (12s)
-✔ [340/432] Built Cue.CrossDen (13s)
-✔ [341/432] Built Cue.StepSymbol (14s)
-✔ [342/432] Built Cue.CrossCompare (11s)
-✔ [343/432] Built Cue.CrossNatural (11s)
-✔ [344/432] Built Cue.CrossRows (11s)
-✔ [345/432] Built Cue.StepRows (10s)
-✔ [346/432] Built Cue.CrossMoving (10s)
-✔ [347/432] Built Cue.StepSystem (12s)
-✔ [348/432] Built Cue.StepAlgebra (12s)
-✔ [349/432] Built Cue.CrossCot (12s)
-✔ [350/432] Built Cue.CrossParam (12s)
-✔ [351/432] Built Cue.StepProjection (10s)
-✔ [352/432] Built Cue.CrossCenter (12s)
-✔ [353/432] Built Cue.CrossPair (13s)
-✔ [354/432] Built Cue.StepFinal (11s)
-✔ [355/432] Built Cue.LimitDouble (10s)
-✔ [356/432] Built Cue.CrossNatPole (11s)
-✔ [357/432] Built Cue.CrossThird (11s)
-✔ [358/432] Built Cue.CrossZero (11s)
-✔ [359/432] Built Cue.LimitPeriodic (11s)
-✔ [360/432] Built Cue.VerticalTransportStrip (11s)
-✔ [361/432] Built Cue.CrossHalf (11s)
-✔ [362/432] Built Cue.LastRows (13s)
-✔ [363/432] Built Cue.VerticalTransportStart (13s)
-✔ [364/432] Built Cue.LastCenter (13s)
-✔ [365/432] Built Cue.LimitPair (13s)
-✔ [366/432] Built Cue.CrossSum (13s)
-✔ [367/432] Built Cue.CrossStrip (13s)
-✔ [368/432] Built Cue.LimitOther (14s)
-✔ [369/432] Built Cue.LastDisk (12s)
-✔ [370/432] Built Cue.VerticalTransportStep (12s)
-✔ [371/432] Built Cue.NoZeroTrig (11s)
-✔ [372/432] Built Cue.CrossRadial (12s)
-✔ [373/432] Built Cue.NoZeroTrigBound (11s)
-✔ [374/432] Built Cue.NoZeroOrd (11s)
-✔ [375/432] Built Cue.LastZeroDisk (12s)
-✔ [376/432] Built Cue.VerticalTransport (13s)
-✔ [377/432] Built Cue.LastZeroBound (13s)
-✔ [378/432] Built Cue.NoZeroPole (13s)
-✔ [379/432] Built Cue.LastCross (13s)
-✔ [380/432] Built Cue.LastStrip (13s)
-✔ [381/432] Built Cue.LastQuarter (12s)
-✔ [382/432] Built Cue.NoZeroTriple (11s)
-✔ [383/432] Built Cue.LastZeroLimit (12s)
-✔ [384/432] Built Cue.LastZero (11s)
-✔ [385/432] Built Cue.LimitStrip (12s)
-✔ [386/432] Built Cue.CompleteRatios (9.9s)
-✔ [387/432] Built Cue.NoZeroClear (12s)
-✔ [388/432] Built Cue.NoZeroStart (12s)
-✔ [389/432] Built Cue.NoZeroFinal (12s)
-✔ [390/432] Built Cue.NoZeroStrip (10s)
-✔ [391/432] Built Cue.UnitConnection (10s)
-✔ [392/432] Built Cue.AbsoluteGamma (9.6s)
-✔ [393/432] Built Cue.AbsoluteMultiply (11s)
-✔ [394/432] Built Cue.AbsoluteForm (12s)
-✔ [395/432] Built Cue.AbsoluteReflect (11s)
-✔ [396/432] Built Cue.AbsoluteSpecial (11s)
-✔ [397/432] Built Cue.AbsoluteValues (12s)
-✔ [398/432] Built Cue.AbsolutePositive (24s)
-✔ [399/432] Built Cue.AbsoluteScale (14s)
-✔ [400/432] Built Cue.AbsoluteBridge (11s)
-✔ [401/432] Built Cue.AbsoluteMeet (12s)
-✔ [402/432] Built Cue.AbsoluteCollision (10s)
-✔ [403/432] Built Cue.AbsoluteFix (10s)
-✔ [404/432] Built Cue.AbsoluteSecond (13s)
-✔ [405/432] Built Cue.AbsoluteBeta (13s)
-✔ [406/432] Built Cue.AbsoluteRatio (13s)
-✔ [407/432] Built Cue.AbsoluteRational (14s)
-✔ [408/432] Built Cue.AbsoluteFirst (12s)
-✔ [409/432] Built Cue.AbsoluteModels (24s)
-✔ [410/432] Built Cue.CompleteAbsolute (13s)
-✔ [411/432] Built Cue.AbsoluteCharts (12s)
-✔ [412/432] Built Cue.ExteriorStrip (12s)
-✔ [413/432] Built Cue.AbsoluteLocal (12s)
-✔ [414/432] Built Cue.ExteriorTransfer (13s)
-✔ [415/432] Built Cue.AbsoluteJoined (12s)
-✔ [416/432] Built Cue.ExteriorGerm (11s)
-✔ [417/432] Built Cue.ExteriorMellin (10s)
-✔ [418/432] Built Cue.ExteriorIdentification (11s)
-✔ [419/432] Built Cue.ExteriorSeries (10s)
-✔ [420/432] Built Cue.ExteriorFinal (9.5s)
-✔ [421/432] Built Cue.ExteriorContinuation (10s)
-✔ [422/432] Built Cue.ExteriorLaurent (9.3s)
-✔ [423/432] Built Cue.ExteriorReciprocal (10s)
-✔ [424/432] Built Cue.ExteriorOrders (9.8s)
-✔ [425/432] Built Cue.ExteriorLimits (10s)
-✔ [426/432] Built Cue.ExteriorSimple (10s)
-✔ [427/432] Built Cue.ExteriorRemovable (11s)
-✔ [428/432] Built Cue.ExteriorCancellation (12s)
-✔ [429/432] Built Cue.AbsolutePhysical (9.5s)
-✔ [430/432] Built Cue.AbsoluteConnection (12s)
-✔ [431/432] Built Cue (9.0s)
-Build completed successfully (432 jobs).
+Targeted audit (lake env lean audit/Theorem31.lean, exit 0)
+----------------------------------------------------------
+  Cue.Certificates.degreeBounds
+  Cue.Certificates.gauge_all
+  Cue.Certificates.leading_factor
+  Cue.Certificates.moment_check
+  Cue.Certificates.shift_down
+  Cue.DownField.degree_c
+  Cue.FieldAlgebra.degree_c
+  Cue.Lowering.univariate
+  Cue.SharpData.denominator
+  Cue.SharpData.identities
+PASS: Theorem 3.1 reaches 1682 project theorems (including generated proofs) and 10 direct native checks.
+'Cue.Theorem31.complete' depends on axioms: [propext,
+ Classical.choice,
+ Lean.ofReduceBool,
+ Lean.trustCompiler,
+ Quot.sound]
 
-✔ [431/447] Built Cue.AbsoluteDominant (12s)
-✔ [432/447] Built Cue.AbsoluteBounds (11s)
-✔ [433/447] Built Cue.AbsoluteNormal (12s)
-✔ [434/447] Built Cue.AbsoluteLeading (11s)
-✔ [435/447] Built Cue.AbsoluteDecay (12s)
-✔ [436/447] Built Cue.AbsoluteEdges (12s)
-✔ [437/447] Built Cue.AbsoluteJensen (12s)
-✔ [438/447] Built Cue.AbsoluteTelescope (10s)
-✔ [439/447] Built Cue.AbsoluteGrowth (11s)
-✔ [440/447] Built Cue.AbsoluteCoalesce (10s)
-✔ [441/447] Built Cue.AbsoluteQuarter (12s)
-✔ [442/447] Built Cue.AbsoluteTransitions (11s)
-✔ [443/447] Built Cue.AbsoluteLog (12s)
-✔ [444/447] Built Cue.AbsoluteLogModel (11s)
-✔ [445/447] Built Cue.AbsoluteDouble (11s)
-✔ [446/447] Built Cue (10s)
-Build completed successfully (447 jobs).
+Arithmetic base replay (lake env leanchecker --fresh -v Cue.Period, exit 0)
+-------------------------------------------------------------------------
+replaying Cue.Period with --fresh
 
-✔ [440/470] Built Cue.AbsoluteInterval (12s)
-✔ [441/470] Built Cue.AbsoluteCoalesce (12s)
-✔ [442/470] Built Cue.ExteriorTests (12s)
-✔ [443/470] Built Cue.ExteriorMonic (12s)
-✔ [444/470] Built Cue.AbsoluteQuarter (12s)
-✔ [445/470] Built Cue.AbsoluteTransitions (17s)
-✔ [446/470] Built Cue.ExteriorEstimate (17s)
-✔ [447/470] Built Cue.AbsoluteRates (17s)
-✔ [448/470] Built Cue.AbsoluteLog (12s)
-✔ [449/470] Built Cue.ExteriorCircle (12s)
-✔ [450/470] Built Cue.AbsoluteLaurent (14s)
-✔ [451/470] Built Cue.ExteriorMeanZero (11s)
-✔ [452/470] Built Cue.ExteriorAverage (11s)
-✔ [453/470] Built Cue.AbsoluteLogModel (11s)
-✔ [454/470] Built Cue.ExteriorAtlas (11s)
-✔ [455/470] Built Cue.AbsoluteDouble (11s)
-✔ [456/470] Built Cue.ExteriorRaw (13s)
-✔ [457/470] Built Cue.AbsoluteFinite (12s)
-✔ [458/470] Built Cue.ExteriorSeparate (12s)
-✔ [459/470] Built Cue.ExteriorClearing (11s)
-✔ [460/470] Built Cue.ExteriorSpectrum (11s)
-✔ [461/470] Built Cue.ExteriorPrincipal (11s)
-✔ [462/470] Built Cue.ExteriorPoles (11s)
-✔ [463/470] Built Cue.ExteriorTaylor (11s)
-✔ [464/470] Built Cue.ExteriorMeeting (12s)
-✔ [465/470] Built Cue.ExteriorStatic (11s)
-✔ [466/470] Built Cue.ExteriorMerged (11s)
-✔ [467/470] Built Cue.ExteriorMaximum (12s)
-✔ [468/470] Built Cue.ExteriorCertificate (11s)
-✔ [469/470] Built Cue (10s)
-Build completed successfully (470 jobs).
+Project replay for Theorem 3.1 (lake env lean audit/Replay31.lean, exit 0)
+------------------------------------------------------------------------
+Replayed 3 arithmetic modules, 97 theorems.
+Rechecked 52 declarations for 18 recompiled helpers.
+Verified 2906 distinct proof names and 5 identical repetitions.
+PASS: 175 project modules, 2911 theorem entries and 18 native checks.
 
-Build completed successfully (470 jobs).
+Independent polynomial calculations (exit 0)
+---------------------------------------------
+CPython 3.10.4, SymPy 1.12 and python-flint 0.9.0.
+These scripts are not required by the Lean proofs.
+
+checks/audit_raw.py
+Divergence monomials in x,y,z,k,u: 246149
+Operator monomials in x,y,z,k,u: 246149
+Direct divergence identity verified over ZZ[x,y,z,k,u].
+All seven gauge identities verified.
+checks/verify_32.py
+Checked weights and tangency. Divergence polynomial has 5389 terms.
+Equation (3.2): polynomial residual is exactly zero in ZZ[e0,e1,e2,e3,k,u].
+checks/verify_period_shifts.py
+Physical shift -1 : 5372 terms, exact zero residual.
+Physical shift 1 : 11409 terms, exact zero residual.
+lean/descent/sharp.py
+All 11 blocks match sharp.json and the factor matches Cue.SharpData.
+lean/descent/generate.py
+All 11 integer polynomial blocks match certificate.json.
+
+Lake build record (project targets, exit 0)
+--------------------------------------------
+lake build Cue.Theorem31
+✔ [2697/2727] Built Cue.Sparse (11s)
+✔ [2698/2727] Built Cue.Cone (10s)
+✔ [2701/2729] Built Cue.Euler (20s)
+✔ [2711/2740] Built Cue.Mellin (20s)
+✔ [2716/2740] Built Cue.Input (26s)
+✔ [2750/2777] Built Cue.Period (20s)
+✔ [2756/2782] Built Cue.Reversal (8.9s)
+✔ [2757/2782] Built Cue.Tangency (10s)
+✔ [2763/2792] Built Cue.ZeroLocus (25s)
+✔ [2766/2793] Built Cue.Certificates (46s)
+✔ [2770/2793] Built Cue.Velocity (26s)
+✔ [2771/2797] Built Cue.TorusIntegral (25s)
+✔ [2772/2797] Built Cue.FieldAlgebra (28s)
+✔ [2791/2828] Built Cue.Gauge (15s)
+✔ [2796/2828] Built Cue.FieldBridge (21s)
+✔ [2797/2828] Built Cue.Cube (21s)
+✔ [2799/2828] Built Cue.Laurent (21s)
+✔ [2800/2828] Built Cue.WeakParts (22s)
+✔ [2804/2833] Built Cue.EulerJet (15s)
+✔ [2807/2833] Built Cue.Haar (24s)
+✔ [2809/2838] Built Cue.Angular (27s)
+✔ [2810/2842] Built Cue.LogGauge (22s)
+✔ [2811/2842] Built Cue.RemoveFactor (17s)
+✔ [2814/2861] Built Cue.Physical (14s)
+✔ [2821/2868] Built Cue.Endpoint (10s)
+✔ [2824/2872] Built Cue.Flux (10s)
+✔ [2825/2872] Built Cue.Glue (10s)
+✔ [2829/2874] Built Cue.Resolved (14s)
+✔ [2830/2875] Built Cue.Density (14s)
+✔ [2831/2875] Built Cue.CommonDen (12s)
+✔ [2834/2886] Built Cue.PairNextAE (10s)
+✔ [2836/2895] Built Cue.Stokes (10s)
+✔ [2837/2901] Built Cue.Landau (11s)
+✔ [2843/2908] Built Cue.PowerDen (9.5s)
+✔ [2845/2911] Built Cue.MellinGamma (12s)
+✔ [2848/2911] Built Cue.WeylWords (11s)
+✔ [2851/2928] Built Cue.Outer (11s)
+✔ [2852/2929] Built Cue.WeylModel (8.8s)
+✔ [2853/2929] Built Cue.AngleRank (9.9s)
+✔ [2855/2931] Built Cue.Exterior (13s)
+✔ [2857/2931] Built Cue.WeylZero (10s)
+✔ [2862/2932] Built Cue.AngleSmooth (10s)
+✔ [2863/2933] Built Cue.Equation (9.9s)
+✔ [2865/2933] Built Cue.UnitaryBase (10s)
+✔ [2868/2936] Built Cue.AngleCubic (11s)
+✔ [2870/2936] Built Cue.WeakGauge (9.8s)
+✔ [2871/2937] Built Cue.DownField (11s)
+✔ [2872/2937] Built Cue.UnitaryRotation (15s)
+✔ [2874/2937] Built Cue.UnitaryPolynomial (10s)
+✔ [2878/2937] Built Cue.Lebesgue (10s)
+✔ [2879/2939] Built Cue.DownFlux (11s)
+✔ [2880/2940] Built Cue.WeylCoordinates (9.6s)
+✔ [2882/2940] Built Cue.WeylPolynomial (8.2s)
+✔ [2884/2940] Built Cue.UnitaryPhase (10s)
+✔ [2886/2943] Built Cue.UnitaryContractions (9.1s)
+✔ [2888/2943] Built Cue.TestFamily (9.8s)
+✔ [2891/2944] Built Cue.Lowering (11s)
+✔ [2900/2957] Built Cue.WeylDirections (10s)
+✔ [2902/2957] Built Cue.UnitaryIBP (10s)
+✔ [2904/2957] Built Cue.Continuation (9.7s)
+✔ [2907/2958] Built Cue.WeylJets (10s)
+✔ [2908/2958] Built Cue.DualPoly (11s)
+✔ [2911/2958] Built Cue.UnitaryLaw (9.8s)
+✔ [2912/2958] Built Cue.TestSpace (10s)
+✔ [2913/2958] Built Cue.ExactPole (9.4s)
+✔ [2914/2961] Built Cue.WeylSub (10s)
+✔ [2915/2962] Built Cue.WeylDrift (10s)
+✔ [2916/2962] Built Cue.ShiftTests (10s)
+✔ [2919/2962] Built Cue.WeylIBP (9.9s)
+✔ [2920/2964] Built Cue.FiniteTest (10s)
+✔ [2922/2967] Built Cue.WeakShift (12s)
+✔ [2924/2967] Built Cue.WeylNormalization (11s)
+✔ [2927/2967] Built Cue.UniformTest (9.6s)
+✔ [2930/2975] Built Cue.WeylMeasure (10s)
+✔ [2942/2997] Built Cue.UniformWeight (10s)
+✔ [2952/3017] Built Cue.AngleZero (8.9s)
+✔ [2953/3017] Built Cue.AngleField (9.2s)
+✔ [2956/3019] Built Cue.BasisLandau (10s)
+✔ [2957/3022] Built Cue.AnglePower (10s)
+✔ [2960/3022] Built Cue.OrdBase (8.2s)
+✔ [2961/3022] Built Cue.AngleShift (10s)
+✔ [2962/3022] Built Cue.Integer (10s)
+✔ [2963/3022] Built Cue.OrdStir (8.3s)
+✔ [2966/3024] Built Cue.AngleJet (8.9s)
+✔ [2968/3024] Built Cue.Results (9.5s)
+✔ [2971/3024] Built Cue.AngleInitial (11s)
+✔ [2972/3026] Built Cue.MellinTransform (12s)
+✔ [2973/3027] Built Cue.OrdEuler (11s)
+✔ [2975/3037] Built Cue.AngleEntire (11s)
+✔ [2976/3040] Built Cue.Chord (11s)
+✔ [2977/3040] Built Cue.MellinFirst (12s)
+✔ [2978/3042] Built Cue.Transverse (15s)
+✔ [2980/3045] Built Cue.Faces (20s)
+✔ [2981/3045] Built Cue.AngleRecover (18s)
+✔ [2983/3052] Built Cue.Frobenius (10s)
+✔ [2985/3067] Built Cue.AnglePoles (10s)
+✔ [2986/3067] Built Cue.OriginData (8.3s)
+✔ [2987/3067] Built Cue.Connection (10s)
+✔ [2990/3069] Built Cue.OriginLead (10s)
+✔ [2991/3070] Built Cue.Strip (9.9s)
+✔ [2995/3072] Built Cue.DescentData (202s)
+✔ [3000/3078] Built Cue.Models (11s)
+✔ [3005/3085] Built Cue.ShiftIdentity (11s)
+✔ [3007/3085] Built Cue.ResidueWindow (10s)
+✔ [3012/3085] Built Cue.SharpData (11s)
+✔ [3013/3085] Built Cue.ResidueAvoid (10s)
+✔ [3016/3085] Built Cue.SharpShift (10s)
+✔ [3017/3085] Built Cue.ResidueTerms (9.8s)
+✔ [3018/3085] Built Cue.WeylLaws (8.7s)
+✔ [3020/3085] Built Cue.ResiduePhysical (9.0s)
+✔ [3021/3085] Built Cue.SharpRec (10s)
+✔ [3022/3085] Built Cue.MatrixWeyl (9.6s)
+✔ [3023/3085] Built Cue.OrdFinal (9.3s)
+✔ [3024/3085] Built Cue.SharpPoles (9.0s)
+✔ [3025/3085] Built Cue.HaarZeros (9.9s)
+✔ [3026/3085] Built Cue.Bernstein (8.0s)
+✔ [3027/3085] Built Cue.Distribution (10s)
+✔ [3028/3085] Built Cue.LogPeriod (10s)
+✔ [3029/3085] Built Cue.HalfLine (9.7s)
+✔ [3030/3085] Built Cue.WeylBox (10s)
+✔ [3031/3085] Built Cue.WeylStrip (9.6s)
+✔ [3032/3085] Built Cue.DistributionTests (11s)
+✔ [3033/3085] Built Cue.WeylAE (9.5s)
+✔ [3034/3085] Built Cue.DistributionDisk (10s)
+✔ [3035/3085] Built Cue.AnglePhysical (9.9s)
+✔ [3036/3085] Built Cue.DistributionDivision (10s)
+✔ [3037/3085] Built Cue.DistributionTaylor (10s)
+✔ [3038/3085] Built Cue.AngleRegional (9.7s)
+✔ [3039/3085] Built Cue.DistributionStrong (11s)
+✔ [3040/3085] Built Cue.InteriorEquation (8.9s)
+✔ [3041/3085] Built Cue.DistributionOrder (8.6s)
+✔ [3042/3085] Built Cue.JetSlope (10s)
+✔ [3043/3085] Built Cue.InteriorDistribution (11s)
+✔ [3044/3085] Built Cue.OriginEven (11s)
+✔ [3045/3085] Built Cue.DistributionGerm (10s)
+✔ [3046/3085] Built Cue.JetDivision (9.7s)
+✔ [3047/3085] Built Cue.OriginRadial (10s)
+✔ [3048/3085] Built Cue.InteriorJets (11s)
+✔ [3049/3085] Built Cue.OriginNormal (10s)
+✔ [3050/3085] Built Cue.DistributionAxis (24s)
+✔ [3051/3085] Built Cue.OriginPrimitive (10s)
+✔ [3052/3085] Built Cue.OriginEuler (10s)
+✔ [3053/3085] Built Cue.OriginTaylor (10s)
+✔ [3054/3085] Built Cue.DistributionPoles (9.5s)
+✔ [3055/3085] Built Cue.SmoothTesting (9.9s)
+✔ [3056/3085] Built Cue.OriginRecurrence (9.0s)
+✔ [3057/3085] Built Cue.OriginFlat (9.5s)
+✔ [3058/3085] Built Cue.DistributionVarying (10s)
+✔ [3059/3085] Built Cue.OriginMajorant (9.8s)
+✔ [3060/3085] Built Cue.DistributionCut (9.2s)
+✔ [3061/3085] Built Cue.OriginDisk (9.0s)
+✔ [3062/3085] Built Cue.DistributionEquation (8.1s)
+✔ [3063/3085] Built Cue.OriginPair (12s)
+✔ [3064/3085] Built Cue.InversionTest (10s)
+✔ [3065/3085] Built Cue.DistributionUnique (10s)
+✔ [3066/3085] Built Cue.OriginSeries (10s)
+✔ [3067/3085] Built Cue.InversionWeight (10s)
+✔ [3068/3085] Built Cue.InversionJets (11s)
+✔ [3069/3085] Built Cue.OriginResidual (9.2s)
+✔ [3070/3085] Built Cue.InversionAnalytic (9.6s)
+✔ [3071/3085] Built Cue.OriginIdentity (9.4s)
+✔ [3072/3085] Built Cue.InversionLaurent (9.2s)
+✔ [3073/3085] Built Cue.OriginGerm (9.3s)
+✔ [3074/3085] Built Cue.InversionDual (9.1s)
+✔ [3075/3085] Built Cue.InversionMeasure (9.9s)
+✔ [3076/3085] Built Cue.DistributionBoth (10s)
+✔ [3077/3085] Built Cue.EulerReal (10s)
+✔ [3078/3085] Built Cue.HaarClassical (9.4s)
+✔ [3079/3085] Built Cue.InteriorLaurent (9.6s)
+✔ [3080/3085] Built Cue.InteriorPairing (9.6s)
+✔ [3081/3085] Built Cue.InteriorRestriction (10s)
+✔ [3082/3085] Built Cue.ExteriorDensity (10s)
+✔ [3083/3085] Built Cue.InteriorSpecialize (9.3s)
+✔ [3084/3085] Built Cue.InteriorCertificate (10s)
+✔ [3085/3085] Built Cue.Theorem31 (9.6s)
+Build completed successfully (3085 jobs).
+
+lake build
+✔ [2828/2914] Built Cue.Identity (8.3s)
+✔ [2843/2916] Built Cue.Charts (10s)
+✔ [2866/3043] Built Cue.CayleyWeyl (11s)
+✔ [2870/3071] Built Cue.TripleCone (10s)
+✔ [2877/3071] Built Cue.FirstBound (11s)
+✔ [2880/3071] Built Cue.PairChart (15s)
+✔ [2884/3071] Built Cue.ResidueNormalized (14s)
+✔ [2887/3071] Built Cue.ConeBounds (17s)
+✔ [2889/3119] Built Cue.FirstLimit (11s)
+✔ [2895/3119] Built Cue.PairWeight (10s)
+✔ [2897/3119] Built Cue.ResidueParameter (13s)
+✔ [2899/3119] Built Cue.ConeInner (13s)
+✔ [2900/3119] Built Cue.SeriesStrip (8.8s)
+✔ [2902/3123] Built Cue.MixedTaylor (12s)
+✔ [2905/3124] Built Cue.PairSmooth (10s)
+✔ [2907/3124] Built Cue.InnerTaylor (9.8s)
+✔ [2914/3240] Built Cue.OuterFaces (12s)
+✔ [2920/3240] Built Cue.PairScaled (10s)
+✔ [2922/3240] Built Cue.OuterAsymptotic (11s)
+✔ [2926/3259] Built Cue.VerticalPeriod (8.8s)
+✔ [2927/3259] Built Cue.VerticalBeta (10s)
+✔ [2928/3259] Built Cue.AbsoluteThirds (9.7s)
+✔ [2929/3259] Built Cue.ConeMajorant (36s)
+✔ [2930/3259] Built Cue.AbsoluteRadius (9.7s)
+✔ [2933/3259] Built Cue.PairNextDisk (9.0s)
+✔ [2934/3259] Built Cue.PairNext (10s)
+✔ [2936/3259] Built Cue.FirstCenter (10s)
+✔ [2938/3259] Built Cue.OuterRemainder (10s)
+✔ [2939/3259] Built Cue.VerticalLiouville (9.3s)
+✔ [2940/3259] Built Cue.VerticalScale (10s)
+✔ [2941/3259] Built Cue.ConeAmplitude (13s)
+✔ [2942/3259] Built Cue.AbsoluteBlend (11s)
+✔ [2943/3259] Built Cue.AbsoluteLine (11s)
+✔ [2944/3259] Built Cue.OrdLift (11s)
+✔ [2945/3259] Built Cue.PairNextChart (11s)
+✔ [2946/3259] Built Cue.OrdGrowthGeom (9.9s)
+✔ [2947/3259] Built Cue.SeriesLowerCore (12s)
+✔ [2949/3259] Built Cue.FirstAsymptotic (13s)
+✔ [2950/3259] Built Cue.ConeOuter (12s)
+✔ [2951/3259] Built Cue.VerticalSine (10s)
+✔ [2952/3261] Built Cue.OrdKernel (12s)
+✔ [2953/3261] Built Cue.AbsoluteMix (14s)
+✔ [2954/3261] Built Cue.InnerCenter (17s)
+✔ [2955/3261] Built Cue.PairNextJac (14s)
+✔ [2956/3261] Built Cue.OrdGrowthBounds (15s)
+✔ [2957/3261] Built Cue.SeriesLowerBox (13s)
+✔ [2958/3261] Built Cue.AbsoluteLinear (13s)
+✔ [2959/3261] Built Cue.ResidueOuter (12s)
+✔ [2960/3261] Built Cue.OrdJet (13s)
+✔ [2961/3261] Built Cue.VerticalExp (16s)
+✔ [2963/3261] Built Cue.OrdBoundary (13s)
+✔ [2964/3261] Built Cue.InnerSlope (12s)
+✔ [2965/3264] Built Cue.OrdGrowth (10s)
+✔ [2966/3264] Built Cue.PairNextTaylor (12s)
+✔ [2967/3267] Built Cue.AbsolutePlane (10s)
+✔ [2968/3268] Built Cue.SeriesLowerPair (12s)
+✔ [2970/3268] Built Cue.ResidueSequence (10s)
+✔ [2972/3268] Built Cue.OrdPrimitive (10s)
+✔ [2975/3268] Built Cue.PairNextMoment (11s)
+✔ [2976/3268] Built Cue.InnerFactor (13s)
+✔ [2978/3268] Built Cue.SeriesLower (10s)
+✔ [2980/3273] Built Cue.ResidueContinuation (9.2s)
+✔ [2981/3273] Built Cue.OrdIdentity (10s)
+✔ [2982/3273] Built Cue.PairNextExpansion (9.0s)
+✔ [2984/3277] Built Cue.InnerExpansion (11s)
+✔ [2986/3277] Built Cue.ResidueDirect (9.9s)
+✔ [2987/3278] Built Cue.OrdRegular (9.0s)
+✔ [2988/3280] Built Cue.PairNextPhysical (10s)
+✔ [2991/3280] Built Cue.InnerParameters (10s)
+✔ [2992/3280] Built Cue.InnerMajorant (12s)
+✔ [2993/3280] Built Cue.ResidueSampled (9.0s)
+✔ [2997/3280] Built Cue.PairNextAnalytic (10s)
+✔ [2999/3283] Built Cue.InnerUniform (10s)
+✔ [3000/3283] Built Cue.WeylCutoff (11s)
+✔ [3001/3284] Built Cue.PairNextK (10s)
+✔ [3007/3286] Built Cue.WallCut (10s)
+✔ [3008/3286] Built Cue.EdgeData (14s)
+✔ [3013/3288] Built Cue.WallMonotone (9.3s)
+✔ [3014/3291] Built Cue.InnerHolomorphic (34s)
+✔ [3015/3291] Built Cue.WallSmooth (10s)
+✔ [3017/3292] Built Cue.EdgeForm (9.7s)
+✔ [3020/3295] Built Cue.InnerAnalytic (9.6s)
+✔ [3021/3333] Built Cue.WallTrace (9.3s)
+✔ [3022/3333] Built Cue.WallPhysical (9.3s)
+✔ [3023/3333] Built Cue.EdgeSeq (9.6s)
+✔ [3028/3333] Built Cue.InnerCorner (10s)
+✔ [3030/3333] Built Cue.BasisZero (8.6s)
+✔ [3031/3333] Built Cue.WallPower (9.3s)
+✔ [3034/3359] Built Cue.EdgeTranspose (10s)
+✔ [3036/3359] Built Cue.MellinPositive (10s)
+✔ [3040/3360] Built Cue.WallResidual (11s)
+✔ [3043/3360] Built Cue.InnerCutoff (9.3s)
+✔ [3048/3364] Built Cue.WallJoined (9.2s)
+✔ [3050/3364] Built Cue.EdgeWeak (9.9s)
+✔ [3052/3367] Built Cue.IContBase (9.6s)
+✔ [3056/3367] Built Cue.WallCompare (12s)
+✔ [3057/3386] Built Cue.InnerPartition (10s)
+✔ [3063/3386] Built Cue.WallCenter (10s)
+✔ [3068/3386] Built Cue.EdgeRec (10s)
+✔ [3069/3387] Built Cue.IContSplit (10s)
+✔ [3073/3387] Built Cue.WallComplex (10s)
+✔ [3074/3387] Built Cue.InnerTail (10s)
+✔ [3080/3391] Built Cue.WallCayley (9.9s)
+✔ [3086/3392] Built Cue.EdgeMellin (11s)
+✔ [3094/3392] Built Cue.IContJet (10s)
+✔ [3095/3392] Built Cue.IContInterior (9.0s)
+✔ [3097/3392] Built Cue.WallPairLine (10s)
+✔ [3098/3393] Built Cue.MellinWall (10s)
+✔ [3103/3393] Built Cue.FirstWeight (10s)
+✔ [3104/3393] Built Cue.EdgeJoint (10s)
+✔ [3105/3393] Built Cue.EdgeFactors (10s)
+✔ [3106/3394] Built Cue.EdgeParams (10s)
+✔ [3111/3394] Built Cue.IContCoeff (10s)
+✔ [3112/3394] Built Cue.WallPairFold (10s)
+✔ [3114/3394] Built Cue.WallMean (9.6s)
+✔ [3115/3394] Built Cue.FirstAbel (9.8s)
+✔ [3120/3397] Built Cue.FirstMoment (12s)
+✔ [3121/3397] Built Cue.JetBase (11s)
+✔ [3122/3398] Built Cue.BasisLead (12s)
+✔ [3127/3398] Built Cue.EdgeResidue (11s)
+✔ [3128/3398] Built Cue.IContActual (11s)
+✔ [3129/3398] Built Cue.WallPair (9.3s)
+✔ [3131/3398] Built Cue.BasisRoots (11s)
+✔ [3132/3398] Built Cue.JetGrowth (10s)
+✔ [3137/3398] Built Cue.JetRoots (10s)
+✔ [3138/3398] Built Cue.JetPoly (9.1s)
+✔ [3139/3398] Built Cue.SeriesGrowth (9.8s)
+✔ [3140/3398] Built Cue.BasisLift (10s)
+✔ [3141/3398] Built Cue.FirstJoint (10s)
+✔ [3142/3398] Built Cue.WallZero (10s)
+✔ [3143/3400] Built Cue.VerticalTest (9.9s)
+✔ [3144/3400] Built Cue.VerticalDen (10s)
+✔ [3145/3400] Built Cue.SeriesJoint (10s)
+✔ [3146/3401] Built Cue.EdgeOrder (11s)
+✔ [3150/3401] Built Cue.IContNear (11s)
+✔ [3151/3401] Built Cue.WallDensities (11s)
+✔ [3152/3401] Built Cue.BasisCoordinates (9.4s)
+✔ [3154/3401] Built Cue.JetRec (10s)
+✔ [3155/3401] Built Cue.SeriesJets (11s)
+✔ [3157/3401] Built Cue.OrdPoint (10s)
+✔ [3158/3403] Built Cue.WallAbel (11s)
+✔ [3161/3403] Built Cue.FirstTransfer (11s)
+✔ [3162/3403] Built Cue.VerticalShift (10s)
+✔ [3163/3403] Built Cue.SeriesBound (9.7s)
+✔ [3164/3403] Built Cue.EdgeSimple (15s)
+✔ [3165/3404] Built Cue.WallMaps (10s)
+✔ [3166/3404] Built Cue.IContExpansion (10s)
+✔ [3168/3404] Built Cue.BasisSpan (9.8s)
+✔ [3170/3404] Built Cue.JetFinal (9.8s)
+✔ [3171/3404] Built Cue.SeriesEquation (10s)
+✔ [3172/3404] Built Cue.WallBoundary (10s)
+✔ [3173/3404] Built Cue.WallRate (10s)
+✔ [3174/3404] Built Cue.FirstNonzero (10s)
+✔ [3175/3404] Built Cue.VerticalNumerator (10s)
+✔ [3176/3404] Built Cue.EdgeShift (10s)
+✔ [3177/3404] Built Cue.SeriesFactor (10s)
+✔ [3180/3405] Built Cue.SeriesTaylor (11s)
+✔ [3181/3405] Built Cue.IContDecomp (11s)
+✔ [3182/3405] Built Cue.IContDomain (10s)
+✔ [3183/3405] Built Cue.EdgeCharts (10s)
+✔ [3184/3405] Built Cue.SeriesSolution (10s)
+✔ [3185/3405] Built Cue.OrdGlueIntegrable (10s)
+✔ [3186/3405] Built Cue.WallSharp (9.9s)
+✔ [3188/3405] Built Cue.WallDifference (11s)
+✔ [3189/3405] Built Cue.AbsoluteAnchor (9.8s)
+✔ [3190/3405] Built Cue.EdgeSeries (9.6s)
+✔ [3191/3405] Built Cue.IContIdentify (9.9s)
+✔ [3192/3405] Built Cue.VerticalGrowth (11s)
+✔ [3193/3407] Built Cue.EdgeRatios (9.4s)
+✔ [3194/3412] Built Cue.BasisModes (9.7s)
+✔ [3195/3412] Built Cue.WallDerivative (10s)
+✔ [3196/3418] Built Cue.IContGlobal (9.3s)
+✔ [3200/3418] Built Cue.WallInside (9.6s)
+✔ [3204/3423] Built Cue.LimitGrowth (11s)
+✔ [3314/3521] Built Cue.EdgeResonance (9.9s)
+✔ [3315/3521] Built Cue.EdgeProjection (10s)
+✔ [3316/3521] Built Cue.IContMeas (10s)
+✔ [3317/3521] Built Cue.WallAverage (10s)
+✔ [3318/3521] Built Cue.SeriesPhysical (11s)
+✔ [3319/3521] Built Cue.BasisPhysical (12s)
+✔ [3320/3521] Built Cue.IContClear (12s)
+✔ [3321/3521] Built Cue.BasisMoment (13s)
+✔ [3322/3521] Built Cue.OrdGlueJet (14s)
+✔ [3323/3521] Built Cue.SeriesSeed (15s)
+✔ [3324/3521] Built Cue.OrdGlueBounds (14s)
+✔ [3325/3521] Built Cue.IContControl (15s)
+✔ [3326/3521] Built Cue.IContIntegral (13s)
+✔ [3327/3521] Built Cue.PrincipalPart (15s)
+✔ [3328/3521] Built Cue.SeriesMatch (15s)
+✔ [3329/3521] Built Cue.OrdGlueTail (15s)
+✔ [3330/3521] Built Cue.PrincipalCharts (11s)
+✔ [3331/3521] Built Cue.SeriesMatchAll (11s)
+✔ [3332/3521] Built Cue.IContCorner (13s)
+✔ [3333/3521] Built Cue.OrdGlue (10s)
+✔ [3334/3521] Built Cue.PositiveStrip (11s)
+✔ [3335/3521] Built Cue.SeriesSamples (11s)
+✔ [3336/3521] Built Cue.IContResult (11s)
+✔ [3337/3521] Built Cue.OrdGlueSeries (10s)
+✔ [3338/3521] Built Cue.SeriesTranslate (10s)
+✔ [3339/3521] Built Cue.PositiveMellin (11s)
+✔ [3340/3521] Built Cue.JetInnerAngular (10s)
+✔ [3341/3521] Built Cue.OrdGlueValue (10s)
+✔ [3342/3521] Built Cue.SeriesLadder (10s)
+✔ [3343/3521] Built Cue.PositiveDiverge (10s)
+✔ [3344/3521] Built Cue.JetInnerFactor (10s)
+✔ [3345/3521] Built Cue.OrdGlueFull (10s)
+✔ [3346/3521] Built Cue.StepRate (9.6s)
+✔ [3347/3521] Built Cue.StepUniform (10s)
+✔ [3348/3521] Built Cue.StepTaylor (10s)
+✔ [3349/3521] Built Cue.PositivePole (12s)
+✔ [3350/3521] Built Cue.JetInnerResidue (10s)
+✔ [3351/3521] Built Cue.JetInnerWeight (11s)
+✔ [3352/3521] Built Cue.VerticalGamma (11s)
+✔ [3353/3521] Built Cue.StepTable (12s)
+✔ [3354/3521] Built Cue.StepMode (12s)
+✔ [3355/3521] Built Cue.JetInnerFrozen (12s)
+✔ [3356/3521] Built Cue.PositiveGerm (15s)
+✔ [3357/3521] Built Cue.StepRaw (14s)
+✔ [3358/3521] Built Cue.StepSimple (14s)
+✔ [3359/3521] Built Cue.JetInnerDifference (16s)
+✔ [3360/3521] Built Cue.PrincipalRatios (13s)
+✔ [3361/3521] Built Cue.JetInnerNear (17s)
+✔ [3362/3521] Built Cue.LimitWall (18s)
+✔ [3363/3521] Built Cue.StepEuler (17s)
+✔ [3364/3521] Built Cue.PrincipalFinal (15s)
+✔ [3365/3521] Built Cue.StepExpansion (16s)
+✔ [3366/3521] Built Cue.JetInnerAverage (17s)
+✔ [3367/3521] Built Cue.JetInnerFar (14s)
+✔ [3368/3521] Built Cue.LimitJoint (12s)
+✔ [3369/3521] Built Cue.CrossBasic (10s)
+✔ [3370/3521] Built Cue.StepJet (11s)
+✔ [3371/3521] Built Cue.JetInnerAverageNear (10s)
+✔ [3372/3521] Built Cue.StepPoly (13s)
+✔ [3373/3521] Built Cue.JetInnerControl (9.7s)
+✔ [3374/3521] Built Cue.LimitPole (10s)
+✔ [3375/3521] Built Cue.StepFourth (9.7s)
+✔ [3376/3521] Built Cue.CrossCircle (10s)
+✔ [3377/3521] Built Cue.CrossDen (10s)
+✔ [3378/3521] Built Cue.StepSymbol (14s)
+✔ [3379/3521] Built Cue.JetInnerIntegral (9.6s)
+✔ [3380/3521] Built Cue.JetInnerAverageFar (10s)
+✔ [3381/3521] Built Cue.LimitFill (10s)
+✔ [3382/3521] Built Cue.CrossCompare (10s)
+✔ [3383/3521] Built Cue.CrossRows (10s)
+✔ [3384/3521] Built Cue.CrossNatural (11s)
+✔ [3385/3521] Built Cue.StepRows (11s)
+✔ [3386/3521] Built Cue.CrossMoving (10s)
+✔ [3387/3521] Built Cue.JetInnerPair (11s)
+✔ [3388/3521] Built Cue.StepAlgebra (11s)
+✔ [3389/3521] Built Cue.StepSystem (11s)
+✔ [3390/3521] Built Cue.CrossCot (10s)
+✔ [3391/3521] Built Cue.CrossParam (11s)
+✔ [3392/3521] Built Cue.JetInnerMatched (10s)
+✔ [3393/3521] Built Cue.StepProjection (10s)
+✔ [3394/3521] Built Cue.CrossPair (10s)
+✔ [3395/3521] Built Cue.CrossCenter (9.9s)
+✔ [3396/3521] Built Cue.JetInnerWall (11s)
+✔ [3397/3521] Built Cue.StepFinal (10s)
+✔ [3398/3521] Built Cue.LimitDouble (10s)
+✔ [3399/3521] Built Cue.CrossNatPole (10s)
+✔ [3400/3521] Built Cue.JetInnerFinal (9.8s)
+✔ [3401/3521] Built Cue.CrossThird (13s)
+✔ [3402/3521] Built Cue.LimitPeriodic (13s)
+✔ [3403/3521] Built Cue.CrossHalf (13s)
+✔ [3404/3521] Built Cue.VerticalTransportStrip (13s)
+✔ [3405/3521] Built Cue.CrossZero (12s)
+✔ [3406/3521] Built Cue.LimitPair (10s)
+✔ [3407/3521] Built Cue.PrincipalPair (11s)
+✔ [3408/3521] Built Cue.LastRows (11s)
+✔ [3409/3521] Built Cue.LimitOther (11s)
+✔ [3410/3521] Built Cue.JetInnerSecond (12s)
+✔ [3411/3521] Built Cue.VerticalTransportStart (10s)
+✔ [3412/3521] Built Cue.LastCenter (9.8s)
+✔ [3413/3521] Built Cue.CrossStrip (10s)
+✔ [3414/3521] Built Cue.CrossSum (10s)
+✔ [3415/3521] Built Cue.LastDisk (10s)
+✔ [3416/3521] Built Cue.NoZeroTrig (10s)
+✔ [3417/3521] Built Cue.VerticalTransportStep (10s)
+✔ [3418/3521] Built Cue.CrossRadial (10s)
+✔ [3419/3521] Built Cue.LastZeroDisk (10s)
+✔ [3420/3521] Built Cue.JetInnerDyadic (13s)
+✔ [3421/3521] Built Cue.NoZeroTrigBound (10s)
+✔ [3422/3521] Built Cue.NoZeroOrd (10s)
+✔ [3423/3521] Built Cue.VerticalTransport (11s)
+✔ [3424/3521] Built Cue.LastZeroBound (11s)
+✔ [3425/3521] Built Cue.JetInnerRadial (12s)
+✔ [3426/3521] Built Cue.LastCross (10s)
+✔ [3427/3521] Built Cue.NoZeroPole (11s)
+✔ [3428/3521] Built Cue.LastStrip (11s)
+✔ [3429/3521] Built Cue.LastZeroLimit (10s)
+✔ [3430/3521] Built Cue.JetInnerSolve (10s)
+✔ [3431/3521] Built Cue.LastQuarter (10s)
+✔ [3432/3521] Built Cue.LastZero (10s)
+✔ [3433/3521] Built Cue.NoZeroTriple (11s)
+✔ [3434/3521] Built Cue.JetInnerTriple (10s)
+✔ [3435/3521] Built Cue.PrincipalLocal (34s)
+✔ [3436/3521] Built Cue.LimitStrip (38s)
+✔ [3437/3521] Built Cue.CompleteRatios (52s)
+✔ [3438/3521] Built Cue.NoZeroStart (44s)
+✔ [3439/3521] Built Cue.NoZeroFinal (47s)
+✔ [3440/3521] Built Cue.NoZeroClear (51s)
+✔ [3441/3521] Built Cue.NoZeroStrip (45s)
+✔ [3442/3521] Built Cue.UnitConnection (12s)
+✔ [3443/3521] Built Cue.AbsoluteGamma (27s)
+✔ [3444/3521] Built Cue.AbsoluteMultiply (10s)
+✔ [3445/3521] Built Cue.AbsoluteForm (10s)
+✔ [3446/3521] Built Cue.AbsoluteReflect (9.1s)
+✔ [3447/3521] Built Cue.AbsoluteSpecial (9.5s)
+✔ [3448/3521] Built Cue.AbsoluteValues (15s)
+✔ [3449/3521] Built Cue.AbsolutePositive (27s)
+✔ [3450/3521] Built Cue.AbsoluteScale (12s)
+✔ [3451/3521] Built Cue.AbsoluteBridge (8.0s)
+✔ [3452/3521] Built Cue.AbsoluteMeet (10s)
+✔ [3453/3521] Built Cue.AbsoluteCollision (8.8s)
+✔ [3454/3521] Built Cue.AbsoluteFix (7.8s)
+✔ [3455/3521] Built Cue.AbsoluteRatio (10s)
+✔ [3456/3521] Built Cue.AbsoluteSecond (10s)
+✔ [3457/3521] Built Cue.AbsoluteBeta (10s)
+✔ [3458/3521] Built Cue.AbsoluteRational (11s)
+✔ [3459/3521] Built Cue.AbsoluteFirst (9.4s)
+✔ [3460/3521] Built Cue.AbsoluteModels (21s)
+✔ [3461/3521] Built Cue.CompleteAbsolute (7.8s)
+✔ [3462/3521] Built Cue.AbsoluteCharts (9.1s)
+✔ [3463/3521] Built Cue.ExteriorStrip (9.3s)
+✔ [3464/3521] Built Cue.AbsoluteLocal (9.4s)
+✔ [3465/3521] Built Cue.ExteriorTransfer (10s)
+✔ [3466/3521] Built Cue.AbsoluteJoined (8.0s)
+✔ [3467/3521] Built Cue.ExteriorGerm (10s)
+✔ [3468/3521] Built Cue.ExteriorMellin (10s)
+✔ [3469/3521] Built Cue.ExteriorIdentification (10s)
+✔ [3470/3521] Built Cue.ExteriorSeries (8.8s)
+✔ [3471/3521] Built Cue.ExteriorFinal (9.2s)
+✔ [3472/3521] Built Cue.ExteriorContinuation (7.9s)
+✔ [3473/3521] Built Cue.ExteriorLaurent (35s)
+✔ [3474/3521] Built Cue.ExteriorReciprocal (127s)
+✔ [3475/3521] Built Cue.ExteriorOrders (38s)
+✔ [3476/3521] Built Cue.ExteriorLimits (24s)
+✔ [3477/3521] Built Cue.ExteriorSimple (9.8s)
+✔ [3478/3521] Built Cue.ExteriorCancellation (10s)
+✔ [3479/3521] Built Cue.ExteriorRemovable (11s)
+✔ [3480/3521] Built Cue.AbsolutePhysical (8.0s)
+✔ [3481/3521] Built Cue.AbsoluteConnection (9.1s)
+✔ [3482/3521] Built Cue.AbsoluteInterval (10s)
+✔ [3483/3521] Built Cue.AbsoluteDominant (9.9s)
+✔ [3484/3521] Built Cue.ExteriorTests (8.5s)
+✔ [3485/3521] Built Cue.ExteriorMonic (8.8s)
+✔ [3486/3521] Built Cue.ExteriorEstimate (8.8s)
+✔ [3487/3521] Built Cue.AbsoluteBounds (9.0s)
+✔ [3488/3521] Built Cue.ExteriorCircle (9.0s)
+✔ [3489/3521] Built Cue.AbsoluteNormal (10s)
+✔ [3490/3521] Built Cue.ExteriorMeanZero (8.0s)
+✔ [3491/3521] Built Cue.ExteriorAverage (9.0s)
+✔ [3492/3521] Built Cue.AbsoluteLeading (8.8s)
+✔ [3493/3521] Built Cue.ExteriorAtlas (8.2s)
+✔ [3494/3521] Built Cue.AbsoluteDecay (8.8s)
+✔ [3495/3521] Built Cue.ExteriorRaw (10s)
+✔ [3496/3521] Built Cue.AbsoluteJensen (10s)
+✔ [3497/3521] Built Cue.AbsoluteEdges (11s)
+✔ [3498/3521] Built Cue.ExteriorSeparate (10s)
+✔ [3499/3521] Built Cue.AbsoluteTelescope (8.7s)
+✔ [3500/3521] Built Cue.AbsoluteGrowth (9.7s)
+✔ [3501/3521] Built Cue.ExteriorClearing (9.0s)
+✔ [3502/3521] Built Cue.AbsoluteCoalesce (9.3s)
+✔ [3503/3521] Built Cue.ExteriorSpectrum (9.7s)
+✔ [3504/3521] Built Cue.AbsoluteQuarter (9.0s)
+✔ [3505/3521] Built Cue.ExteriorPrincipal (9.1s)
+✔ [3506/3521] Built Cue.AbsoluteTransitions (9.4s)
+✔ [3507/3521] Built Cue.AbsoluteRates (10s)
+✔ [3508/3521] Built Cue.ExteriorPoles (8.6s)
+✔ [3509/3521] Built Cue.AbsoluteLog (8.9s)
+✔ [3510/3521] Built Cue.AbsoluteLaurent (9.3s)
+✔ [3511/3521] Built Cue.ExteriorTaylor (8.5s)
+✔ [3512/3521] Built Cue.AbsoluteLogModel (9.7s)
+✔ [3513/3521] Built Cue.ExteriorStatic (8.6s)
+✔ [3514/3521] Built Cue.AbsoluteDouble (9.3s)
+✔ [3515/3521] Built Cue.ExteriorMaximum (8.5s)
+✔ [3516/3521] Built Cue.AbsoluteFinite (35s)
+✔ [3517/3521] Built Cue.ExteriorMeeting (146s)
+✔ [3518/3521] Built Cue.ExteriorMerged (10s)
+✔ [3519/3521] Built Cue.ExteriorCertificate (8.8s)
+✔ [3520/3521] Built Cue (8.0s)
+Build completed successfully (3521 jobs).
 
 Kernel recheck with imports (exit 0)
 ------------------------------------
-PASS: checked 5981 proof expressions in 468 project modules, including 24 direct uses of Lean.ofReduceBool.
+PASS: checked 7153 proof expressions in 556 project modules, including 24 direct uses of Lean.ofReduceBool.
 
 Module replay with imports (exit 0)
 ------------------------------------
-replaying Cue.SeriesSolution
-replaying Cue.NoZeroFinal
-replaying Cue.JetRoots
-replaying Cue.JetRec
-replaying Cue.JetPoly
-replaying Cue.JetGrowth
-replaying Cue.JetFinal
-replaying Cue.FirstJoint
-replaying Cue.ExteriorTransfer
-replaying Cue.ExteriorStrip
-replaying Cue.ExteriorSimple
-replaying Cue.ExteriorSeries
-replaying Cue.ExteriorRemovable
-replaying Cue.ExteriorReciprocal
-replaying Cue.ExteriorOrders
-replaying Cue.ExteriorMellin
-replaying Cue.ExteriorLimits
-replaying Cue.ExteriorLaurent
-replaying Cue.ExteriorIdentification
-replaying Cue.ExteriorGerm
-replaying Cue.ExteriorFinal
-replaying Cue.ExteriorContinuation
-replaying Cue.ExteriorCancellation
-replaying Cue.EdgeFactors
-replaying Cue.CompleteAbsolute
-replaying Cue.BasisRoots
-replaying Cue.BasisModes
-replaying Cue.BasisLead
-replaying Cue.AbsoluteValues
-replaying Cue.AbsoluteTransitions
-replaying Cue.AbsoluteThirds
-replaying Cue.AbsoluteTelescope
-replaying Cue.AbsoluteSpecial
-replaying Cue.AbsoluteSecond
-replaying Cue.AbsoluteScale
-replaying Cue.AbsoluteReflect
-replaying Cue.AbsoluteRational
-replaying Cue.AbsoluteRatio
-replaying Cue.AbsoluteRadius
-replaying Cue.AbsoluteQuarter
-replaying Cue.AbsolutePositive
-replaying Cue.AbsolutePlane
-replaying Cue.AbsolutePhysical
-replaying Cue.AbsoluteNormal
-replaying Cue.AbsoluteMultiply
-replaying Cue.AbsoluteModels
-replaying Cue.AbsoluteMix
-replaying Cue.AbsoluteMeet
-replaying Cue.AbsoluteLogModel
-replaying Cue.AbsoluteLog
-replaying Cue.AbsoluteLocal
-replaying Cue.AbsoluteLinear
-replaying Cue.AbsoluteLine
-replaying Cue.AbsoluteLeading
-replaying Cue.AbsoluteJoined
-replaying Cue.AbsoluteJensen
-replaying Cue.AbsoluteGrowth
-replaying Cue.AbsoluteGamma
-replaying Cue.AbsoluteForm
-replaying Cue.AbsoluteFix
-replaying Cue.AbsoluteFirst
-replaying Cue.AbsoluteEdges
-replaying Cue.AbsoluteDouble
-replaying Cue.AbsoluteDominant
-replaying Cue.AbsoluteDecay
-replaying Cue.AbsoluteConnection
-replaying Cue.AbsoluteCollision
-replaying Cue.AbsoluteCoalesce
-replaying Cue.AbsoluteCharts
-replaying Cue.AbsoluteBridge
-replaying Cue.AbsoluteBounds
-replaying Cue.AbsoluteBlend
-replaying Cue.AbsoluteBeta
-replaying Cue.AbsoluteAnchor
-replaying Cue.ExteriorCertificate
-replaying Cue.ExteriorMaximum
-replaying Cue.ExteriorStatic
-replaying Cue.ExteriorTaylor
-replaying Cue.ExteriorMeanZero
-replaying Cue.ExteriorMerged
-replaying Cue.ExteriorMeeting
-replaying Cue.ExteriorPoles
-replaying Cue.ExteriorPrincipal
-replaying Cue.ExteriorSpectrum
-replaying Cue.ExteriorClearing
-replaying Cue.ExteriorSeparate
-replaying Cue.ExteriorRaw
-replaying Cue.ExteriorAtlas
-replaying Cue.ExteriorAverage
-replaying Cue.ExteriorCircle
-replaying Cue.ExteriorMonic
-replaying Cue.ExteriorEstimate
-replaying Cue.ExteriorTests
-replaying Cue.AbsoluteInterval
-replaying Cue.AbsoluteFinite
-replaying Cue.AbsoluteLaurent
-replaying Cue.AbsoluteRates
-replaying Cue.AbsoluteDouble
-replaying Cue.AbsoluteLog
-replaying Cue.AbsoluteCoalesce
+replaying Cue.WeylZero
+replaying Cue.WeylWords
+replaying Cue.WeylPolynomial
+replaying Cue.WeylNormalization
+replaying Cue.WeylModel
+replaying Cue.WeylMeasure
+replaying Cue.WeylLaws
+replaying Cue.WeylJets
+replaying Cue.WeylIBP
+replaying Cue.WeylDrift
+replaying Cue.WeylDirections
+replaying Cue.WeylCoordinates
+replaying Cue.UnitaryRotation
+replaying Cue.UnitaryPolynomial
+replaying Cue.UnitaryPhase
+replaying Cue.UnitaryLaw
+replaying Cue.UnitaryIBP
+replaying Cue.UnitaryContractions
+replaying Cue.UnitaryBase
+replaying Cue.Theorem31
+replaying Cue.TestFamily
+replaying Cue.SmoothTesting
+replaying Cue.OriginTaylor
+replaying Cue.OriginSeries
+replaying Cue.OriginResidual
+replaying Cue.OriginRecurrence
+replaying Cue.OriginRadial
+replaying Cue.OriginPrimitive
+replaying Cue.OriginPair
+replaying Cue.OriginNormal
+replaying Cue.OriginMajorant
+replaying Cue.OriginLead
+replaying Cue.OriginIdentity
+replaying Cue.OriginGerm
+replaying Cue.OriginFlat
+replaying Cue.OriginEven
+replaying Cue.OriginEuler
+replaying Cue.OriginDisk
+replaying Cue.OriginData
+replaying Cue.MatrixWeyl
+replaying Cue.JetSlope
+replaying Cue.JetDivision
+replaying Cue.InversionWeight
+replaying Cue.InversionTest
+replaying Cue.InversionMeasure
+replaying Cue.InversionLaurent
+replaying Cue.InversionJets
+replaying Cue.InversionDual
+replaying Cue.InversionAnalytic
+replaying Cue.InteriorSpecialize
+replaying Cue.InteriorRestriction
+replaying Cue.InteriorPairing
+replaying Cue.InteriorLaurent
+replaying Cue.InteriorJets
+replaying Cue.InteriorEquation
+replaying Cue.InteriorDistribution
+replaying Cue.InteriorCertificate
+replaying Cue.HaarZeros
+replaying Cue.HaarClassical
+replaying Cue.ExteriorDensity
+replaying Cue.EulerReal
+replaying Cue.DistributionVarying
+replaying Cue.DistributionUnique
+replaying Cue.DistributionTests
+replaying Cue.DistributionTaylor
+replaying Cue.DistributionStrong
+replaying Cue.DistributionPoles
+replaying Cue.DistributionOrder
+replaying Cue.DistributionGerm
+replaying Cue.DistributionEquation
+replaying Cue.DistributionDivision
+replaying Cue.DistributionDisk
+replaying Cue.DistributionCut
+replaying Cue.DistributionBoth
+replaying Cue.DistributionAxis
+replaying Cue.BasisZero
+replaying Cue.AngleZero
+replaying Cue.AngleSmooth
+replaying Cue.AngleShift
+replaying Cue.AngleRegional
+replaying Cue.AngleRecover
+replaying Cue.AngleRank
+replaying Cue.AnglePower
+replaying Cue.AnglePoles
+replaying Cue.AnglePhysical
+replaying Cue.AngleJet
+replaying Cue.AngleInitial
+replaying Cue.AngleField
+replaying Cue.AngleEntire
+replaying Cue.AngleCubic
 
-Dependency-ordered module replay from the final build (exit 0)
---------------------------------------------------------------
+Dependency-ordered module replay from the full build (exit 0)
+-------------------------------------------------------------
 Native modules (24 checks) #[Cue.Certificates, Cue.FieldAlgebra, Cue.DownField, Cue.Lowering, Cue.DescentData, Cue.SharpData, Cue.EdgeData, Cue.StepPoly, Cue.StepSymbol]
-Level 0 passed. Modules 143, theorem entries 2206.
-Level 1 passed. Modules 26, theorem entries 397.
+Level 0 passed. Modules 158, theorem entries 2422.
+Level 1 passed. Modules 46, theorem entries 736.
 Level 2 passed. Modules 1, theorem entries 23.
 Level 3 passed. Modules 6, theorem entries 78.
 Level 4 passed. Modules 1, theorem entries 37.
-Level 5 passed. Modules 43, theorem entries 568.
+Level 5 passed. Modules 96, theorem entries 1185.
 Level 6 passed. Modules 149, theorem entries 1286.
 Level 8 passed. Modules 90, theorem entries 1172.
-PASS: replayed 459 modules outside the 9 native modules.
+PASS: replayed 547 modules outside the 9 native modules.
 
 Axiom audit and selected theorem statements (exit 0)
 ---------------------------------------------------
-2187 declarations: [propext, Quot.sound, Classical.choice]
-657 declarations: [propext, Quot.sound, Classical.choice, Lean.ofReduceBool, Lean.trustCompiler]
-PASS: 2187 kernel checks, 657 checks allowing native evaluation.
+2708 declarations: [propext, Quot.sound, Classical.choice]
+764 declarations: [propext, Quot.sound, Classical.choice, Lean.ofReduceBool, Lean.trustCompiler]
+PASS: 2708 kernel checks, 764 checks allowing native evaluation.
 def Cue.Results.RegularCase : ℂ → ℝ → Prop :=
 fun k t => 3 < k.re ∨ t < 0 ∨ ∃ n, k = ↑n
 Cue.Results.eq32 {k : ℂ} {t : ℝ} (h : Cue.Results.RegularCase k t) :
@@ -2565,6 +2728,414 @@ Cue.ExteriorCertificate.unit_interval (k : ℂ) :
  Lean.trustCompiler,
  Quot.sound]
 'Cue.AbsoluteFinite.all_three' depends on axioms: [propext,
+ Classical.choice,
+ Lean.ofReduceBool,
+ Lean.trustCompiler,
+ Quot.sound]
+def Cue.UnitaryPolynomial.Λ : ↥Cue.UnitaryBase.U → ℂ → ℂ :=
+fun A z => Matrix.det (1 - z • (↑A).conjTranspose)
+def Cue.UnitaryBase.μ : MeasureTheory.Measure ↥Cue.UnitaryBase.U :=
+MeasureTheory.Measure.haarMeasure Cue.UnitaryBase.whole
+def Cue.MatrixWeyl.moment : ℂ → ℝ → ℂ :=
+fun k s => ∫ (A : ↥Cue.UnitaryBase.U), ↑‖deriv (Cue.UnitaryPolynomial.Λ A) ↑√s‖ ^ (2 * k) ∂Cue.UnitaryBase.μ
+def Cue.MatrixWeyl.Converges : ℂ → ℝ → Prop :=
+fun k s => MeasureTheory.Integrable (fun A => ↑‖deriv (Cue.UnitaryPolynomial.Λ A) ↑√s‖ ^ (2 * k)) Cue.UnitaryBase.μ
+Cue.MatrixWeyl.norm_power (k z : ℂ) : ↑‖z‖ ^ (2 * k) = ↑(‖z‖ ^ 2) ^ k
+Cue.MatrixWeyl.law (z : ℂ) :
+  MeasureTheory.Measure.map (Cue.MatrixWeyl.R z) Cue.UnitaryBase.μ =
+    MeasureTheory.Measure.map (Cue.MatrixWeyl.S z) Cue.WeylMeasure.ν
+Cue.MatrixWeyl.integration (z : ℂ) {f : ℝ → ℂ} (hf : Measurable f) :
+  ∫ (A : ↥Cue.UnitaryBase.U), f (Cue.MatrixWeyl.R z A) ∂Cue.UnitaryBase.μ =
+    (6 * (2 * ↑Real.pi) ^ 3)⁻¹ *
+      ∫ (a : Cue.ZeroLocus.Angles) in Cue.Torus.cube, f (Cue.MatrixWeyl.S z a) * Cue.AngleCubic.mass (0, a)
+Cue.MatrixWeyl.convergence (k : ℂ) (s : ℝ) :
+  Cue.MatrixWeyl.Converges k s ↔
+    MeasureTheory.IntegrableOn (fun a => ↑(Cue.MatrixWeyl.S (↑√s) a) ^ k * Cue.AngleCubic.mass (0, a)) Cue.Torus.cube
+      MeasureTheory.volume
+Cue.MatrixWeyl.identity : Cue.MatrixWeyl.moment = Cue.Physical.original
+Cue.AngleZero.angular (z : ℂ) : ∀ᵐ (a : Cue.ZeroLocus.Angles), deriv (Cue.Physical.cubic a) z ≠ 0
+Cue.HaarZeros.convention (k z : ℂ) (f : ℝ → ℂ) (he : ∀ (t : ℝ), 0 < t → f t = ↑t ^ k) :
+  (MeasureTheory.Integrable (fun A => f (Cue.MatrixWeyl.R z A)) Cue.UnitaryBase.μ ↔
+      MeasureTheory.Integrable (fun A => ↑(Cue.MatrixWeyl.R z A) ^ k) Cue.UnitaryBase.μ) ∧
+    ∫ (A : ↥Cue.UnitaryBase.U), f (Cue.MatrixWeyl.R z A) ∂Cue.UnitaryBase.μ =
+      ∫ (A : ↥Cue.UnitaryBase.U), ↑(Cue.MatrixWeyl.R z A) ^ k ∂Cue.UnitaryBase.μ
+def Cue.DistributionAxis.axis : TopologicalSpace.Opens ℝ :=
+{ carrier := Set.Ioi 0, is_open' := Cue.DistributionAxis.axis._proof_1 }
+def Cue.DistributionTests.realTests : {Ω : TopologicalSpace.Opens ℝ} →
+  Cue.DistributionTests.Dual Ω → Distribution Ω ℂ ⊤ :=
+fun {Ω} F =>
+  (ContinuousLinearMap.toUniformConvergenceCLM (RingHom.id ℝ) ℂ {S | IsCompact S})
+    ((ContinuousLinearMap.restrictScalars ℝ F).comp Cue.DistributionTests.complexify)
+structure Cue.DistributionDisk.Disk {Ω : TopologicalSpace.Opens ℝ} (H : Cue.DistributionDisk.Family Ω) (a : ℂ) (r : ℝ) :
+  Prop
+number of parameters: 4
+fields:
+  Cue.DistributionDisk.Disk.pos : 0 < r
+  Cue.DistributionDisk.Disk.hol : ∀ (φ : Cue.DistributionTests.Tests Ω), AnalyticOnNhd ℂ (H φ) (Metric.closedBall a r)
+  Cue.DistributionDisk.Disk.add : ∀ (φ ψ : Cue.DistributionTests.Tests Ω),
+      ∀ z ∈ Metric.closedBall a r, H (φ + ψ) z = H φ z + H ψ z
+  Cue.DistributionDisk.Disk.scale : ∀ (c : ℂ) (φ : Cue.DistributionTests.Tests Ω),
+      ∀ z ∈ Metric.closedBall a r, H (c • φ) z = c * H φ z
+  Cue.DistributionDisk.Disk.bound : Cue.DistributionDisk.Uniform H (Metric.closedBall a r)
+constructor:
+  Cue.DistributionDisk.Disk.mk {Ω : TopologicalSpace.Opens ℝ} {H : Cue.DistributionDisk.Family Ω} {a : ℂ} {r : ℝ}
+    (pos : 0 < r) (hol : ∀ (φ : Cue.DistributionTests.Tests Ω), AnalyticOnNhd ℂ (H φ) (Metric.closedBall a r))
+    (add : ∀ (φ ψ : Cue.DistributionTests.Tests Ω), ∀ z ∈ Metric.closedBall a r, H (φ + ψ) z = H φ z + H ψ z)
+    (scale : ∀ (c : ℂ) (φ : Cue.DistributionTests.Tests Ω), ∀ z ∈ Metric.closedBall a r, H (c • φ) z = c * H φ z)
+    (bound : Cue.DistributionDisk.Uniform H (Metric.closedBall a r)) : Cue.DistributionDisk.Disk H a r
+structure Cue.DistributionOrder.Chart {Ω : TopologicalSpace.Opens ℝ} (F : Cue.DistributionDisk.Family Ω) (a : ℂ) (m : ℕ)
+  (H : Cue.DistributionDisk.Family Ω) (r : ℝ) : Prop
+number of parameters: 6
+fields:
+  Cue.DistributionOrder.Chart.disk : Cue.DistributionDisk.Disk H a r
+  Cue.DistributionOrder.Chart.clears : ∀ᶠ (z : ℂ) in nhdsWithin a {a}ᶜ,
+      ∀ (φ : Cue.DistributionTests.Tests Ω), H φ z = (z - a) ^ m * F φ z
+constructor:
+  Cue.DistributionOrder.Chart.mk {Ω : TopologicalSpace.Opens ℝ} {F : Cue.DistributionDisk.Family Ω} {a : ℂ} {m : ℕ}
+    {H : Cue.DistributionDisk.Family Ω} {r : ℝ} (disk : Cue.DistributionDisk.Disk H a r)
+    (clears : ∀ᶠ (z : ℂ) in nhdsWithin a {a}ᶜ, ∀ (φ : Cue.DistributionTests.Tests Ω), H φ z = (z - a) ^ m * F φ z) :
+    Cue.DistributionOrder.Chart F a m H r
+def Cue.DistributionOrder.Minimal : {Ω : TopologicalSpace.Opens ℝ} → Cue.DistributionDisk.Family Ω → ℂ → ℕ → Prop :=
+fun {Ω} F a m => Cue.DistributionOrder.Admits F a m ∧ ∀ (j : ℕ), Cue.DistributionOrder.Admits F a j → m ≤ j
+def Cue.DistributionUnique.HolomorphicAt : {Ω : TopologicalSpace.Opens ℝ} → (ℂ → Distribution Ω ℂ ⊤) → ℂ → Prop :=
+fun {Ω} Y a => ∃ r A, 0 < r ∧ A 0 = Y a ∧ ∀ z ∈ Metric.ball a r, HasSum (fun n => (z - a) ^ n • A n) (Y z)
+def Cue.DistributionUnique.Weak : {Ω : TopologicalSpace.Opens ℝ} → (ℂ → Distribution Ω ℂ ⊤) → Prop :=
+fun {Ω} Y =>
+  ∀ (a : ℂ),
+    ∃ m r L,
+      0 < r ∧
+        (∀ (φ : TestFunction Ω ℝ ⊤), AnalyticOnNhd ℂ (fun z => (L z) φ) (Metric.ball a r)) ∧
+          ∀ᶠ (z : ℂ) in nhdsWithin a {a}ᶜ, L z = (z - a) ^ m • Y z
+def Cue.DistributionGerm.Laurent : {Ω : TopologicalSpace.Opens ℝ} →
+  Cue.DistributionDisk.Family Ω → ℂ → ℕ → Cue.DistributionTests.Dual Ω → Prop :=
+fun {Ω} F a m L =>
+  ∃ ρ A,
+    0 < ρ ∧
+      A 0 = Cue.DistributionTests.realTests L ∧
+        (m = 0 → Cue.DistributionTests.realTests L = Cue.DistributionGerm.family F a) ∧
+          (m ≠ 0 → Cue.DistributionTests.realTests L ≠ 0) ∧
+            ∀ z ∈ Metric.ball a ρ,
+              z ≠ a →
+                Cue.DistributionOrder.Regular F z ∧
+                  HasSum (fun n => (z - a) ^ n • A n) ((z - a) ^ m • Cue.DistributionGerm.family F z)
+def Cue.DistributionEquation.Solves : ℂ → Cue.DistributionAxis.D → Prop :=
+fun k L => ∀ (φ : Cue.DistributionAxis.Test), L (Cue.DistributionEquation.S φ k) = 0
+def Cue.Lebesgue.transpose : ℂ → (ℝ → ℂ) → ℝ → ℂ :=
+fun k φ s => ∑ j ∈ Finset.range 7, (-1) ^ j * Cue.Lebesgue.transposeStep^[j] (fun x => Cue.Gauge.q k j ↑x * φ x) s
+def Cue.InversionDual.SolvesU : ℂ → Cue.DistributionAxis.D → Prop :=
+fun k A => ∀ (φ : Cue.DistributionAxis.Test), A (Cue.InversionDual.U φ k) = 0
+def Cue.InversionDual.transpose : ℂ → (ℝ → ℂ) → ℝ → ℂ :=
+fun k φ u => ∑ j ∈ Finset.range 7, (-1) ^ j * Cue.Lebesgue.transposeStep^[j] (fun x => Cue.Gauge.p k j ↑x * φ x) u
+def Cue.InversionMeasure.F : ℂ → ℝ → ℂ :=
+fun k u => 9 ^ (-k) * ↑u ^ (2 * k) * Cue.MatrixWeyl.moment k u⁻¹
+Cue.DistributionStrong.strong {Ω : TopologicalSpace.Opens ℝ} {H : Cue.DistributionDisk.Family Ω} {a z : ℂ} {r : ℝ}
+  (h : Cue.DistributionDisk.Disk H a r) (hz : z ∈ Metric.ball a r) :
+  HasSum (fun n => (z - a) ^ n • Cue.DistributionTests.realTests (Cue.DistributionTaylor.coefficient h n))
+    (Cue.DistributionTests.realTests (h.atPoint ⋯))
+Cue.DistributionPoles.exactOrder (a : ℂ) :
+  ∃ m H r,
+    Cue.DistributionOrder.Minimal Cue.DistributionAxis.M a m ∧
+      m ≤ 4 ∧
+        (m ≠ 0 → Cue.SharpPoles.Candidate a ∧ ∃ q ≤ -1, a = ↑q) ∧
+          Cue.DistributionOrder.Chart Cue.DistributionAxis.M a m H r ∧ (m = 0 ∨ ∃ φ, H φ a ≠ 0)
+Cue.DistributionUnique.unique {Ω : TopologicalSpace.Opens ℝ} {Y Z : ℂ → Distribution Ω ℂ ⊤}
+  (hY : Cue.DistributionUnique.Weak Y) (hZ : Cue.DistributionUnique.Weak Z) (he : ∀ (z : ℂ), 3 < z.re → Y z = Z z)
+  (a : ℂ) : ∀ᶠ (z : ℂ) in nhdsWithin a {a}ᶜ, Y z = Z z
+Cue.InversionDual.equivalence (k : ℂ) (A B : Cue.DistributionAxis.D)
+  (he : ∀ (ψ : Cue.DistributionAxis.Test), B ψ = A ((Cue.InversionWeight.T (-Cue.InversionDual.L) 2 k) ψ)) :
+  Cue.DistributionEquation.Solves k A ↔ Cue.InversionDual.SolvesU k B
+Cue.DistributionBoth.global (a : ℂ) :
+  ∃ m A B,
+    Cue.DistributionOrder.Minimal Cue.DistributionAxis.M a m ∧
+      Cue.DistributionOrder.Minimal Cue.InversionMeasure.N a m ∧
+        m ≤ 4 ∧
+          (m ≠ 0 → Cue.SharpPoles.Candidate a ∧ ∃ q ≤ -1, a = ↑q) ∧
+            Cue.DistributionGerm.Laurent Cue.DistributionAxis.M a m A ∧
+              Cue.DistributionGerm.Laurent Cue.InversionMeasure.N a m B ∧
+                (∀ (φ : Cue.DistributionAxis.Test), B φ = A ((Cue.InversionWeight.T (-Cue.InversionDual.L) 2 a) φ)) ∧
+                  (Cue.DistributionEquation.Solves a A ↔ Cue.InversionDual.SolvesU a B) ∧
+                    Cue.DistributionEquation.Solves a A ∧ Cue.InversionDual.SolvesU a B
+def Cue.EulerReal.theta : (ℝ → ℂ) → ℝ → ℂ :=
+fun f s => ↑s * deriv f s
+def Cue.EulerReal.L : (ℂ → ℕ → ℂ → ℂ) → ℂ → (ℝ → ℂ) → ℝ → ℂ :=
+fun q k f s => ∑ j ∈ Finset.range 7, q k j ↑s * Cue.EulerReal.theta^[j] f s
+def Cue.HaarClassical.Equations : ℂ → ℝ → Prop :=
+fun k s =>
+  Cue.MatrixWeyl.Converges k s ∧
+    ContDiffAt ℝ 6 (Cue.MatrixWeyl.moment k) s ∧
+      ContDiffAt ℝ 6 (Cue.InversionMeasure.F k) s⁻¹ ∧
+        Cue.EulerReal.L Cue.Gauge.q k (Cue.MatrixWeyl.moment k) s = 0 ∧
+          Cue.EulerReal.L Cue.Gauge.p k (Cue.InversionMeasure.F k) s⁻¹ = 0
+def Cue.AnglePhysical.inside : ℝ → Prop :=
+fun s => 0 < s ∧ s < 1 ∧ s ≠ 1 / 9
+def Cue.AnglePoles.Nonpole : ℂ → Prop :=
+fun k => ∀ (n : ℕ), k + 1 ≠ -↑n
+Cue.HaarClassical.interior {s : ℝ} {k : ℂ} (hs : 0 < s) (hu : s < 1) (hn : s ≠ 1 / 9) (hk : -1 < k.re) :
+  Cue.HaarClassical.Equations k s
+Cue.HaarClassical.walls {s : ℝ} {k : ℂ} (hs : 0 < s) (hk : 3 < k.re ∨ ∃ n, k = ↑n) : Cue.HaarClassical.Equations k s
+Cue.HaarClassical.exterior {s : ℝ} (k : ℂ) (hs : 1 < s) : Cue.HaarClassical.Equations k s
+Cue.AngleRegional.analytic {s : ℝ} {k : ℂ} (hs : Cue.AnglePhysical.inside s) (hk : -1 < k.re) (j : ℕ) :
+  AnalyticAt ℂ (fun z => iteratedDeriv j (Cue.Physical.original z) s) k
+Cue.AnglePoles.scale_factor {k : ℂ} (n : ℕ) (hn : k + 1 = -↑n) :
+  ∃ D, AnalyticAt ℂ D k ∧ D k ≠ 0 ∧ ∀ (z : ℂ), Cue.AngleEntire.scale z = (z - k) * D z
+Cue.AnglePoles.remove_one {k : ℂ} {A : ℂ → ℂ} (ha : AnalyticAt ℂ A k) (hz : ¬Cue.AnglePoles.Nonpole k → A k = 0) :
+  ∃ u, Cue.Endpoint.HasResidue (fun z => (Cue.AngleEntire.scale z ^ 2)⁻¹ * A z) k u
+Cue.AngleRegional.Local.simple {s : ℝ} {F : Cue.AngleJet.Family} (h : Cue.AngleRegional.Local F s) (k : ℂ) (j : ℕ) :
+  ∃ c, Cue.Endpoint.HasResidue (fun z => Cue.AngleJet.jet (Cue.AngleRegional.divide F) j z s) k c
+structure Cue.JetDivision.Jets (U : Set ℂ) (V : Set ℝ) (F : Cue.AngleJet.Family) : Prop
+number of parameters: 3
+fields:
+  Cue.JetDivision.Jets.good : ∀ (j : ℕ), Cue.JetSlope.Good U V (Cue.AngleJet.jet F j)
+  Cue.JetDivision.Jets.deriv : ∀ (j : ℕ),
+      ∀ z ∈ U, ∀ s ∈ V, HasDerivAt (Cue.AngleJet.jet F j z) (Cue.AngleJet.jet F (j + 1) z s) s
+constructor:
+  Cue.JetDivision.Jets.mk {U : Set ℂ} {V : Set ℝ} {F : Cue.AngleJet.Family}
+    (good : ∀ (j : ℕ), Cue.JetSlope.Good U V (Cue.AngleJet.jet F j))
+    (deriv : ∀ (j : ℕ), ∀ z ∈ U, ∀ s ∈ V, HasDerivAt (Cue.AngleJet.jet F j z) (Cue.AngleJet.jet F (j + 1) z s) s) :
+    Cue.JetDivision.Jets U V F
+def Cue.InteriorCertificate.Expansion : ℂ → Prop :=
+fun a =>
+  ∃ U A H,
+    IsOpen U ∧
+      a ∈ U ∧
+        ContDiffOn ℝ (↑⊤) A Cue.InteriorJets.V ∧
+          Cue.JetDivision.Jets U Cue.InteriorJets.V H ∧
+            (∀ s ∈ Cue.InteriorJets.V,
+                Cue.EulerReal.L Cue.Gauge.q a A s = 0 ∧
+                  Cue.EulerReal.L Cue.Gauge.p a (Cue.EulerReal.twist a A) s⁻¹ = 0) ∧
+              (Cue.AnglePoles.Nonpole a → ∀ s ∈ Cue.InteriorJets.V, A s = 0 ∧ H a s = Cue.AnglePhysical.actual a s) ∧
+                (∀ z ∈ U,
+                    z ≠ a →
+                      Cue.AnglePoles.Nonpole z ∧
+                        ∀ s ∈ Cue.InteriorJets.V,
+                          ∀ (j : ℕ),
+                            Cue.AngleJet.jet Cue.AnglePhysical.actual j z s =
+                              iteratedDeriv j A s / (z - a) + Cue.AngleJet.jet H j z s) ∧
+                  (∀ (φ : Cue.DistributionAxis.Test),
+                      tsupport ⇑φ ⊆ Cue.InteriorJets.V →
+                        AnalyticAt ℂ (Cue.InteriorPairing.pair H φ) a ∧
+                          ∀ᶠ (z : ℂ) in nhdsWithin a {a}ᶜ,
+                            (Cue.DistributionOrder.value Cue.DistributionAxis.M z) φ =
+                              (∫ (s : ℝ), A s * φ s) / (z - a) + Cue.InteriorPairing.pair H φ z) ∧
+                    (Cue.DistributionOrder.Regular Cue.DistributionAxis.M a →
+                      (∀ s ∈ Cue.InteriorJets.V,
+                          A s = 0 ∧
+                            Cue.EulerReal.L Cue.Gauge.q a (H a) s = 0 ∧
+                              Cue.EulerReal.L Cue.Gauge.p a (Cue.EulerReal.twist a (H a)) s⁻¹ = 0) ∧
+                        ∀ (φ : Cue.DistributionAxis.Test),
+                          tsupport ⇑φ ⊆ Cue.InteriorJets.V →
+                            (Cue.DistributionOrder.value Cue.DistributionAxis.M a) φ = Cue.InteriorPairing.pair H φ a)
+Cue.InteriorRestriction.comparison {U : Set ℂ} {B : Cue.AngleJet.Family} {a : ℂ} {φ : Cue.DistributionAxis.Test} {m : ℕ}
+  {H : Cue.DistributionDisk.Family Cue.DistributionAxis.axis} {r : ℝ} (h : Cue.InteriorJets.Chart a U B)
+  (hs : tsupport ⇑φ ⊆ Cue.InteriorJets.V) (hg : Cue.DistributionOrder.Chart Cue.DistributionAxis.M a m H r) :
+  (m = 0 → Cue.InteriorPairing.pair B φ a = 0 ∧ H φ a = Cue.InteriorPairing.pair (Cue.JetSlope.lower a B) φ a) ∧
+    (m = 1 → H φ a = Cue.InteriorPairing.pair B φ a) ∧ (1 < m → H φ a = 0)
+Cue.InteriorSpecialize.equation {U : Set ℂ} {B : Cue.AngleJet.Family} {a : ℂ} {s : ℝ} (h : Cue.InteriorJets.Chart a U B)
+  (ha : Cue.DistributionOrder.Regular Cue.DistributionAxis.M a) (hs : s ∈ Cue.InteriorJets.V) :
+  Cue.EulerReal.L Cue.Gauge.q a (Cue.JetSlope.lower a B a) s = 0 ∧
+    Cue.EulerReal.L Cue.Gauge.p a (Cue.EulerReal.twist a (Cue.JetSlope.lower a B a)) s⁻¹ = 0
+Cue.ExteriorDensity.leading {φ : Cue.DistributionAxis.Test} {a : ℂ} {m : ℕ} {r : ℝ}
+  {H : Cue.DistributionDisk.Family Cue.DistributionAxis.axis} (hφ : tsupport ⇑φ ⊆ Set.Ioi 1)
+  (h : Cue.DistributionOrder.Chart Cue.DistributionAxis.M a m H r) (hn : m ≠ 0) : H φ a = 0
+def Cue.OriginEuler.theta : (ℂ → ℂ) → ℂ → ℂ :=
+fun f z => z * deriv f z
+def Cue.OriginEuler.L : ℂ → (ℂ → ℂ) → ℂ → ℂ :=
+fun k f z => ∑ j ∈ Finset.range 7, Cue.Gauge.q k j z * Cue.OriginEuler.theta^[j] f z
+Cue.OriginGerm.zero (k : ℂ) : Cue.OriginEuler.L k (Cue.OriginIdentity.extension k) 0 = 0
+Cue.HaarClassical.germ :
+  ∃ G,
+    (∀ (k z : ℂ), -1 < k.re → ‖z‖ < 1 / 9 → AnalyticAt ℂ (fun p => G p.1 p.2) (k, z)) ∧
+      (∀ (k : ℂ),
+          -1 < k.re → ∀ s ∈ Set.Ico 0 (1 / 9), Cue.MatrixWeyl.Converges k s ∧ G k ↑s = Cue.MatrixWeyl.moment k s) ∧
+        (∀ (k z : ℂ),
+            -1 < k.re → ‖z‖ < 1 / 9 → ∑ j ∈ Finset.range 7, Cue.Gauge.q k j z * Cue.OriginEuler.theta^[j] (G k) z = 0) ∧
+          ∀ (k : ℂ),
+            -1 < k.re →
+              ∀ (g : ℂ → ℂ),
+                AnalyticOnNhd ℂ g (Metric.ball 0 (1 / 9)) →
+                  (∀ t ∈ Set.Ioo 0 (1 / 9), g ↑t = Cue.MatrixWeyl.moment k t) → Set.EqOn g (G k) (Metric.ball 0 (1 / 9))
+def Cue.Theorem31.PhysicalAt : ℂ → Prop :=
+fun k =>
+  Cue.DistributionOrder.Regular Cue.DistributionAxis.M k ∧
+    Cue.DistributionOrder.Regular Cue.InversionMeasure.N k ∧
+      Cue.DistributionUnique.HolomorphicAt (Cue.DistributionGerm.family Cue.DistributionAxis.M) k ∧
+        Cue.DistributionUnique.HolomorphicAt (Cue.DistributionGerm.family Cue.InversionMeasure.N) k ∧
+          ∀ (φ : Cue.DistributionAxis.Test),
+            (MeasureTheory.IntegrableOn (fun s => Cue.MatrixWeyl.moment k s * φ s) (Set.Ioi 0) MeasureTheory.volume ∧
+                (Cue.DistributionOrder.value Cue.DistributionAxis.M k) φ =
+                  ∫ (s : ℝ) in Set.Ioi 0, Cue.MatrixWeyl.moment k s * φ s) ∧
+              MeasureTheory.IntegrableOn (fun u => Cue.InversionMeasure.F k u * φ u) (Set.Ioi 0) MeasureTheory.volume ∧
+                (Cue.DistributionOrder.value Cue.InversionMeasure.N k) φ =
+                  ∫ (u : ℝ) in Set.Ioi 0, Cue.InversionMeasure.F k u * φ u
+def Cue.Theorem31.Unique : Prop :=
+∀ (Y : ℂ → Distribution Cue.DistributionAxis.axis ℂ ⊤),
+  Cue.DistributionUnique.Weak Y →
+    ((∀ (z : ℂ),
+          3 < z.re →
+            ∀ (φ : TestFunction Cue.DistributionAxis.axis ℝ ⊤),
+              (Y z) φ = ∫ (s : ℝ) in Set.Ioi 0, Cue.MatrixWeyl.moment z s * ↑(φ s)) →
+        ∀ (a : ℂ), ∀ᶠ (z : ℂ) in nhdsWithin a {a}ᶜ, Y z = Cue.DistributionGerm.family Cue.DistributionAxis.M z) ∧
+      ((∀ (z : ℂ),
+          3 < z.re →
+            ∀ (φ : TestFunction Cue.DistributionAxis.axis ℝ ⊤),
+              (Y z) φ = ∫ (u : ℝ) in Set.Ioi 0, Cue.InversionMeasure.F z u * ↑(φ u)) →
+        ∀ (a : ℂ), ∀ᶠ (z : ℂ) in nhdsWithin a {a}ᶜ, Y z = Cue.DistributionGerm.family Cue.InversionMeasure.N z)
+def Cue.Theorem31.PrincipalAt : ℂ → Prop :=
+fun a =>
+  ∃ m A B,
+    Cue.DistributionOrder.Minimal Cue.DistributionAxis.M a m ∧
+      Cue.DistributionOrder.Minimal Cue.InversionMeasure.N a m ∧
+        m ≤ 4 ∧
+          (m ≠ 0 → Cue.SharpPoles.Candidate a ∧ ∃ q ≤ -1, a = ↑q) ∧
+            Cue.DistributionGerm.Laurent Cue.DistributionAxis.M a m A ∧
+              Cue.DistributionGerm.Laurent Cue.InversionMeasure.N a m B ∧
+                (∀ (φ : Cue.DistributionAxis.Test), B φ = A ((Cue.InversionWeight.T (-Cue.InversionDual.L) 2 a) φ)) ∧
+                  (Cue.DistributionEquation.Solves a A ↔ Cue.InversionDual.SolvesU a B) ∧
+                    Cue.DistributionEquation.Solves a A ∧ Cue.InversionDual.SolvesU a B
+def Cue.Theorem31.Interior : Prop :=
+(∀ s ∈ Cue.InteriorJets.V,
+    (∀ (k : ℂ), -1 < k.re → Cue.AnglePhysical.actual k s = Cue.MatrixWeyl.moment k s) ∧
+      (∀ (j : ℕ), Meromorphic fun z => Cue.AngleJet.jet Cue.AnglePhysical.actual j z s) ∧
+        ∀ (k : ℂ),
+          Cue.AnglePoles.Nonpole k →
+            ContDiffAt ℝ (↑⊤) (Cue.AnglePhysical.actual k) s ∧
+              (∀ (j : ℕ), AnalyticAt ℂ (fun z => Cue.AngleJet.jet Cue.AnglePhysical.actual j z s) k) ∧
+                Cue.EulerReal.L Cue.Gauge.q k (Cue.AnglePhysical.actual k) s = 0 ∧
+                  Cue.EulerReal.L Cue.Gauge.p k (Cue.EulerReal.twist k (Cue.AnglePhysical.actual k)) s⁻¹ = 0) ∧
+  ∀ (a : ℂ), Cue.InteriorCertificate.Expansion a
+def Cue.Theorem31.Origin : Prop :=
+∃ G,
+  (∀ (k z : ℂ), -1 < k.re → ‖z‖ < 1 / 9 → AnalyticAt ℂ (fun p => G p.1 p.2) (k, z)) ∧
+    (∀ (k : ℂ),
+        -1 < k.re → ∀ s ∈ Set.Ico 0 (1 / 9), Cue.MatrixWeyl.Converges k s ∧ G k ↑s = Cue.MatrixWeyl.moment k s) ∧
+      (∀ (k z : ℂ), -1 < k.re → ‖z‖ < 1 / 9 → Cue.OriginEuler.L k (G k) z = 0) ∧
+        ∀ (k : ℂ),
+          -1 < k.re →
+            ∀ (g : ℂ → ℂ),
+              AnalyticOnNhd ℂ g (Metric.ball 0 (1 / 9)) →
+                (∀ t ∈ Set.Ioo 0 (1 / 9), g ↑t = Cue.MatrixWeyl.moment k t) → Set.EqOn g (G k) (Metric.ball 0 (1 / 9))
+structure Cue.Theorem31.Statement : Prop
+number of parameters: 0
+fields:
+  Cue.Theorem31.Statement.haar : Cue.UnitaryBase.μ.IsHaarMeasure
+  Cue.Theorem31.Statement.normalized : MeasureTheory.IsProbabilityMeasure Cue.UnitaryBase.μ
+  Cue.Theorem31.Statement.null : ∀ (z : ℂ),
+      ∀ᵐ (A : ↥Cue.UnitaryBase.U) ∂Cue.UnitaryBase.μ, deriv (Cue.UnitaryPolynomial.Λ A) z ≠ 0
+  Cue.Theorem31.Statement.weyl : Cue.MatrixWeyl.moment = Cue.Physical.original
+  Cue.Theorem31.Statement.almost : ∀ᵐ (s : ℝ) ∂MeasureTheory.volume.restrict (Set.Ioi 0),
+      ∀ (k : ℂ), -1 < k.re → Cue.MatrixWeyl.Converges k s ∧ AnalyticAt ℂ (fun z => Cue.MatrixWeyl.moment z s) k
+  Cue.Theorem31.Statement.physical : ∀ (k : ℂ), -1 < k.re → Cue.Theorem31.PhysicalAt k
+  Cue.Theorem31.Statement.meromorphic : Cue.DistributionUnique.Weak
+        (Cue.DistributionGerm.family Cue.DistributionAxis.M) ∧
+      Cue.DistributionUnique.Weak (Cue.DistributionGerm.family Cue.InversionMeasure.N)
+  Cue.Theorem31.Statement.unique : Cue.Theorem31.Unique
+  Cue.Theorem31.Statement.around : ∀ (a : ℂ),
+      ∀ᶠ (z : ℂ) in nhdsWithin a {a}ᶜ,
+        Cue.DistributionOrder.Regular Cue.DistributionAxis.M z ∧
+          Cue.DistributionOrder.Regular Cue.InversionMeasure.N z ∧
+            Cue.DistributionEquation.Solves z (Cue.DistributionOrder.value Cue.DistributionAxis.M z) ∧
+              Cue.InversionDual.SolvesU z (Cue.DistributionOrder.value Cue.InversionMeasure.N z)
+  Cue.Theorem31.Statement.same : ∀ (k : ℂ),
+      Cue.DistributionOrder.Regular Cue.InversionMeasure.N k ↔ Cue.DistributionOrder.Regular Cue.DistributionAxis.M k
+  Cue.Theorem31.Statement.regular : ∀ (k : ℂ),
+      Cue.DistributionOrder.Regular Cue.DistributionAxis.M k →
+        (∀ (φ : Cue.DistributionAxis.Test),
+            (Cue.DistributionOrder.value Cue.InversionMeasure.N k) φ =
+              (Cue.DistributionOrder.value Cue.DistributionAxis.M k)
+                ((Cue.InversionWeight.T (-Cue.InversionDual.L) 2 k) φ)) ∧
+          (Cue.DistributionEquation.Solves k (Cue.DistributionOrder.value Cue.DistributionAxis.M k) ↔
+              Cue.InversionDual.SolvesU k (Cue.DistributionOrder.value Cue.InversionMeasure.N k)) ∧
+            Cue.DistributionEquation.Solves k (Cue.DistributionOrder.value Cue.DistributionAxis.M k) ∧
+              Cue.InversionDual.SolvesU k (Cue.DistributionOrder.value Cue.InversionMeasure.N k)
+  Cue.Theorem31.Statement.principal : ∀ (a : ℂ), Cue.Theorem31.PrincipalAt a
+  Cue.Theorem31.Statement.exterior : ∀ (k : ℂ) (s : ℝ), 1 < s → Cue.HaarClassical.Equations k s
+  Cue.Theorem31.Statement.outerDensity : ∀ (φ : Cue.DistributionAxis.Test),
+      tsupport ⇑φ ⊆ Set.Ioi 1 →
+        ∀ (a : ℂ),
+          Cue.DistributionOrder.Regular Cue.DistributionAxis.M a →
+            (Cue.DistributionOrder.value Cue.DistributionAxis.M a) φ = ∫ (s : ℝ), Cue.MatrixWeyl.moment a s * φ s
+  Cue.Theorem31.Statement.interior : ∀ (k : ℂ) (s : ℝ),
+      0 < s → s < 1 → s ≠ 1 / 9 → -1 < k.re → Cue.HaarClassical.Equations k s
+  Cue.Theorem31.Statement.smooth : ∀ (k : ℂ) (s : ℝ),
+      Cue.AnglePhysical.inside s →
+        -1 < k.re →
+          ContDiffAt ℝ (↑⊤) (Cue.MatrixWeyl.moment k) s ∧
+            ∀ (j : ℕ), AnalyticAt ℂ (fun z => iteratedDeriv j (Cue.MatrixWeyl.moment z) s) k
+  Cue.Theorem31.Statement.innerDensity : Cue.Theorem31.Interior
+  Cue.Theorem31.Statement.walls : ∀ (k : ℂ) (s : ℝ), 0 < s → (3 < k.re ∨ ∃ n, k = ↑n) → Cue.HaarClassical.Equations k s
+  Cue.Theorem31.Statement.origin : Cue.Theorem31.Origin
+constructor:
+  Cue.Theorem31.Statement.mk (haar : Cue.UnitaryBase.μ.IsHaarMeasure)
+    (normalized : MeasureTheory.IsProbabilityMeasure Cue.UnitaryBase.μ)
+    (null : ∀ (z : ℂ), ∀ᵐ (A : ↥Cue.UnitaryBase.U) ∂Cue.UnitaryBase.μ, deriv (Cue.UnitaryPolynomial.Λ A) z ≠ 0)
+    (weyl : Cue.MatrixWeyl.moment = Cue.Physical.original)
+    (almost :
+      ∀ᵐ (s : ℝ) ∂MeasureTheory.volume.restrict (Set.Ioi 0),
+        ∀ (k : ℂ), -1 < k.re → Cue.MatrixWeyl.Converges k s ∧ AnalyticAt ℂ (fun z => Cue.MatrixWeyl.moment z s) k)
+    (physical : ∀ (k : ℂ), -1 < k.re → Cue.Theorem31.PhysicalAt k)
+    (meromorphic :
+      Cue.DistributionUnique.Weak (Cue.DistributionGerm.family Cue.DistributionAxis.M) ∧
+        Cue.DistributionUnique.Weak (Cue.DistributionGerm.family Cue.InversionMeasure.N))
+    (unique : Cue.Theorem31.Unique)
+    (around :
+      ∀ (a : ℂ),
+        ∀ᶠ (z : ℂ) in nhdsWithin a {a}ᶜ,
+          Cue.DistributionOrder.Regular Cue.DistributionAxis.M z ∧
+            Cue.DistributionOrder.Regular Cue.InversionMeasure.N z ∧
+              Cue.DistributionEquation.Solves z (Cue.DistributionOrder.value Cue.DistributionAxis.M z) ∧
+                Cue.InversionDual.SolvesU z (Cue.DistributionOrder.value Cue.InversionMeasure.N z))
+    (same :
+      ∀ (k : ℂ),
+        Cue.DistributionOrder.Regular Cue.InversionMeasure.N k ↔ Cue.DistributionOrder.Regular Cue.DistributionAxis.M k)
+    (regular :
+      ∀ (k : ℂ),
+        Cue.DistributionOrder.Regular Cue.DistributionAxis.M k →
+          (∀ (φ : Cue.DistributionAxis.Test),
+              (Cue.DistributionOrder.value Cue.InversionMeasure.N k) φ =
+                (Cue.DistributionOrder.value Cue.DistributionAxis.M k)
+                  ((Cue.InversionWeight.T (-Cue.InversionDual.L) 2 k) φ)) ∧
+            (Cue.DistributionEquation.Solves k (Cue.DistributionOrder.value Cue.DistributionAxis.M k) ↔
+                Cue.InversionDual.SolvesU k (Cue.DistributionOrder.value Cue.InversionMeasure.N k)) ∧
+              Cue.DistributionEquation.Solves k (Cue.DistributionOrder.value Cue.DistributionAxis.M k) ∧
+                Cue.InversionDual.SolvesU k (Cue.DistributionOrder.value Cue.InversionMeasure.N k))
+    (principal : ∀ (a : ℂ), Cue.Theorem31.PrincipalAt a)
+    (exterior : ∀ (k : ℂ) (s : ℝ), 1 < s → Cue.HaarClassical.Equations k s)
+    (outerDensity :
+      ∀ (φ : Cue.DistributionAxis.Test),
+        tsupport ⇑φ ⊆ Set.Ioi 1 →
+          ∀ (a : ℂ),
+            Cue.DistributionOrder.Regular Cue.DistributionAxis.M a →
+              (Cue.DistributionOrder.value Cue.DistributionAxis.M a) φ = ∫ (s : ℝ), Cue.MatrixWeyl.moment a s * φ s)
+    (interior : ∀ (k : ℂ) (s : ℝ), 0 < s → s < 1 → s ≠ 1 / 9 → -1 < k.re → Cue.HaarClassical.Equations k s)
+    (smooth :
+      ∀ (k : ℂ) (s : ℝ),
+        Cue.AnglePhysical.inside s →
+          -1 < k.re →
+            ContDiffAt ℝ (↑⊤) (Cue.MatrixWeyl.moment k) s ∧
+              ∀ (j : ℕ), AnalyticAt ℂ (fun z => iteratedDeriv j (Cue.MatrixWeyl.moment z) s) k)
+    (innerDensity : Cue.Theorem31.Interior)
+    (walls : ∀ (k : ℂ) (s : ℝ), 0 < s → (3 < k.re ∨ ∃ n, k = ↑n) → Cue.HaarClassical.Equations k s)
+    (origin : Cue.Theorem31.Origin) : Cue.Theorem31.Statement
+Cue.Theorem31.complete : Cue.Theorem31.Statement
+'Cue.MatrixWeyl.law' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cue.HaarZeros.derivative' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cue.AngleRegional.smooth' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cue.HaarClassical.interior' depends on axioms: [propext,
+ Classical.choice,
+ Lean.ofReduceBool,
+ Lean.trustCompiler,
+ Quot.sound]
+'Cue.HaarClassical.germ' depends on axioms: [propext,
+ Classical.choice,
+ Lean.ofReduceBool,
+ Lean.trustCompiler,
+ Quot.sound]
+'Cue.DistributionBoth.global' depends on axioms: [propext,
+ Classical.choice,
+ Lean.ofReduceBool,
+ Lean.trustCompiler,
+ Quot.sound]
+'Cue.Theorem31.complete' depends on axioms: [propext,
  Classical.choice,
  Lean.ofReduceBool,
  Lean.trustCompiler,

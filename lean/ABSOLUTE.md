@@ -1,8 +1,8 @@
 # Absolute connection coefficients at $s=1$
 
-[Paper](../paper/main.pdf) · [All Lean results](README.md) · [По-русски](ABSOLUTE.ru.md) · [Verification log](verification.txt)
+[Paper](../paper/main.pdf) · [All Lean results](README.md) · [Verification log](verification.txt)
 
-Let $M_k$ denote the normalized Weyl integral [Physical.original](Cue/Physical.lean) and set $t=s-1>0$. For $3k,4k\notin\mathbb Z$ the exterior expansion is
+Let $M_k$ denote the normalized Weyl integral [Physical.original](Cue/Physical.lean) and set $t=s-1>0$. [MatrixWeyl.identity](Cue/MatrixWeyl.lean) identifies this integral with the matrix Haar expectation for the characteristic polynomial derivative. See the [proof of Theorem 3.1](THEOREM31.md) for the change of measure and the precise convergence results. For $3k,4k\notin\mathbb Z$ the exterior expansion is
 
 $$
 M_k(1+t)=f(t)+\sum_{j=2}^4 A_j(k)t^{-w_j(k)}y_j(t),

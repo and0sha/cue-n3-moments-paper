@@ -82,7 +82,8 @@ theorem Family.iter (h : Family l r F) (n : ℕ) :
     simp only [Function.iterate_succ_apply']
     exact ih.timesX.d
 
-private theorem polynomial (h : Test l r φ) (q : Ring6) :
+/-- Polynomial coefficients act on interval tests by finite entire families. -/
+theorem coefficient_test (h : Test l r φ) (q : Ring6) :
     Family l r (fun k x => Period.atPoint (Gauge.coordinates k x) q * φ x) := by
   induction q using MvPolynomial.induction_on with
   | C c =>
@@ -128,6 +129,6 @@ theorem transpose_family (h : Test l r φ) :
   refine Family.sum (Finset.range 7) (G := fun j k x =>
     (-1 : ℂ)^j * (transposeStep^[j] (fun y : ℝ => Gauge.q k j y * φ y)) x) ?_
   intro j
-  exact ((polynomial h Input.Q[j]!.denote).iter j).times (differentiable_const _)
+  exact ((coefficient_test h Input.Q[j]!.denote).iter j).times (differentiable_const _)
 
 end Cue.TestFamily
