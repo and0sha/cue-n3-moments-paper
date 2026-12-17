@@ -13,7 +13,7 @@ open scoped Topology ContDiff
 
 variable {k l : ℂ} {σ : ℝ}
 
-theorem both (hk : k ∈ ResidueParameter.domain) (hl : Root k l) :
+theorem both_of_nonresonant (hk : Cone.Nonresonant k) (hl : Root k l) :
     ∃ c : ℝ → ℂ, ContDiff ℝ ∞ c ∧ c 0 = 1 ∧
       (∃ a : ℕ → ℂ, Growth a ∧ c =ᶠ[𝓝 0] value a 1) ∧
       ∀ σ : ℝ, σ = 1 ∨ σ = -1 →
@@ -22,7 +22,7 @@ theorem both (hk : k ∈ ResidueParameter.domain) (hl : Root k l) :
         ∀ j : ℕ, Tendsto (fun t : ℝ => (t:ℂ)^j *
           iteratedDeriv j (fun y : ℝ => (y:ℂ)^l * c (σ*y)) t / (t:ℂ)^l)
             (𝓝[>] 0) (𝓝 (falling l j)) := by
-  obtain ⟨N,A,_,_,hf,hm⟩ := JetFinal.modes hk
+  obtain ⟨N,A,_,_,hf,hm⟩ := JetFinal.modes_of_nonresonant hk
   obtain ⟨a,R,hR,h₀,ha,hr⟩ := hm l hl
   have h := initial hR ha
   obtain ⟨c,hc,he⟩ := h.extend 1
@@ -33,6 +33,17 @@ theorem both (hk : k ∈ ResidueParameter.domain) (hl : Root k l) :
     filter_upwards [ht.eventually he] with t ht'
     simpa [value,x] using ht'
   exact ⟨equation hf hr h he' hs,SeriesJets.limit h h₀ he' l⟩
+
+theorem both (hk : k ∈ ResidueParameter.domain) (hl : Root k l) :
+    ∃ c : ℝ → ℂ, ContDiff ℝ ∞ c ∧ c 0 = 1 ∧
+      (∃ a : ℕ → ℂ, Growth a ∧ c =ᶠ[𝓝 0] value a 1) ∧
+      ∀ σ : ℝ, σ = 1 ∨ σ = -1 →
+        (∀ᶠ t : ℝ in 𝓝[>] 0, (∑ j ∈ Finset.range 7, OrdBase.q k j (↑(1+σ*t)) *
+          (σ:ℂ)^j * iteratedDeriv j (fun y : ℝ => (y:ℂ)^l * c (σ*y)) t) = 0) ∧
+        ∀ j : ℕ, Tendsto (fun t : ℝ => (t:ℂ)^j *
+          iteratedDeriv j (fun y : ℝ => (y:ℂ)^l * c (σ*y)) t / (t:ℂ)^l)
+            (𝓝[>] 0) (𝓝 (falling l j)) :=
+  both_of_nonresonant hk.2 hl
 
 theorem exists_mode (hk : k ∈ ResidueParameter.domain) (hl : Root k l) (hs : σ = 1 ∨ σ = -1) :
     ∃ c : ℝ → ℂ, ContDiff ℝ ∞ c ∧ c 0 = 1 ∧

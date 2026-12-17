@@ -77,7 +77,7 @@ theorem regular (k : ℂ) (j : ℕ) (hj : j ∈ Finset.range 7) :
   · obtain ⟨P,hP,h₀⟩ := adjusted k j hj
     exact ⟨P,hP,h₀,fun m hm => by omega⟩
 
-theorem normal (hk : k ∈ domain) :
+theorem normal_of_nonresonant (hk : Cone.Nonresonant k) :
     ∃ (N:ℕ) (A:ℕ → ℕ → ℂ), 0 < N ∧ A 6 0 ≠ 0 ∧
       (∀ j ∈ Finset.range 7, ∀ x : ℂ, q k j (1+x) * x^3 = x^j * ∑ m ∈ Finset.range N, A j m * x^m) ∧
       (∀ j ∈ Finset.range 7, A j 0 = lead k j) ∧ (∀ j m, m+j < 3 → A j m = 0) := by
@@ -93,11 +93,17 @@ theorem normal (hk : k ∈ domain) :
   refine ⟨N,fun j m => (P j).coeff m,Nat.succ_pos _,?_,?_,fun j hj => (hP j hj).2.1,?_⟩
   · change (P 6).coeff 0 ≠ 0
     rw [(hP 6 (by decide)).2.1]
-    exact mul_ne_zero (by norm_num : (2:ℂ) ≠ 0) (EdgeFactors.c_ne hk)
+    exact mul_ne_zero (by norm_num : (2:ℂ) ≠ 0) (EdgeFactors.c_ne_of_nonresonant hk)
   · intro j hj x
     rw [(hP j hj).1,eval_eq_sum_range' (show (P j).natDegree < N from
       Nat.lt_succ_of_le (Finset.le_sup (f := fun i => (P i).natDegree) hj))]
   · intro j m hm
     exact (hP j (Finset.mem_range.mpr (by omega))).2.2 m hm
+
+theorem normal (hk : k ∈ domain) :
+    ∃ (N:ℕ) (A:ℕ → ℕ → ℂ), 0 < N ∧ A 6 0 ≠ 0 ∧
+      (∀ j ∈ Finset.range 7, ∀ x : ℂ, q k j (1+x) * x^3 = x^j * ∑ m ∈ Finset.range N, A j m * x^m) ∧
+      (∀ j ∈ Finset.range 7, A j 0 = lead k j) ∧ (∀ j m, m+j < 3 → A j m = 0) :=
+  normal_of_nonresonant hk.2
 
 end Cue.JetPoly

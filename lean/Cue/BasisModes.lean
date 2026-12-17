@@ -30,11 +30,11 @@ theorem power (l : ℂ) {t : ℝ} (ht : 0 < t) :
 
 variable {k : ℂ}
 
-theorem fundamental (hk : k ∈ domain) :
+theorem fundamental_of_nonresonant (hk : Cone.Nonresonant k) :
     ∃ c : Family, Normalized c ∧ ∀ i : Bool, ∀ f : ℝ → ℂ,
       (∀ᶠ t in 𝓝[>] (0:ℝ), Solves (op k (sign i)) f t) →
       ∃ v : Fin 6 → ℂ, ∀ᶠ t in 𝓝[>] (0:ℝ), f t = ∑ j, table k c (sign i) j t * v j := by
-  choose c hc h0 hs he using fun j => SeriesSolution.both hk (root k j)
+  choose c hc h0 hs he using fun j => SeriesSolution.both_of_nonresonant hk (root k j)
   refine ⟨c,⟨hc,h0,hs⟩,?_⟩
   intro i f hf
   have hi : sign i = 1 ∨ sign i = -1 := by cases i <;> simp [sign]
@@ -47,7 +47,7 @@ theorem fundamental (hk : k ∈ domain) :
         (x := 0) (s := Ioi 0) |>.tendsto
     · filter_upwards [self_mem_nhdsWithin] with t ht
       exact show 1 + sign i * t ≠ 1 by simpa using mul_ne_zero hn (show 0 < t from ht).ne'
-  have hd := det_ne hk (table k c (sign i)) (fun j => (he j _ hi).2)
+  have hd := det_ne_of_nonresonant hk (table k c (sign i)) (fun j => (he j _ hi).2)
   have hy : ∀ᶠ t in 𝓝[>] (0:ℝ), ∀ j, Solves (op k (sign i)) (table k c (sign i) j) t := by
     apply eventually_all.mpr
     intro j
@@ -56,7 +56,13 @@ theorem fundamental (hk : k ∈ domain) :
     exact ((power _ hp).mul ((hc j).comp (contDiff_const.mul contDiff_id)).contDiffAt).of_le
       (show (↑(6 : ℕ∞) : WithTop ℕ∞) ≤ ↑(⊤ : ℕ∞) from WithTop.coe_le_coe.mpr le_top)
   apply span (a := op k (sign i))
-  filter_upwards [hf,hd,ht.eventually (BasisLead.point hk.1),hy] with t hf' hd' hn' hy'
+  filter_upwards [hf,hd,ht.eventually (BasisLead.point_of_c_ne (EdgeFactors.c_ne_of_nonresonant hk)),hy] with t hf' hd' hn' hy'
   exact ⟨hd',mul_ne_zero hn' (pow_ne_zero _ (Complex.ofReal_ne_zero.mpr hn)),hf',hy'⟩
+
+theorem fundamental (hk : k ∈ domain) :
+    ∃ c : Family, Normalized c ∧ ∀ i : Bool, ∀ f : ℝ → ℂ,
+      (∀ᶠ t in 𝓝[>] (0:ℝ), Solves (op k (sign i)) f t) →
+      ∃ v : Fin 6 → ℂ, ∀ᶠ t in 𝓝[>] (0:ℝ), f t = ∑ j, table k c (sign i) j t * v j :=
+  fundamental_of_nonresonant hk.2
 
 end Cue.BasisModes

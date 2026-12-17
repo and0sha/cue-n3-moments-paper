@@ -52,6 +52,18 @@ theorem uniform {K : Set ℂ} (hc : IsCompact K) (hk : ∀ k ∈ K, -1 < k.re) :
     ∀ᶠ s : ℝ in 𝓝[<] (1:ℝ), ∀ k ∈ K, q k 6 s ≠ 0 :=
   (both hc hk).filter_mono (nhdsWithin_mono _ fun _ h => (show _ < (1:ℝ) from h).ne)
 
+theorem point_of_c_ne {k : ℂ} (hk : c k ≠ 0) :
+    ∀ᶠ s : ℝ in 𝓝[≠] (1:ℝ), q k 6 s ≠ 0 := by
+  have hn : leading 1 k ≠ 0 := by
+    rw [leading,Complex.ofReal_one,sub_self,zero_mul,add_zero,lead]
+    exact mul_ne_zero (by norm_num) hk
+  have hc : Continuous (fun s : ℝ => leading s k) :=
+    joint.comp (f := fun s : ℝ => (s,k)) (continuous_id.prodMk continuous_const)
+  filter_upwards [self_mem_nhdsWithin,mem_nhdsWithin_of_mem_nhds
+    ((hc.tendsto 1).eventually (eventually_ne_nhds hn)),mem_nhdsWithin_of_mem_nhds
+    (lt_mem_nhds (zero_lt_one : (0:ℝ)<1))] with s hs ht hp
+  exact factor (k := k) (s := s) hp hs ht
+
 theorem point {k : ℂ} (hk : -1 < k.re) : ∀ᶠ s : ℝ in 𝓝[≠] (1:ℝ), q k 6 s ≠ 0 :=
   (both (isCompact_singleton (x := k)) (by simpa)).mono fun _ h => h k rfl
 

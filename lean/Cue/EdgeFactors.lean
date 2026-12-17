@@ -98,21 +98,53 @@ theorem c_ne (hk : k ∈ domain) : c k ≠ 0 := by
   apply EdgeRec.nz hk.1 (show 0 < (1:ℂ).re by norm_num)
   simp [ind,h]
 
-theorem rest_ne (f : Face) (hk : k ∈ domain) (j : ℕ) :
+theorem c_ne_of_nonresonant (hk : Nonresonant k) : c k ≠ 0 := by
+  unfold c
+  refine mul_ne_zero (mul_ne_zero (mul_ne_zero (by norm_num) ?_) ?_) ?_
+  · intro e
+    apply hk.1 (-4)
+    push_cast
+    linear_combination 4*e
+  · intro e
+    apply hk.1 (-8)
+    push_cast
+    linear_combination 4*e
+  · intro e
+    apply hk.1 (-13)
+    push_cast
+    linear_combination e
+
+theorem ind_zero_of_nonresonant {w : ℂ} (hk : Nonresonant k) (h : ind k w = 0) :
+    w = 0 ∨ w = -1 ∨ w = -2 ∨ w = w₃ k ∨ w = w₄ k ∨ w = w₂ k := by
+  unfold ind at h
+  simp only [mul_eq_zero,c_ne_of_nonresonant hk,false_or] at h
+  rcases h with ((((h|h)|h)|h)|h)|h
+  · exact .inl h
+  · exact .inr (.inl (by linear_combination h))
+  · exact .inr (.inr (.inl (by linear_combination h)))
+  · exact .inr (.inr (.inr (.inl (by unfold w₃;linear_combination h))))
+  · exact .inr (.inr (.inr (.inr (.inl (by unfold w₄;linear_combination h)))))
+  · exact .inr (.inr (.inr (.inr (.inr (by unfold w₂;linear_combination h/2)))))
+
+theorem rest_ne_of_nonresonant (f : Face) (hk : Cone.Nonresonant k) (j : ℕ) :
     rest f k (root f k + j) ≠ 0 := by
-  obtain ⟨h,h₁,h₂⟩ := avoids f hk.2 j
-  have h' := (avoids f hk.2 (j+1)).1
-  have h'' := (avoids f hk.2 (j+2)).1
+  obtain ⟨h,h₁,h₂⟩ := avoids f hk j
+  have h' := (avoids f hk (j+1)).1
+  have h'' := (avoids f hk (j+2)).1
   push_cast at *
   rw [← add_assoc] at h' h''
   unfold rest
   exact mul_ne_zero (mul_ne_zero (mul_ne_zero (mul_ne_zero (mul_ne_zero
-    (mul_ne_zero (by norm_num) (c_ne hk)) h) h') h'') (sub_ne_zero.mpr h₁)) (sub_ne_zero.mpr h₂)
+    (mul_ne_zero (by norm_num) (c_ne_of_nonresonant hk)) h) h') h'') (sub_ne_zero.mpr h₁)) (sub_ne_zero.mpr h₂)
 
-theorem nonzero (f : Face) (n : ℕ) (hk : k ∈ domain) :
+theorem rest_ne (f : Face) (hk : k ∈ domain) (j : ℕ) :
+    rest f k (root f k + j) ≠ 0 :=
+  rest_ne_of_nonresonant f hk.2 j
+
+theorem nonzero_of_nonresonant (f : Face) (n : ℕ) (hk : Cone.Nonresonant k) :
     tailProd f n k (root f k) ≠ 0 := by
   unfold tailProd CommonDen.denom
-  apply mul_ne_zero (by simpa using rest_ne f hk 0)
+  apply mul_ne_zero (by simpa using rest_ne_of_nonresonant f hk 0)
   apply Finset.prod_ne_zero_iff.mpr
   intro j _
   rw [factor f,show root f k + j + 1 = root f k + ((j+1:ℕ):ℂ) by push_cast;ring]
@@ -120,6 +152,10 @@ theorem nonzero (f : Face) (n : ℕ) (hk : k ∈ domain) :
     intro h
     have hh := congrArg Complex.re h
     simp only [Complex.add_re,Complex.natCast_re,Nat.cast_add,Nat.cast_one,Complex.one_re] at hh
-    linarith [Nat.cast_nonneg (α := ℝ) j])) (rest_ne f hk _)
+    linarith [Nat.cast_nonneg (α := ℝ) j])) (rest_ne_of_nonresonant f hk _)
+
+theorem nonzero (f : Face) (n : ℕ) (hk : k ∈ domain) :
+    tailProd f n k (root f k) ≠ 0 :=
+  nonzero_of_nonresonant f n hk.2
 
 end Cue.EdgeFactors

@@ -23,12 +23,12 @@ theorem term_bound (hB : 0 ≤ B)
     exact mul_le_mul hr (hs _ (by omega)) (norm_nonneg _) hB
   · simpa only [zero_div,norm_zero] using mul_nonneg hB hu
 
-theorem geometric (M : ℕ) (A : ℕ → ℕ → ℂ) (z : ℂ) (hk : k ∈ domain) :
+theorem geometric_of_nonresonant (M : ℕ) (A : ℕ → ℕ → ℂ) (z : ℂ) (hk : Cone.Nonresonant k) :
     ∃ R : ℝ, 1 ≤ R ∧ ∀ n, ‖seq M A k z n‖ ≤ R^n := by
   have bound (j m : ℕ) : ∃ B : ℝ, 0 ≤ B ∧ ∀ n : ℕ, j ∈ Finset.range 7 →
       ‖A j (m+1) * (falling (z+↑(n-(m+1))) j / ind k (-(z+n)))‖ ≤ B := by
     by_cases hj : j ∈ Finset.range 7
-    · obtain ⟨C,hC⟩ := JetGrowth.bound hk z hj (m+1)
+    · obtain ⟨C,hC⟩ := JetGrowth.bound_of_nonresonant hk z hj (m+1)
       refine ⟨‖A j (m+1)‖ * |C|,by positivity,fun n _ => ?_⟩
       rw [norm_mul]
       exact mul_le_mul_of_nonneg_left ((hC _).trans (le_abs_self _)) (norm_nonneg _)
@@ -54,7 +54,11 @@ theorem geometric (M : ℕ) (A : ℕ → ℕ → ℂ) (z : ℂ) (hk : k ∈ doma
     refine (norm_sum_le _ _).trans (Finset.sum_le_sum fun m _ => ?_)
     exact term_bound (hC j m) (hc j m _ hj) hp hs
 
-theorem modes (hk : k ∈ domain) :
+theorem geometric (M : ℕ) (A : ℕ → ℕ → ℂ) (z : ℂ) (hk : k ∈ domain) :
+    ∃ R : ℝ, 1 ≤ R ∧ ∀ n, ‖seq M A k z n‖ ≤ R^n :=
+  geometric_of_nonresonant M A z hk.2
+
+theorem modes_of_nonresonant (hk : Cone.Nonresonant k) :
     ∃ (N:ℕ) (A:ℕ → ℕ → ℂ), 0 < N ∧ A 6 0 ≠ 0 ∧
       (∀ j ∈ Finset.range 7, ∀ x : ℂ, OrdBase.q k j (1+x) * x^3 =
         x^j * ∑ m ∈ Finset.range N, A j m * x^m) ∧
@@ -62,11 +66,21 @@ theorem modes (hk : k ∈ domain) :
         (∀ n, ‖a n‖ ≤ R^n) ∧ (∀ n : ℕ, ∑ j ∈ Finset.range 7,
           ∑ m ∈ Finset.range N, (if m ≤ n then A j m * (falling (z+↑(n-m)) j * a (n-m))
             else 0) = 0) := by
-  obtain ⟨N,A,hN,hu,hq,h₀,ha⟩ := JetPoly.normal hk
+  obtain ⟨N,A,hN,hu,hq,h₀,ha⟩ := JetPoly.normal_of_nonresonant hk
   rcases N with _ | M
   · exact False.elim (Nat.not_lt_zero _ hN)
   refine ⟨M+1,A,hN,hu,hq,fun z hz => ?_⟩
-  obtain ⟨R,hR,hr⟩ := geometric M A z hk
-  exact ⟨seq M A k z,R,hR,zero M A k z,hr,recurrence M hk hz h₀ ha⟩
+  obtain ⟨R,hR,hr⟩ := geometric_of_nonresonant M A z hk
+  exact ⟨seq M A k z,R,hR,zero M A k z,hr,recurrence_of_nonresonant M hk hz h₀ ha⟩
+
+theorem modes (hk : k ∈ domain) :
+    ∃ (N:ℕ) (A:ℕ → ℕ → ℂ), 0 < N ∧ A 6 0 ≠ 0 ∧
+      (∀ j ∈ Finset.range 7, ∀ x : ℂ, OrdBase.q k j (1+x) * x^3 =
+        x^j * ∑ m ∈ Finset.range N, A j m * x^m) ∧
+      ∀ z : ℂ, Root k z → ∃ (a : ℕ → ℂ) (R:ℝ), 1 ≤ R ∧ a 0 = 1 ∧
+        (∀ n, ‖a n‖ ≤ R^n) ∧ (∀ n : ℕ, ∑ j ∈ Finset.range 7,
+          ∑ m ∈ Finset.range N, (if m ≤ n then A j m * (falling (z+↑(n-m)) j * a (n-m))
+            else 0) = 0) :=
+  modes_of_nonresonant hk.2
 
 end Cue.JetFinal

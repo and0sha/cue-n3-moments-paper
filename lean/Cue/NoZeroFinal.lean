@@ -33,10 +33,12 @@ theorem growth (f : Face) {G : ℂ → ℂ} (hG : PolyBound G) :
   exact (mul_le_mul (g z hi) (h z hl hu hi) (norm_nonneg _) (by positivity)).trans
     (by ring_nf;exact le_rfl)
 
-theorem nonzero (f : Face)
+theorem constant (f : Face)
     (hc : ∀ k : ℂ, -1 < k.re → Regular k (fun z => T f z * amplitude false f z))
-    {k : ℂ} (hk : k ∈ domain) : amplitude false f k ≠ 0 := by
-  obtain ⟨G,ha,hg,hm⟩ := VerticalGamma.normalizer f
+    : ∃ d : ℂ, ∀ k ∈ domain, VerticalGamma.scale f k * A f k = d := by
+  let G := VerticalGamma.scale f
+  obtain ⟨⟨ha,C,N,hC,hB⟩,hg⟩ := VerticalGamma.rate f
+  have hm : PolyBound G := ⟨C,N,hC,fun z hl hu _ => hB z hl hu⟩
   let F (z : ℂ) := G z * fill (A f) z
   have hx (z : ℂ) (hz : -1 < z.re) : AnalyticAt ℂ F z :=
     (ha _ hz).1.mul (LimitFill.analytic (hc _ hz))
@@ -72,12 +74,21 @@ theorem nonzero (f : Face)
   have hh := hA.eqOn_of_preconnected_of_eventuallyEq (g := fun _ => F 1)
     (fun _ _ => analyticAt_const) (convex_halfSpace_gt reLm.isLinear _).isPreconnected
     (by simp : (-1:ℝ) < (1:ℂ).re) he
-  obtain ⟨a,ha',hne⟩ := PositiveGerm.exists_ne f
-  have hu := (hh (show a ∈ {z : ℂ | -1 < z.re} from ha'.1)).trans
-    (hh (show k ∈ {z : ℂ | -1 < z.re} from hk.1)).symm
-  intro h
+  refine ⟨F 1, fun k hk => ?_⟩
+  have hu := hh (show k ∈ {z : ℂ | -1 < z.re} from hk.1)
   unfold F at hu
-  rw [equal (at_domain f ha'),equal (at_domain f hk),A,A,h,mul_zero,mul_zero] at hu
-  exact mul_ne_zero (ha a ha'.1).2 (mul_ne_zero (NoZeroTrig.analytic f ha').2 hne) hu
+  rw [equal (at_domain f hk)] at hu
+  exact hu
+
+theorem nonzero (f : Face)
+    (hc : ∀ k : ℂ, -1 < k.re → Regular k (fun z => T f z * amplitude false f z))
+    {k : ℂ} (hk : k ∈ domain) : amplitude false f k ≠ 0 := by
+  obtain ⟨_,he⟩ := constant f hc
+  obtain ⟨a,ha,hne⟩ := PositiveGerm.exists_ne f
+  have hu := (he k hk).trans (he a ha).symm
+  intro h
+  rw [A,A,h,mul_zero,mul_zero] at hu
+  exact mul_ne_zero ((VerticalGamma.rate f).1.1 a ha.1).2
+    (mul_ne_zero (NoZeroTrig.analytic f ha).2 hne) hu.symm
 
 end Cue.NoZeroFinal

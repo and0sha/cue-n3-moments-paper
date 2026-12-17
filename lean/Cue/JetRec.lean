@@ -34,16 +34,21 @@ theorem step (M : ℕ) (A : ℕ → ℕ → ℂ) (k z : ℂ) {n : ℕ} (hn : 0 <
   have h : n-(m+1) < n := by omega
   simp only [term,dif_pos h]
 
-theorem lower_zero (M : ℕ) (a : ℕ → ℂ) (ha : ∀ j m, m+j < 3 → A j m = 0)
-    (hk : k ∈ domain) (hz : Root k z) {n : ℕ} (hd : ind k (-(z+n)) = 0) :
+theorem lower_zero_of_nonresonant (M : ℕ) (a : ℕ → ℂ) (ha : ∀ j m, m+j < 3 → A j m = 0)
+    (hk : Cone.Nonresonant k) (hz : Root k z) {n : ℕ} (hd : ind k (-(z+n)) = 0) :
     lower M A z a n = 0 := by
   unfold lower
   refine Finset.sum_eq_zero fun j _ => Finset.sum_eq_zero fun m _ => ?_
   rw [term]
   split
   · rename_i hm
-    rw [← mul_assoc,forcing_zero ha hk hz (by omega) hd hm j,zero_mul]
+    rw [← mul_assoc,forcing_zero_of_nonresonant ha hk hz (by omega) hd hm j,zero_mul]
   · rfl
+
+theorem lower_zero (M : ℕ) (a : ℕ → ℂ) (ha : ∀ j m, m+j < 3 → A j m = 0)
+    (hk : k ∈ domain) (hz : Root k z) {n : ℕ} (hd : ind k (-(z+n)) = 0) :
+    lower M A z a n = 0 :=
+  lower_zero_of_nonresonant M a ha hk.2 hz hd
 
 theorem split_sum (a : ℕ → ℂ) (h₀ : ∀ j ∈ Finset.range 7, A j 0 = lead k j)
     (M n : ℕ) (z : ℂ) :
@@ -56,14 +61,20 @@ theorem split_sum (a : ℕ → ℂ) (h₀ : ∀ j ∈ Finset.range 7, A j 0 = le
   refine Finset.sum_congr rfl fun j hj => ?_
   simp [term,h₀ j hj,mul_assoc]
 
-theorem recurrence (M : ℕ) (hk : k ∈ domain) (hz : Root k z)
+theorem recurrence_of_nonresonant (M : ℕ) (hk : Cone.Nonresonant k) (hz : Root k z)
     (h₀ : ∀ j ∈ Finset.range 7, A j 0 = lead k j)
     (ha : ∀ j m, m+j < 3 → A j m = 0) (n : ℕ) :
     (∑ j ∈ Finset.range 7, ∑ m ∈ Finset.range (M+1), term A z (seq M A k z) n j m) = 0 := by
   rw [split_sum _ h₀]
   by_cases hd : ind k (-(z+n)) = 0
-  · rw [lower_zero M _ ha hk hz hd,hd,zero_mul,add_zero]
+  · rw [lower_zero_of_nonresonant M _ ha hk hz hd,hd,zero_mul,add_zero]
   have hn : 0 < n := Nat.pos_of_ne_zero fun he => hd (by simpa [he] using root_eq hz)
   rw [step M A k z hn,mul_div_cancel₀ _ hd,add_neg_cancel]
+
+theorem recurrence (M : ℕ) (hk : k ∈ domain) (hz : Root k z)
+    (h₀ : ∀ j ∈ Finset.range 7, A j 0 = lead k j)
+    (ha : ∀ j m, m+j < 3 → A j m = 0) (n : ℕ) :
+    (∑ j ∈ Finset.range 7, ∑ m ∈ Finset.range (M+1), term A z (seq M A k z) n j m) = 0 :=
+  recurrence_of_nonresonant M hk.2 hz h₀ ha n
 
 end Cue.JetRec

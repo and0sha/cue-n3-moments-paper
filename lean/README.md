@@ -2,7 +2,7 @@
 
 [По-русски](README.ru.md) · [Paper](../paper/main.pdf) · [Theorem statements and verification log](verification.txt)
 
-Equation (4.5) is proved throughout the nonresonant parameter domain in the paper. The formalization of Theorem 3.1 remains partial. The input to the moment analysis is the Weyl eigenangle integral. The formalization starts with the product defining $\Lambda_3$, differentiates it, and integrates its norm power with the Vandermonde density. Identifying this angular integral with a matrix Haar expectation requires the Weyl integration formula, which is outside this project.
+Lean proves the [absolute normalizations of all three exterior coefficients](ABSOLUTE.md) and the ratios in (4.5) throughout their nonresonant domains. The formalization of Theorem 3.1 remains partial. The input to the moment analysis is the Weyl eigenangle integral. The formalization starts with the product defining $\Lambda_3$, differentiates it, and integrates its norm power with the Vandermonde density. Identifying this angular integral with a matrix Haar expectation requires the Weyl integration formula, which is outside this project.
 
 ## Results for (3.2)
 
@@ -49,6 +49,14 @@ $$
 [Landau](Cue/Landau.lean) recovers convergence from positivity. Write $P=\|A\|^2$, $V$ for the nonnegative density times a smooth test and $X=D-\log P\ge0$ with $D$ an upper bound for $\log P$. Put $W=e^{-X}V$. The Taylor coefficients of $\int W e^{zX}$ are the nonnegative moments $\int WX^n/n!$ on the unit disk. The identity with the regularized period at $k=1-z$, up to an exponential factor, gives radius at least two. Summation at real $0\le z<2$ yields the missing lower moments. [PairNextAE](Cue/PairNextAE.lean) proves the zero set is null by fixing the three angles and counting the roots in the radius.
 
 [WeylBox](Cue/WeylBox.lean) takes a test equal to one on the interval of interest. [WeylStrip](Cue/WeylStrip.lean) uses Fubini and the full change of variables $s=e^{-t}$ to obtain absolute convergence and equality to the original $ds$ pairing. [WeylAE.almost](Cue/WeylAE.lean) gives angular convergence and holomorphy for all $\Re k>-1$ outside **one null set of radii**, by using countably many lower moments. The proof below removes the exceptional set near one. The full classical interior statement and the germ at zero remain open.
+
+## Absolute connection coefficients
+
+For $3k,4k\notin\mathbb Z$, [AbsolutePhysical.characterize](Cue/AbsolutePhysical.lean) proves existence and uniqueness of the three exterior coefficients for the original Weyl integral. They equal (4.3), (4.4) and the beta product after (4.5). This conclusion and the [convergent exterior expansion](Cue/ExteriorFinal.lean) hold at every real part of $k$. For $\Re k>-1$ the [two-sided theorem](Cue/AbsoluteConnection.lean) substitutes all six constants.
+
+The [proof guide](ABSOLUTE.md) gives the formulas and the derivation. [AbsoluteLeading](Cue/AbsoluteLeading.lean) proves locally uniform limits on the regions where each branch dominates, including resonances of other modes. [AbsolutePhysical.continuation](Cue/AbsolutePhysical.lean) gives the parameter orders and leading Laurent coefficients everywhere. At $k=-4,-5/2,-5/4$, [AbsoluteLog](Cue/AbsoluteLog.lean) and [AbsoluteDouble](Cue/AbsoluteDouble.lean) identify the leading logarithms of the moment and the corresponding double Mellin poles.
+
+[ExteriorCertificate.unit_interval](Cue/ExteriorCertificate.lean) takes only a complex parameter $k$. Its conclusion includes the meromorphic continuation of the Mellin integral on $(0,1]$, [all principal parts](Cue/ExteriorPoles.lean), [bounds on the pole order](Cue/ExteriorMaximum.lean) and the parameter germs of the three coefficients. The theorem [ExteriorCertificate.formulas](Cue/ExteriorCertificate.lean) gives all three nonzero residues in the notation of the paper whenever $3k,4k\notin\mathbb Z$. Any upper limit $R>0$ works. At a collision one must distinguish the individual parameter germs from the merged pole of the transform. For example, [ExteriorMerged.residues](Cue/ExteriorMerged.lean) gives a simple pole at $w=4$ for $k=-13/4$. [AbsoluteFinite.all_three](Cue/AbsoluteFinite.lean) gives the finite terms of all three leading logarithmic transitions.
 
 ## Mellin derivation of (4.5)
 
@@ -127,7 +135,7 @@ $$
  |e_2(1-iX)|^{2k}|\Delta(X)|^2\,dX.
 $$
 
-This range is narrower than in the paper. Dilating $\theta_j=(\sqrt{1+t}-1)X_j$ gives a [global majorant](Cue/FirstBound.lean) of order $(1+\|X\|)^{2\Re k+6}$. The limit is positive for real $k<-9/2$. At $k=-5$ an [Abelian limit](Cue/FirstAbel.lean) recovers it as $w\to11^+$. [FirstTransfer](Cue/FirstTransfer.lean) continues a finite recurrence first in $k$ for $\Re w>16$, then in $w$ for $k=-5$. [FirstNonzero](Cue/FirstNonzero.lean) uses 27 steps. At $w=w_4(k)$ the shifted integral has exponent $w_4(k)+26$ with real part greater than 15 throughout $-6<\Re k<0$. Its holomorphic numerator is nonzero at $k=-5$. Uniqueness of continuation now gives a nonzero meromorphic germ of the first exterior residue at every $\Re k>-1$ ([EdgeResonance.first_ne](Cue/EdgeResonance.lean)). Isolated zeros are possible.
+This first estimate is used at $k=-5$. [AbsoluteLeading.limit](Cue/AbsoluteLeading.lean) subsequently covers the full range $\Re k<-4$ for this branch. Dilating $\theta_j=(\sqrt{1+t}-1)X_j$ gives a [global majorant](Cue/FirstBound.lean) of order $(1+\|X\|)^{2\Re k+6}$. The limit is positive for real $k<-9/2$. At $k=-5$ an [Abelian limit](Cue/FirstAbel.lean) recovers it as $w\to11^+$. [FirstTransfer](Cue/FirstTransfer.lean) continues a finite recurrence first in $k$ for $\Re w>16$, then in $w$ for $k=-5$. [FirstNonzero](Cue/FirstNonzero.lean) uses 27 steps. At $w=w_4(k)$ the shifted integral has exponent $w_4(k)+26$ with real part greater than 15 throughout $-6<\Re k<0$. Its holomorphic numerator is nonzero at $k=-5$. Uniqueness of continuation now gives a nonzero meromorphic germ of the first exterior residue at every $\Re k>-1$ ([EdgeResonance.first_ne](Cue/EdgeResonance.lean)). This step alone permits isolated zeros.
 
 ### Pointwise Frobenius expansions on both sides
 
@@ -151,7 +159,7 @@ $$
 
 ### Three nonintegral progressions
 
-[PositiveGerm.germ](Cue/PositiveGerm.lean) proves nonvanishing of all three exterior amplitudes as analytic germs. At $k=-3/2$ a [pair of close angles](Cue/SeriesLower.lean) gives a lower bound $Ct^{-1/2}$. At $k=-3$ a [three-angle box](Cue/OrdGrowth.lean) gives $Ct^{-4}$ with another positive constant. A zero of the corresponding numerator after 27 shifts would imply integrability at the convergence threshold by [Landau positivity](Cue/PositivePole.lean), contradicting divergence of $\int_0^\epsilon dt/t$. Continuation in $k$ permits isolated zeros.
+[PositiveGerm.germ](Cue/PositiveGerm.lean) proves nonvanishing of all three exterior amplitudes as analytic germs. At $k=-3/2$ a [pair of close angles](Cue/SeriesLower.lean) gives a lower bound $Ct^{-1/2}$. At $k=-3$ a [three-angle box](Cue/OrdGrowth.lean) gives $Ct^{-4}$ with another positive constant. A zero of the corresponding numerator after 27 shifts would imply integrability at the convergence threshold by [Landau positivity](Cue/PositivePole.lean), contradicting divergence of $\int_0^\epsilon dt/t$. This continuation step alone permits isolated zeros.
 
 Write $N_{\sigma,j}$ for the [absolutely convergent integral](Cue/PrincipalFinal.lean) after $n+1$ shifts, with $n+\Re w_j>0$. Then $A_{-,j}/A_{+,j}=N_{-,j}/N_{+,j}$ as germs. The [common residue coefficients](Cue/SeriesLadder.lean) imply unconditional holomorphic extension across $w=w_j-m$ for every $m\ge0$ of the following combination.
 
@@ -161,7 +169,7 @@ $$
 
 For the physical transform minus the model and regular terms, [PrincipalCharts.regularized](Cue/PrincipalCharts.lean) isolates the only possible fraction $(A_{\sigma,j}-B_{\sigma,j})/(w-w_j)$ with prescribed model coefficient $B_{\sigma,j}$. Auxiliary cutoffs do not affect this principal part.
 
-For $-1<\Re k<-1/2$, [PrincipalPair.cancelled](Cue/PrincipalPair.lean) proves cancellation at $w_2$ for the moving inner kernel with a complementary frozen tail and three pair models. [JetInnerSecond](Cue/JetInnerSecond.lean) bounds the cleared error by $Cav$ and $E(a,v)-2E(a,v/2)$ by $Cav^2$ on compact sets after sufficient subtraction. This yields [cancellation at $w_3$](Cue/PrincipalLocal.lean) for the moving inner kernel with the complementary frozen tail, using the actual angular cutoff. At $w_4$ the frozen scaled term is regular. The full unfrozen contribution there remains open. Identification of these local terms with every relevant contribution of the original Weyl chart remains open.
+For $-1<\Re k<-1/2$, [PrincipalPair.cancelled](Cue/PrincipalPair.lean) proves cancellation at $w_2$ for the moving inner kernel with a complementary frozen tail and three pair models. [JetInnerSecond](Cue/JetInnerSecond.lean) bounds the cleared error by $Cav$ and $E(a,v)-2E(a,v/2)$ by $Cav^2$ on compact sets after sufficient subtraction. This yields [cancellation at $w_3$](Cue/PrincipalLocal.lean) for the moving inner kernel with the complementary frozen tail, using the actual angular cutoff. At $w_4$ the frozen scaled term is regular. [AbsoluteJoined.summed](Cue/AbsoluteJoined.lean) evaluates the residues of the sum of the actual charts. [AbsoluteLocal.all_windows](Cue/AbsoluteLocal.lean) proves the local comparison for all three windows. This argument does not evaluate every individual chart term separately.
 
 ### Three integral identities and equation (4.5)
 
@@ -181,7 +189,7 @@ $$
 
 [UnitConnection.eq45](Cue/UnitConnection.lean) permits pointwise division at every nonresonant parameter. For $j\ge0$ the theorem `all_poles` proves regularity of $F_- - (-1)^j r_f F_+$ at $w_f-j$ and of $F_- - (-1)^j F_+$ at $-j$. The theorem `germs` gives the ratios on punctured neighborhoods throughout $\Re k>-1$, including at resonant centers. It makes no assertion of separate coefficient values at resonance.
 
-[CompleteRatios.expansions](Cue/CompleteRatios.lean) gives [both pointwise formulas](Cue/StepExpansion.lean) with the same four series and error bounds at every order. The individual chart computations and the absolute normalizations in `SeriesSamples.Five` remain separate problems. Neither is a hypothesis of the proof of (4.5).
+[CompleteRatios.expansions](Cue/CompleteRatios.lean) gives [both pointwise formulas](Cue/StepExpansion.lean) with the same four series and error bounds at every order. [CompleteAbsolute.five](Cue/CompleteAbsolute.lean) proves `SeriesSamples.Five`, including the absolute normalizations. Its proof uses the integral and the shift identities above.
 
 ## Algebraic certificates
 
@@ -196,14 +204,19 @@ cd lean
 lake exe cache get
 lake build
 lake env lean audit/Audit.lean
+lake env lean audit/Recheck.lean
 ```
 
 The first setup needs access to dependencies. No Python or external algebra system is needed. Check the exit status of both the build and the audit. Expected summary follows.
 
 ```text
-PASS: 1788 kernel checks, 514 checks allowing native evaluation.
+PASS: 2187 kernel checks, 657 checks allowing native evaluation.
 ```
 
-The [audit](audit/Audit.lean) checks transitive axiom dependencies of 2302 named declarations, including supporting lemmas. It compares the ten embedded strings, including the [adjoint](descent/certificate.json) and [order-seven](descent/sharp.json) witnesses, with the files on disk and displays key statements and hypotheses. Rebuild from a fresh checkout after input changes.
+The [audit](audit/Audit.lean) checks transitive axiom dependencies of 2844 named declarations, including supporting lemmas. It compares the ten embedded strings, including the [adjoint](descent/certificate.json) and [order-seven](descent/sharp.json) witnesses, with the files on disk and displays key statements and hypotheses. Rebuild from a fresh checkout after input changes.
 
-The 1788 declarations use at most `propext`, `Classical.choice` and `Quot.sound`. The other 514 allow `Lean.ofReduceBool` and `Lean.trustCompiler` for eight `native_decide` computations in [Certificates](Cue/Certificates.lean), one each in [FieldAlgebra](Cue/FieldAlgebra.lean), [DownField](Cue/DownField.lean) and [Lowering](Cue/Lowering.lean), four in [DescentData](Cue/DescentData.lean), three in [SharpData](Cue/SharpData.lean) and one in [EdgeData](Cue/EdgeData.lean) for the indicial polynomial. [StepPoly](Cue/StepPoly.lean) uses two more and [StepSymbol](Cue/StepSymbol.lean) three. Equation (4.5) depends on these computations. This second group includes the ODEs and the results that use them, including the cutoff argument from the Weyl integral. The local moving-kernel estimates and the abstract Mellin comparisons use only the first group. The audit rejects other axioms, including `sorryAx`. The counts include lemmas and conditional implications. See the [verification log](verification.txt) for the exact statements.
+The 2187 declarations use at most `propext`, `Classical.choice` and `Quot.sound`. The other 657 allow `Lean.ofReduceBool` and `Lean.trustCompiler` for eight `native_decide` computations in [Certificates](Cue/Certificates.lean), one each in [FieldAlgebra](Cue/FieldAlgebra.lean), [DownField](Cue/DownField.lean) and [Lowering](Cue/Lowering.lean), four in [DescentData](Cue/DescentData.lean), three in [SharpData](Cue/SharpData.lean) and one in [EdgeData](Cue/EdgeData.lean) for the indicial polynomial. [StepPoly](Cue/StepPoly.lean) uses two more and [StepSymbol](Cue/StepSymbol.lean) three. Both the absolute normalizations and equation (4.5) depend on these computations. The new analytic arguments introduce no further native computations. This second group includes the ODEs and the results that use them, including the cutoff argument from the Weyl integral. The local moving-kernel estimates and the abstract Mellin comparisons use only the first group. The audit rejects other axioms, including `sorryAx`. The counts include lemmas and conditional implications. See the [verification log](verification.txt) for the exact statements.
+
+The optional [kernel recheck](audit/Recheck.lean) checks the stored body and declared type of every project theorem in the imported environment, including generated proofs. Its count differs from the named claims in the audit. Lean 4.28.0's `leanchecker --fresh` cannot resolve a compiled `native_decide` helper from `SharpData` in an empty environment here. The verification record separates this limitation from the clean source build, the audit and the replay with imports. The latter checks retain the stated trust in native evaluation.
+
+For a second optional check, run `lake env lean --run audit/Replay.lean`. [Replay](audit/Replay.lean) uses `LeanChecker.Replay` to replay the 459 modules without direct native checks in dependency order. The base environment of each group excludes all target modules. The nine modules with native checks are imported as needed. To reduce peak memory, launch a separate process per level by appending one integer from `0` to `8` to the command. Level `7` has no targets.

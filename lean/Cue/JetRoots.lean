@@ -37,26 +37,34 @@ theorem root_class (hz : Root k z) :
   · exact .inr ⟨.radial,rfl⟩
   · exact .inr ⟨.pair,rfl⟩
 
-theorem no_taylor (hk : k ∈ domain) (f : Face) (j : ℤ) :
+theorem no_taylor_of_nonresonant (hk : Cone.Nonresonant k) (f : Face) (j : ℤ) :
     root f k ≠ j := by
-  obtain ⟨h₁,h₂,h₃⟩ := avoid_taylor hk.2 j
+  obtain ⟨h₁,h₂,h₃⟩ := avoid_taylor hk j
   cases f
   · exact h₁
   · exact h₂
   · exact h₃
 
-theorem disjoint (hk : k ∈ domain) (f g : Face) (hn : 0 < n) :
+theorem no_taylor (hk : k ∈ domain) (f : Face) (j : ℤ) :
+    root f k ≠ j :=
+  no_taylor_of_nonresonant hk.2 f j
+
+theorem disjoint_of_nonresonant (hk : Cone.Nonresonant k) (f g : Face) (hn : 0 < n) :
     root f k + n ≠ root g k := by
-  have hu := (avoids f hk.2 n).2
+  have hu := (avoids f hk n).2
   have he : root f k + n ≠ root f k := fun h =>
     (Nat.cast_ne_zero (R := ℂ)).mpr hn.ne' (add_left_cancel (h.trans (add_zero _).symm))
   cases f <;> cases g <;> first | exact hu.1 | exact hu.2 | exact he
 
-theorem resonance (hk : k ∈ domain) (hz : Root k z) (hn : 0 < n)
+theorem disjoint (hk : k ∈ domain) (f g : Face) (hn : 0 < n) :
+    root f k + n ≠ root g k :=
+  disjoint_of_nonresonant hk.2 f g hn
+
+theorem resonance_of_nonresonant (hk : Cone.Nonresonant k) (hz : Root k z) (hn : 0 < n)
     (hd : ind k (-(z+n)) = 0) :
     ∃ r : ℕ, z = r ∧ r + n < 3 := by
   have hw : Root k (z+n) := by
-    rcases EdgeMellin.ind_zero hk.1 hd with h|h|h|h|h|h
+    rcases ind_zero_of_nonresonant hk hd with h|h|h|h|h|h
     · exact .inl (neg_eq_zero.mp h)
     · exact .inr (.inl (neg_injective h))
     · exact .inr (.inr (.inl (neg_injective h)))
@@ -68,28 +76,39 @@ theorem resonance (hk : k ∈ domain) (hz : Root k z) (hn : 0 < n)
     · have hr : r+n = l := by exact_mod_cast he
       exact ⟨r,rfl,hr ▸ hl⟩
     · exfalso
-      apply no_taylor hk g (-(r:ℤ)-n)
+      apply no_taylor_of_nonresonant hk g (-(r:ℤ)-n)
       push_cast
       linear_combination he
   · rcases root_class hw with ⟨l,he,_⟩|⟨g,he⟩
     · exfalso
-      apply no_taylor hk f ((n:ℤ)-l)
+      apply no_taylor_of_nonresonant hk f ((n:ℤ)-l)
       push_cast
       linear_combination -he
     · exfalso
-      apply disjoint hk g f hn
+      apply disjoint_of_nonresonant hk g f hn
       linear_combination he
 
-theorem forcing_zero {A : ℕ → ℕ → ℂ} (ha : ∀ j m, m+j < 3 → A j m = 0)
-    (hk : k ∈ domain) (hz : Root k z) (hn : 0 < n)
+theorem resonance (hk : k ∈ domain) (hz : Root k z) (hn : 0 < n)
+    (hd : ind k (-(z+n)) = 0) :
+    ∃ r : ℕ, z = r ∧ r + n < 3 :=
+  resonance_of_nonresonant hk.2 hz hn hd
+
+theorem forcing_zero_of_nonresonant {A : ℕ → ℕ → ℂ} (ha : ∀ j m, m+j < 3 → A j m = 0)
+    (hk : Cone.Nonresonant k) (hz : Root k z) (hn : 0 < n)
     (hd : ind k (-(z+n)) = 0) (hm : m ≤ n) (j : ℕ) :
     A j m * falling (z+↑(n-m)) j = 0 := by
-  obtain ⟨r,rfl,hr⟩ := resonance hk hz hn hd
+  obtain ⟨r,rfl,hr⟩ := resonance_of_nonresonant hk hz hn hd
   by_cases h : m+j < 3
   · rw [ha j m h,zero_mul]
   apply mul_eq_zero_of_right
   unfold falling
   exact Finset.prod_eq_zero (Finset.mem_range.mpr (show r+(n-m) < j by omega))
     (by simp only [Nat.cast_add,sub_self])
+
+theorem forcing_zero {A : ℕ → ℕ → ℂ} (ha : ∀ j m, m+j < 3 → A j m = 0)
+    (hk : k ∈ domain) (hz : Root k z) (hn : 0 < n)
+    (hd : ind k (-(z+n)) = 0) (hm : m ≤ n) (j : ℕ) :
+    A j m * falling (z+↑(n-m)) j = 0 :=
+  forcing_zero_of_nonresonant ha hk.2 hz hn hd hm j
 
 end Cue.JetRoots
