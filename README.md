@@ -4,7 +4,7 @@ The repository contains the [paper](paper/main.pdf), [LaTeX source](paper/main.t
 
 ## Lean 4 certificates
 
-[Cue.Theorem31.complete](lean/Cue/Theorem31.lean) proves Theorem 3.1 for the derivative of the characteristic polynomial of a Haar-distributed matrix in $U(3)$. It has no hypotheses. The [proof guide](lean/THEOREM31.md) gives a short build procedure, maps each clause to its Lean statement and explains how the matrix integral is identified with the Weyl moment.
+[Cue.Theorem31.complete](lean/Cue/Theorem31.lean) proves Theorem 3.1 for the derivative of the characteristic polynomial of a Haar-distributed matrix in $U(3)$. It has no hypotheses. Its only axioms are `propext`, `Classical.choice` and `Quot.sound`. The stock Lean checker can replay it from an empty environment with `lake env leanchecker --fresh -v Cue.Theorem31` in `lean/`. The [proof guide](lean/THEOREM31.md) gives a short build procedure, maps each clause to its Lean statement and explains how the matrix integral is identified with the Weyl moment.
 
 Both equations in (3.2) hold classically on $0<s<1$, $s\ne 1/9$, for $\Re k>-1$, including $s=1/4,1/3$. The extension at the origin is jointly holomorphic for $\Re k>-1$ and $|s|<1/9$. The distributional theorem includes both critical radii, a unique meromorphic continuation to the full complex plane and the homogeneous equations for the leading distributions at poles. The [order-seven shift](lean/descent/README.md) confines possible poles to $-1-j/4$ for integers $j\ge 0$ and bounds their orders by four.
 

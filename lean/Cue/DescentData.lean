@@ -1,4 +1,4 @@
-import Cue.DualPoly
+import Cue.ShiftBase
 
 /-!
 # A radius-free Bernstein relation
@@ -34,8 +34,6 @@ def b := univar terms
 def intVal (l : List Term) : ℤ := (l.map fun t => t.2 * (5:ℤ)^t.1.k).sum
 
 theorem valid : ok parse = true ∧ intVal terms ≠ 0 := by native_decide
-
-def den := -4 * Period.k^2 * (2*Period.k+7)
 
 theorem denominator : dn[0]!.denote = (den * Period.u^2 * d).denote :=
   Poly.sound _ _ (by native_decide)

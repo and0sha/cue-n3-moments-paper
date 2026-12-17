@@ -198,11 +198,22 @@ $$
 
 ## Algebraic certificates
 
-[Sparse](Cue/Sparse.lean) proves the calculator sound in `MvPolynomial (Fin 6) ℤ`. [Input](Cue/Input.lean) reads the two operators and six JSON files in [data](../data). [Certificates](Cue/Certificates.lean) and [Identity](Cue/Identity.lean) verify the polynomial divergence certificate, the leading coefficient, both shifts and the flat-period identity. [Gauge](Cue/Gauge.lean) also proves equivalence on analytic germs. The manuscript and data are unchanged from [f8d225f](https://github.com/and0sha/cue-n3-moments-paper/tree/f8d225fc687d0efdc2ffc0dac3e23162b6276ad2).
+[Sparse](Cue/Sparse.lean) proves soundness of the sparse calculator in
+`MvPolynomial (Fin 6) ℤ`. [InputSource](Cue/InputSource.lean) reads the
+two operators and six JSON files in [data](../data).
+[Input](Cue/Input.lean) reifies the coefficients used in Theorem 3.1 as
+literal integer data. [CertSmall](Cue/CertSmall.lean) checks the gauge
+transformation and the leading coefficient. [Certificates](Cue/Certificates.lean)
+proves the moment and descending-shift identities using
+[exact integer evaluation](THEOREM31.md#how-the-ten-arithmetic-steps-are-checked).
+[Gauge](Cue/Gauge.lean) proves equivalence on analytic germs.
+[ExtraCertificates](Cue/ExtraCertificates.lean) contains the ascending
+shift, the flat-period identity and two supplementary file checks.
+The manuscript and data are unchanged from [f8d225f](https://github.com/and0sha/cue-n3-moments-paper/tree/f8d225fc687d0efdc2ffc0dac3e23162b6276ad2).
 
 ## Reproduce the checks
 
-Use Elan with Lean 4.28.0. The [manifest](lake-manifest.json) pins Mathlib at `8f9d9cff6bd728b17a24e163c9402775d9e6a365`. Start in the repository root, keeping `lean/` and `data/` side by side. To build just the 175 modules needed by Theorem 3.1, use the [shorter procedure](THEOREM31.md#check-just-theorem-31). To check the entire project, run the following commands.
+Use Elan with Lean 4.28.0. The [manifest](lake-manifest.json) pins Mathlib at `8f9d9cff6bd728b17a24e163c9402775d9e6a365`. Start in the repository root, keeping `lean/` and `data/` side by side. To build just the 183 project modules needed by Theorem 3.1, use the [shorter procedure](THEOREM31.md#check-just-theorem-31). To check the entire project, run the following commands.
 
 ```sh
 cd lean
@@ -213,16 +224,45 @@ lake env lean audit/Audit.lean
 lake env lean audit/Recheck.lean
 ```
 
-The first setup needs access to dependencies. No Python or external algebra system is needed. Check that the build and both audits exit successfully. The [dedicated audit](audit/Theorem31.lean) checks the dependencies of `Cue.Theorem31.complete` in isolation. It verifies the embedded data, tests the two expanded statements for the interior and the origin and identifies the ten native checks reachable from this theorem. The full project audit ends its dependency check with the following summary.
+The first setup needs access to dependencies. No Python or external
+algebra system is needed. The [dedicated audit](audit/Theorem31.lean)
+checks the final statement, the input tables, the ten arithmetic steps
+and the axioms of the proof and its project dependencies. For a replay
+of Theorem 3.1 from an empty environment run the following in `lean/`.
 
-```text
-PASS: 2708 kernel checks, 764 checks allowing native evaluation.
+```sh
+lake env leanchecker --fresh -v Cue.Theorem31
 ```
 
-The [audit](audit/Audit.lean) checks transitive axiom dependencies of 3472 named declarations, including supporting lemmas. It compares the ten embedded strings, including the [adjoint](descent/certificate.json) and [order-seven](descent/sharp.json) witnesses, with the files on disk and displays key statements and hypotheses. Rebuild from a fresh checkout after input changes.
+The proof uses exactly `propext`, `Classical.choice` and `Quot.sound`.
+The module argument selects the import graph of the theorem. Omitting it
+selects all of `Cue`, including separate results that still use native
+evaluation.
 
-A total of 2708 declarations use at most `propext`, `Classical.choice` and `Quot.sound`. The other 764 allow `Lean.ofReduceBool` and `Lean.trustCompiler` for eight `native_decide` computations in [Certificates](Cue/Certificates.lean), one each in [FieldAlgebra](Cue/FieldAlgebra.lean), [DownField](Cue/DownField.lean) and [Lowering](Cue/Lowering.lean), four in [DescentData](Cue/DescentData.lean), three in [SharpData](Cue/SharpData.lean) and one in [EdgeData](Cue/EdgeData.lean) for the indicial polynomial. [StepPoly](Cue/StepPoly.lean) uses two more and [StepSymbol](Cue/StepSymbol.lean) three. Theorem 3.1, the absolute normalizations and equation (4.5) depend on these computations. The matrix, interior, origin and distribution proofs introduce no further native computations. The local moving-kernel estimates and the abstract Mellin comparisons use only the first group. The audit rejects other axioms, including `sorryAx`. The counts include lemmas and conditional implications. See the [verification log](verification.txt) for the exact statements.
+The [full audit](audit/Audit.lean) checks transitive axiom dependencies
+of 3514 named declarations, compares ten embedded strings with the
+data files and displays key statements. The counts include supporting
+lemmas and conditional implications. Rebuild from a fresh checkout after
+input changes.
 
-The optional [kernel recheck](audit/Recheck.lean) checks the stored body and declared type of every project theorem in the imported environment, including generated proofs. Its count differs from the named claims in the audit. Lean 4.28.0's `leanchecker --fresh` cannot resolve a compiled `native_decide` helper from `SharpData` in an empty environment here. The [targeted replay](THEOREM31.md#optional-replay-of-all-175-modules) checks the arithmetic modules and recompiles the native helpers before checking the rest of the theorem's import graph. It covers all 175 modules and retains the stated trust in native evaluation.
+```text
+PASS: 3066 kernel checks, 448 checks allowing native evaluation.
+```
 
-For a second optional check, run `lake env lean --run audit/Replay.lean`. [Replay](audit/Replay.lean) uses `LeanChecker.Replay` to replay the 547 modules without direct native checks in dependency order. The base environment of each group excludes all target modules. The nine modules with native checks are imported as needed. To reduce peak memory, launch a separate process per level by appending one integer from `0` to `8` to the command. Level `7` has no targets.
+The second group allows `Lean.ofReduceBool` and `Lean.trustCompiler`.
+There are 14 direct uses of `native_decide`, all outside the import graph
+of Theorem 3.1. [ExtraCertificates](Cue/ExtraCertificates.lean) and
+[DescentData](Cue/DescentData.lean) contain four each,
+[EdgeData](Cue/EdgeData.lean) contains one, [StepPoly](Cue/StepPoly.lean)
+contains two and [StepSymbol](Cue/StepSymbol.lean) contains three.
+This distinction still matters for the separate connection coefficient
+results. Both audits reject all other axioms, including proof placeholders.
+See the [verification log](verification.txt) for commands and results.
+
+The optional [kernel recheck](audit/Recheck.lean) checks the body and type
+of every project theorem in the imported environment, including generated
+proofs. For a dependency-ordered replay of the library use
+`lake env lean --run audit/Replay.lean`. This
+[procedure](audit/Replay.lean) imports the five modules containing native
+checks as needed and replays the other 562 modules. The base environment
+of each group excludes its replay targets.

@@ -1,4 +1,5 @@
-import Cue.ShiftIdentity
+import Cue.ShiftBase
+import Cue.PackedModel
 
 /-!
 # A polynomial lowering operator of order seven
@@ -15,7 +16,12 @@ def parse : Read (List Poly) := do
   let ps := (← (← Lean.Json.parse source).getArr?).toList
   unless ps.length = 11 do throw "wrong certificate size"
   ps.mapM fun block => do return ⟨← matrix Exps.zero block true⟩
-def data := value parse
+
+def coefficients : List (List Packed.Cell) := by run_tac Packed.Reify.table parse
+def data := Input.polys coefficients
+
+run_cmd do
+  unless Packed.sameTable data parse do throwError "sharp input reconstruction failed"
 
 def scale : ℕ := 5041914484992147108661885278460963459396570568220544693285731096151875840
 def F := data[0]!
@@ -29,18 +35,47 @@ def prev : ℕ → Poly
   | 0 => 0
   | i+1 => p i
 
-theorem valid : ok parse = true := by native_decide
+namespace Checked
+open Packed
+def polys := coefficients.map Witness.params
+def den := -4 * Model.k^2 * (2*Model.k+7)
+def F := polys[0]!
+def G := polys[1]!
+def H (i : ℕ) := polys[i+2]!
+def d : Witness := (144 : Witness) * (Model.k + (2 : Witness)) * ((8 : Witness) * Model.k + (13 : Witness)) + Model.u * polys[10]!
+def b := -(Witness.cn scale)*(Model.k+1)*(Model.k+2)*(2*Model.k+3)*(4*Model.k+13)
+def p (i : ℕ) : Witness := if i < 7 then Model.P[i]! else 0
+def q (i : ℕ) : Witness := if i < 6 then Model.dn.tail[i]! else 0
+def prev : ℕ → Witness
+  | 0 => 0
+  | i+1 => p i
 
+def left (i : ℕ) := b * q i
+def right (i : ℕ) := F * p i + G * (Model.u * Witness.diff 5 (p i) + prev i) + d * H i
+def radix : Radix := ⟨416,1,32,32⟩
+
+end Checked
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 100000 in
 theorem denominator : dn[0]!.denote = (DescentData.den * Period.u^2 * d).denote :=
-  Poly.sound _ _ (by native_decide)
+  Packed.Witness.certify Checked.radix Packed.Model.dn[0]!
+    (Checked.den * Packed.Model.u^2 * Checked.d) rfl rfl (by decide +kernel)
 
-private theorem identities : ∀ i : Fin 8, check (b * q i)
-    (F * p i + G * (theta (p i) + prev i) + d * H i) = true := by
-  native_decide
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 100000 in
+private theorem identities : ∀ i : Fin 8,
+    Packed.Witness.verify Checked.radix (Checked.left i) (Checked.right i) = true := by
+  decide +kernel
+
+private theorem atIndex (i : Fin 8) :
+    (b * q i).denote = (F * p i + G * (theta (p i) + prev i) + d * H i).denote := by
+  have h := Packed.Witness.sound _ _ _ (identities i)
+  fin_cases i <;> exact h
 
 theorem identity (i : ℕ) (hi : i ∈ Finset.range 8) :
     (b * q i).denote = (F * p i + G * (theta (p i) + prev i) + d * H i).denote :=
-  Poly.sound _ _ (identities ⟨i,Finset.mem_range.mp hi⟩)
+  atIndex ⟨i,Finset.mem_range.mp hi⟩
 
 noncomputable section
 

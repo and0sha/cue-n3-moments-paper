@@ -1,4 +1,5 @@
 import Cue.ZeroLocus
+import Cue.PackedModel
 
 /-!
 # Dehomogenized fields on the Weyl torus
@@ -83,11 +84,16 @@ theorem action_F (k : ℂ) (p : Point) (q : Poly) :
     e₁ p * e₃ p * _ = _
   ring
 
+open Packed in
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 /-- Homogeneity of the third coefficient, tested directly on the
 polynomial built from the original certificate data. -/
 theorem degree_c :
     (degree (Period.c mainF)).denote = 5 * (Period.c mainF).denote := by
-  have he := Poly.sound (degree (Period.c mainF)) (5 * Period.c mainF) (by native_decide)
+  have he : (degree (Period.c mainF)).denote = (5 * Period.c mainF).denote :=
+    Witness.certify ⟨64,6,15,20⟩ (Model.degree (Model.c Model.main))
+      (5 * Model.c Model.main) rfl rfl (by decide +kernel)
   simpa only [denote_mul, Period.nat_5] using he
 
 theorem degree_A : (degree Period.A).denote = Period.A.denote := by

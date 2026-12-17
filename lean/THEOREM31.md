@@ -13,24 +13,92 @@ cd lean
 lake exe cache get
 lake build Cue.Theorem31
 lake env lean audit/Theorem31.lean
+lake env leanchecker --fresh -v Cue.Theorem31
 ```
 
-This target needs 175 project modules. The [dedicated audit](audit/Theorem31.lean) checks all ten input files against the embedded strings. It also restates the interior equations and the holomorphic germ using the matrix determinant and explicit Euler derivatives. Lean must derive both statements by projection from the final theorem.
+The [audit](audit/Theorem31.lean) checks that `Cue.Theorem31.complete`
+uses exactly `propext`, `Classical.choice` and `Quot.sound`. It also
+checks the axiom dependencies of all theorem entries in the 183 project
+modules imported by the target. In the recorded build, the proof reaches
+1778 distinct project theorems, including generated proofs. The audit
+rejects project axioms and direct
+uses of `Lean.ofReduceBool` or `Lean.trustCompiler`. It restates the
+interior equations and the holomorphic germ using the matrix determinant
+and explicit Euler derivatives. Lean derives both from the final theorem.
 
-### Optional replay of all 175 modules
+The last command replays the target and its dependencies in an empty
+environment using the stock checker shipped with Lean 4.28.0. It can take
+considerably longer than the audit. A successful run exits with status
+zero. Include the module name. Omitting it selects the full library,
+which contains separate certificates using native evaluation.
+[Replay31.lean](audit/Replay31.lean) is now a compatibility entry point
+for the same command via `lake env lean audit/Replay31.lean`.
 
-The following commands use more time and memory. Run them from `lean/` after the targeted build.
+### How the ten arithmetic steps are checked
 
-```sh
-lake env leanchecker --fresh -v Cue.Period
-lake env lean audit/Replay31.lean
-```
+The proof works over `MvPolynomial (Fin 6) ℤ` with variables
+$e_0,e_1,e_2,e_3,k,u$. A [witness](Cue/PackedCheck.lean) contains the
+original sparse polynomial, a compact expression and a proof that the
+two denote the same polynomial. Definitional equality identifies the
+projected expression with the original formula in [Period](Cue/Period.lean).
+The kernel reduces the degree tests and integer comparisons with
+`decide +kernel`.
 
-The first command replays the three modules for arithmetic, parsing and polynomial definitions together with their dependencies in an empty environment. The [second check](audit/Replay31.lean) replays these three modules against the external libraries and uses them as the only project imports in the next pass. It rebuilds the Boolean helpers from their definitions before replaying the remaining 172 modules. The checking environment starts without any project module containing a native computation.
+| Step in the proof | What Lean verifies |
+| --- | --- |
+| [degreeBounds](Cue/CertSmall.lean) | Both operator rows have seven entries. The parameter and radial degrees are bounded by 10 and 11. |
+| [gauge_all](Cue/CertSmall.lean) | All seven coefficients after inversion and conjugation |
+| [leading_factor](Cue/CertSmall.lean) | The leading coefficient in (3.3)–(3.4) |
+| [moment_check](Cue/Certificates.lean) | The polynomial identity for (3.2) with symbolic $k,u$ |
+| [shift_check](Cue/Certificates.lean) | The descending identity for $k\mapsto k-1$ |
+| [FieldAlgebra.degree_c](Cue/FieldAlgebra.lean) | The Euler degree of the moment field coefficient |
+| [DownField.degree_c](Cue/DownField.lean) | The Euler degree of the descending field coefficient |
+| [Lowering.univariate](Cue/Lowering.lean) | Every descending operator coefficient is independent of $e_0,e_1,e_2,e_3$ |
+| [SharpData.denominator](Cue/SharpData.lean) | Factorization of the radius denominator |
+| [SharpData.identities](Cue/SharpData.lean) | All eight identities in the order-seven elimination |
 
-The 175 modules contain 2911 theorem entries, including generated proofs. Five equation lemmas occur in two modules each. The replay compares their types and proof terms, leaving 2906 distinct theorem names. These modules contain 18 direct native checks. The proof and type of `Cue.Theorem31.complete` reach 1682 project theorems and ten of the native checks.
+[PackedBounds](Cue/PackedBounds.lean) bounds the support in the first
+four coordinates by total degree and in the last two by individual
+degree. It bounds the sum of absolute coefficients using addition and
+multiplication, even before collecting terms. [PackedForm](Cue/PackedForm.lean)
+proves that evaluation and differentiation preserve the denotation.
+[PackedEuler](Cue/PackedEuler.lean) checks six small intermediate
+numerators against the Euler recurrence, one step at a time.
 
-In Lean 4.28.0, running `leanchecker --fresh` directly on `Cue.Theorem31` fails at the native helper for `SharpData.denominator`. The empty environment lacks executable code for that helper. Recompiling the helpers addresses this problem while retaining the trust in Lean's compiler.
+[PackedUnique](Cue/PackedUnique.lean) proves the exactness of Kronecker
+substitution. For a difference of two polynomials of one homogeneous
+degree $D<E$, write a monomial as $e_0^a e_1^b e_2^c e_3^d k^i u^j$.
+With $i<K$ and $j<U$, assign it the index
+
+$$
+N=i+K\bigl(j+U(b+E(c+Ed))\bigr).
+$$
+
+Successive remainders determine $i,j,b,c,d$, and then $a=D-b-c-d$.
+The checker maps each monomial to $B^N$ with $B=2^m$. It requires a
+strict upper bound of $B$ on the total absolute coefficient mass of
+the difference. If the integer evaluation vanishes, the coefficient
+of the smallest occupied index is divisible by $B$ and has absolute
+value below $B$, hence is zero. Induction removes all occupied indices.
+For the moment identity the checker uses $(m,E,K,U)=(72,7,16,26)$.
+For the descending shift it uses $(60,7,13,20)$. The proof verifies
+that each choice satisfies all bounds.
+
+### From data files to proof terms
+
+[InputSource](Cue/InputSource.lean) reads the original text and JSON.
+[PackedRead](Cue/PackedRead.lean) constructs transparent Lean terms
+containing literal exponents and signed integer coefficients at
+elaboration time. [Input](Cue/Input.lean) and [SharpData](Cue/SharpData.lean)
+compare the reconstructed lists with the file readers term by term.
+
+Those file comparisons are executable checks. The mathematical theorem
+concerns the resulting explicit polynomials. It makes no assumption
+about the correctness of a parser or an external solver. The audit also
+compares embedded strings with the files on disk, recomputes the original
+sparse identities with 5389 and 5372 terms on each side, and checks that
+the integer comparison rejects incompatible degrees and insufficient
+coefficient bounds even for equal integer evaluations.
 
 ### Inspect the statement
 
@@ -194,6 +262,9 @@ The extra $11$ comes from the power $s^{11}$ in (3.2). Surjectivity of the test 
 
 ## Verification and scope
 
-The [dedicated audit](audit/Theorem31.lean) follows only the dependencies of the final theorem. It checks the allowed axioms and the ten polynomial computations that use native Boolean reduction. The [project audit](audit/Audit.lean) prints the main definitions and checks dependencies across the entire project. The theorem uses `propext`, `Classical.choice`, `Quot.sound`, `Lean.ofReduceBool` and `Lean.trustCompiler`. The last two reflect compiled checks of polynomial certificates. The new analytic proofs add no native computations. See [reproduction instructions](README.md#reproduce-the-checks) and the [verification record](verification.txt) for the tests and their trust assumptions.
+The targeted [audit](audit/Theorem31.lean) requires that the proof still
+uses all ten arithmetic steps above. The [library audit](audit/Audit.lean)
+covers the remaining results as well. See the [verification record](verification.txt)
+for the exact commands and results.
 
 The conclusion at $s=1/9$ and $s=1$ throughout $\Re k>-1$ is distributional. The stated classical result at these two points requires $\Re k>3$ or a nonnegative integer $k$. The theorem does not classify all global poles or prove the separate conjectures in the paper.

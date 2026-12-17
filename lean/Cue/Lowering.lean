@@ -57,9 +57,10 @@ private theorem eval_list (k : ℂ) (p : Point) (l : List Term)
       ih (fun s hs => h s (List.mem_cons_of_mem _ hs))]
 
 
+set_option maxRecDepth 100000 in
 theorem univariate : dn.length = 7 ∧ dn.all (fun q =>
     q.terms.all (fun t => t.1.a == 0 && t.1.b == 0 && t.1.c == 0 && t.1.d == 0)) = true := by
-  native_decide
+  decide +kernel
 
 theorem coeff_eq (k : ℂ) (p : Point) {q : Poly} (h : q ∈ dn) :
     evalAt k p q.denote = coeff k q p.1 := by

@@ -4,11 +4,10 @@ import Lean.Util.CollectAxioms
 /-!
 # Trust audit for Theorem 3.1 in isolation
 
-Check that the final theorem is closed and has the intended type.
-Traverse only the declarations reachable from its type and proof.
-Each direct use of native Boolean reduction must belong to one of the
-ten listed certificate calculations. The generated helper names and
-private namespace prefixes may differ between Lean releases.
+Check the intended statement and the exact axiom set of the final proof.
+Verify that all ten arithmetic steps remain on its dependency path.
+Also check every project module imported by the theorem for new
+assumptions and native Boolean reduction.
 -/
 
 -- Detect stale Lake products if any embedded data file has changed.
@@ -20,8 +19,6 @@ example : Cue.Input.dnSource = (include_str "../../data/certificate_down.json") 
 example : Cue.Input.cySource = (include_str "../../data/certificate_cy.json") := rfl
 example : Cue.Input.upShift = (include_str "../../data/shift_up.json") := rfl
 example : Cue.Input.dnShift = (include_str "../../data/shift_down.json") := rfl
-
-example : Cue.DescentData.source = (include_str "../descent/certificate.json") := rfl
 
 example : Cue.SharpData.source = (include_str "../descent/sharp.json") := rfl
 
@@ -63,36 +60,71 @@ example : ∃ G : ℂ → ℂ → ℂ,
 end MomentAudit
 end
 
+-- Independent file reads and reconstruction checks. No result of this
+-- command occurs in a proof term.
+set_option maxHeartbeats 0 in
+run_cmd do
+  unless Cue.Input.parsed && Cue.Input.matchesFiles &&
+      Cue.Packed.sameTable Cue.SharpData.data Cue.SharpData.parse do
+    throwError "The reconstructed integer tables differ from the input files."
+  unless Cue.Period.certify 5389 (Cue.Period.lhs Cue.Input.mainF) Cue.Period.rhs do
+    throwError "Unexpected sparse moment identity or support count."
+  unless Cue.Period.certify 5372 (Cue.Period.shiftLHS Cue.Input.downF false)
+      Cue.Period.shiftDownRHS do
+    throwError "Unexpected sparse descending identity or support count."
+  Lean.logInfo "PASS: integer tables and independent sparse checks (5389 and 5372 terms)."
+
+-- Equal integer evaluations alone must never suffice. At e₀ = 1 the
+-- two terms agree, but their homogeneous degrees differ. The second
+-- example exceeds the permitted coefficient bound.
+open Cue.Packed in
+example : Witness.verify ⟨10,2,1,1⟩ Model.e₀ 1 = false := by decide +kernel
+open Cue.Packed in
+example : Witness.verify ⟨2,1,1,1⟩ 2 2 = false := by decide +kernel
+
 open Lean in
 set_option maxHeartbeats 0 in
 run_cmd do
   let env ← getEnv
   let (_, deps) := ((CollectAxioms.collect ``Cue.Theorem31.complete).run env).run {}
-  let allowed := #[`propext, `Classical.choice, `Quot.sound, `Lean.ofReduceBool, `Lean.trustCompiler]
+  let allowed := #[`propext, `Classical.choice, `Quot.sound]
   for a in deps.axioms do
     unless allowed.contains a do throwError "Unexpected axiom {a}"
-  let certificates := #[
+  for a in allowed do
+    unless deps.axioms.contains a do throwError "Missing expected axiom {a}"
+  let calculations := #[
     `Cue.Certificates.degreeBounds, `Cue.Certificates.gauge_all,
     `Cue.Certificates.leading_factor, `Cue.Certificates.moment_check,
-    `Cue.Certificates.shift_down, `Cue.DownField.degree_c,
+    `Cue.Certificates.shift_check, `Cue.DownField.degree_c,
     `Cue.FieldAlgebra.degree_c, `Cue.Lowering.univariate,
     `Cue.SharpData.denominator, `Cue.SharpData.identities]
-  let mut native : Array Name := #[]
+  let mut found : NameSet := {}
+  let mut reached : NameSet := {}
   let mut total := 0
-  for name in deps.visited do
-    let some ci := env.checked.get.find? name | throwError "Missing declaration {name}"
-    if ci.getUsedConstantsAsSet.contains ``Lean.ofReduceBool then
-      let some cert := certificates.find? (·.isPrefixOf (privateToUserName name))
-        | throwError "Unexpected native dependency {name}"
-      if native.contains cert then throwError "Multiple native checks under {cert}"
-      native := native.push cert
-    if ci matches .thmInfo _ then
-      if let some idx := env.getModuleIdxFor? name then
-        if (`Cue).isPrefixOf env.header.moduleNames[idx.toNat]! then
-          total := total + 1
-  for cert in certificates do
-    unless native.contains cert do throwError "Missing certificate {cert}"
-    logInfo m!"  {cert}"
-  logInfo m!"PASS: Theorem 3.1 reaches {total} project theorems (including generated proofs) and {native.size} direct native checks."
+  let mut modules := 0
+  let mut proofs := 0
+  let mut allProofs : CollectAxioms.State := deps
+  for mod in env.header.moduleNames, data in env.header.moduleData do
+    unless (`Cue).isPrefixOf mod do continue
+    modules := modules + 1
+    for ci in data.constants do
+      if ci matches .axiomInfo _ then throwError "Project axiom {ci.name}"
+      let refs := ci.getUsedConstantsAsSet
+      if refs.contains ``Lean.ofReduceBool || refs.contains ``Lean.trustCompiler then
+        throwError "Native dependency in {ci.name}"
+      unless ci matches .thmInfo _ do continue
+      proofs := proofs + 1
+      if deps.visited.contains ci.name && !reached.contains ci.name then
+        reached := reached.insert ci.name
+        total := total + 1
+        found := found.insert (privateToUserName ci.name)
+      let (_, more) := ((CollectAxioms.collect ci.name).run env).run allProofs
+      allProofs := more
+  for a in allProofs.axioms do
+    unless allowed.contains a do throwError "Unexpected axiom in an imported proof: {a}"
+  for name in calculations do
+    unless found.contains name do throwError "Missing arithmetic step {name}"
+  logInfo m!"PASS: the final proof uses all {calculations.size} arithmetic steps."
+  logInfo m!"PASS: {total} reachable project theorems, {proofs} theorem entries in {modules} project modules, zero native checks."
 
 #print axioms Cue.Theorem31.complete

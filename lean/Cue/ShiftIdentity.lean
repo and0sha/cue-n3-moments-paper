@@ -1,6 +1,4 @@
 import Cue.DescentData
-import Cue.WeakShift
-import Cue.Glue
 
 /-!
 # A Bernstein relation for the Weyl integral
@@ -19,7 +17,6 @@ open scoped Topology ContDiff
 
 variable {a c : ℝ} {φ : ℝ → ℂ} {k : ℂ}
 
-def constant (k : ℂ) : ℂ := -4 * k^2 * (2*k+7)
 def beta (k : ℂ) := (9:ℂ) * dm k * constant k * coeff k b 0
 
 theorem beta_entire : Differentiable ℂ beta := by
@@ -102,9 +99,6 @@ theorem goodNext (h : Ready a c F) : Ready a c (next F) := by
     iteratedDeriv i (fun x => coeff k dn.tail[i]! x * testD k (F (k-1)) x) t)
     fun i => (((hd.mul (.coefficient _)).iter i).mul (.rad contDiff_const))).mul (.par hm)
 
-def pair (a c : ℝ) (F : ℂ → ℝ → ℂ) (k : ℂ) :=
-  ∫ t in a..c, raw k t * F k t
-
 private theorem split_integral {f g h v ψ : ℝ → ℂ} {d e : ℂ}
     (hf : Continuous f) (hg : Continuous g) (hh : Continuous h)
     (hv : ∀ t, d * (e * ψ t) = d * g t + h t * v t)
@@ -167,12 +161,7 @@ theorem descent (hac : a ≤ c) (h : Ready a c F) (hk : 3 < (k-1).re) :
     ((goodD h.down).2 k) ((goodL h.down).2 k) (constant k) (coeff k b 0)
     (combined k (h.2 (k-1)).1)
 
-abbrev Tests (a c : ℝ) := {F // Ready a c F}
-def initial (f : Tests a c) := pair a c f.val
 def step (f : Tests a c) : Tests a c := ⟨next f.val,goodNext f.property⟩
-
-theorem analytic (hac : a ≤ c) (f : Tests a c) (z : ℂ) (hz : 0 < z.re) :
-    AnalyticAt ℂ (initial f) z := Equation.weak_analytic hac f.property.1.joint f.property.1.parameter hz
 
 theorem recurrence (hac : a ≤ c) (f : Tests a c) (z : ℂ) (hz : 3 < z.re) :
     beta (z+1) * initial f z = initial (step f) (z+1) := by

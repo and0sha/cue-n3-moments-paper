@@ -5,8 +5,9 @@ import Mathlib.Tactic.FinCases
 /-!
 A small reflected polynomial calculator with a proof of soundness in Mathlib.
 Indices 0,1,2,3,4,5 stand for e₀,e₁,e₂,e₃,k,u respectively. All powers
-and coefficients are unbounded naturals and integers. No Kronecker encoding,
-hash comparison, interpolation, or degree cutoff is used.
+and coefficients are unbounded naturals and integers. The sparse
+normalizer uses sorting. A separate exact Kronecker substitution with
+proved support and size bounds is provided in Cue.PackedUnique.
 -/
 namespace Cue
 open MvPolynomial

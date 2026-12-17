@@ -26,6 +26,6 @@ run_cmd do
       if info.getUsedConstantsAsSet.contains ``Lean.ofReduceBool then
         nativeUses := nativeUses + 1
       checked := checked + 1
-  unless modules > 0 && checked > 0 && nativeUses > 0 do
-    throwError "missing project modules, proofs or computational checks"
+  unless modules > 0 && checked > 0 && nativeUses == 14 do
+    throwError "missing project modules or proofs, or an unexpected number of native checks"
   logInfo m!"PASS: checked {checked} proof expressions in {modules} project modules, including {nativeUses} direct uses of Lean.ofReduceBool."

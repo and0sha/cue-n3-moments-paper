@@ -99,6 +99,6 @@ def main (args : List String) : IO Unit := do
     return
   for i in [:last+1] do
     done := done + (← CueAudit.checkLevel items deps i)
-  unless done > 0 && done + certs.size == items.size && count == 24 do
+  unless done > 0 && done + certs.size == items.size && count == 14 do
     throw <| IO.userError "unexpected coverage or native count"
   IO.println s!"PASS: replayed {done} modules outside the {certs.size} native modules."

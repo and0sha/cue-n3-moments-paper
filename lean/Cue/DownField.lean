@@ -14,9 +14,14 @@ namespace Cue.DownField
 open ZeroLocus Poly Input Angular FieldAlgebra FieldBridge Density Flux Torus MeasureTheory
 set_option maxHeartbeats 2400000
 
+open Packed in
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 theorem degree_c :
     (degree (Period.c downF)).denote = 5 * (Period.c downF).denote := by
-  have he := Poly.sound (degree (Period.c downF)) (5 * Period.c downF) (by native_decide)
+  have he : (degree (Period.c downF)).denote = (5 * Period.c downF).denote :=
+    Witness.certify ⟨48,6,12,15⟩ (Model.degree (Model.c Model.down))
+      (5 * Model.c Model.down) rfl rfl (by decide +kernel)
   simpa only [denote_mul, Period.nat_5] using he
 
 theorem action_F_c (k : ℂ) (p : Point) :
